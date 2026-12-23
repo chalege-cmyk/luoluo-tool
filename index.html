@@ -117,7 +117,7 @@ main[data-p=fill] #res,main[data-p=res] #fill{display:none}
 </main>
 <div id="dock"><button data-pg="fill">填阵容</button><button data-pg="res">看结果</button><button class="pri" data-go>算出最优分法</button></div>
 <dialog id="dlg" aria-labelledby="dt"><div class="sh"><div class="row"><h2 id="dt"></h2><button id="dx">完成</button></div><div id="dh"></div></div><div class="sb" id="db"></div></dialog>
-<script src="data.js"></script><script src="core.js"></script>
+<script src="data.js?v=77b94199"></script><script src="core.js?v=77b94199"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),KEYS='luoluo-tool-1',cp=o=>JSON.parse(JSON.stringify(o));
 const SH={涤火杰西卡:'涤火','维娜·维多利亚':'维娜',隐德来希:'隐德'},sn=n=>SH[n]||n.replace(/^.*[·.]/,'').slice(0,3);
@@ -154,7 +154,7 @@ const free=n=>{const u=new Set(S.units.map(x=>x.cell)),a=all().filter(c=>!u.has(
 function save(){try{localStorage.setItem(KEYS,JSON.stringify(S))}catch(e){}}
 function edit(f){hist.push(cp(S));if(hist.length>50)hist.shift();f();changed()}
 function changed(){rid++;R={};NX={};view='now';sel=null;save();draw();clearTimeout(timer);timer=setTimeout(()=>ask('now'),120)}
-function spawn(){try{W=new Worker('worker.js')}catch(e){err='这个浏览器跑不了计算，换 Chrome 或 Safari 再试。';return}
+function spawn(){try{W=new Worker('worker.js?v=77b94199')}catch(e){err='这个浏览器跑不了计算，换 Chrome 或 Safari 再试。';return}
   W.onmessage=e=>{const m=e.data;if(m.id!==rid)return;if(m.err){err='计算出错：'+m.err;busy=false}
     for(const k of['now','keep','all'])if(m[k])R[k]=m[k];if(m.next)NX[m.nx]=m.next;
     if(m.keep&&view==='now')view='keep';if(m.end)busy=false;$('pg').hidden=!busy;draw(true)};
@@ -310,7 +310,7 @@ function merge(R){const F=R.filter(r=>r.units.length).sort((a,b)=>b.units.length
   return o}
 const opened=f=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('image'));i.src=URL.createObjectURL(f)});
 const pix=im=>{const k=Math.min(1,2560/im.naturalWidth),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,c.width,c.height);return{d:g.getImageData(0,0,c.width,c.height).data,w:c.width,h:c.height}};
-const reads=(ims,me)=>new Promise((ok,no)=>{if(!SW)SW=new Worker('ocr/shot.js');const w=SW;me.kill=()=>{w.terminate();SW=null;no(new Error('stop'))};
+const reads=(ims,me)=>new Promise((ok,no)=>{if(!SW)SW=new Worker('ocr/shot.js?v=05cb4ed9');const w=SW;me.kill=()=>{w.terminate();SW=null;no(new Error('stop'))};
   w.onerror=()=>{SW=null;no(new Error('load'))};w.onmessage=e=>{const m=e.data;if(m.load!==undefined)say(`第一次用，正在下载识别程序：${Math.round(m.load*100)}%`);else if(m.step!==undefined)say(`正在识别第 ${m.step+1} 张，共 ${ims.length} 张。`);else if(m.err)no(new Error(m.err));else ok(m.done)};
   w.postMessage({cov:COVS,ims},ims.map(i=>i.d.buffer))});
 async function shoot(files){

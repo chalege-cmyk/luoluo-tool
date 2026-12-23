@@ -100,7 +100,7 @@ main[data-p=fill] #res,main[data-p=res] #fill{display:none}
 <label class="chk"><input type="checkbox" id="lockPos">站位不动，只分装备</label>
 <label class="chk"><input type="checkbox" id="crash" checked>莫菲丝撞击触发骨刀</label></details>
 <details><summary>怎么算的，准不准</summary>
-<p><b>准不准：</b>适合比较哪种摆法更好，别当实战秒伤。用本地战斗模拟打 18 种摆法核对过，总伤害平均差 14%，两种摆法谁高谁低 28 对排对 27 对。都是打“械”，减益只在雪原量过，别的首领和地图更粗。标“粗估”的干员没校正过。</p>
+<p><b>准不准：</b>适合比较哪种摆法更好，别当实战秒伤。用本地战斗模拟打 18 种摆法核对过，总伤害平均差 14%，两种摆法谁高谁低 28 对排对 27 对。本地战斗模拟不是官方工具，也不等于实战。都是打“械”，减益只在雪原量过，别的首领和地图更粗。标“粗估”的干员没校正过。</p>
 <p><b>共享：</b>场上有 6 名不同的维多利亚时，带装备的维多利亚开技能后，周围 8 格的人都吃到他的装备。凯瑟琳、哈洛德、华法琳给不出去。</p>
 <p><b>手套：</b>挨打就失效，所以左边 3 列吃满，第 4 列往右按一半算。近战不吃。</p>
 <p><b>转职：</b>变形同构体加另一件装备，多算一个盟约。维式重锤转维多利亚，算进 6 名，也会共享。</p>
@@ -108,7 +108,7 @@ main[data-p=fill] #res,main[data-p=res] #fill{display:none}
 <p><b>首领体型：</b>胄、管、械、茧是大体型，约 5 格宽 3 格高；铳、鳍是小体型，按走过的格算。烛煌打小体型先按火球全中算，可能偏高。</p>
 <p><b>特殊地面：</b>沼泽约 10 秒后攻速减半，蓝箭头攻速 +25，红地板攻击 +20%、攻速 +20，都算进总数了，没真打核对过。红地板每秒掉 70 血，会不会因此死人没算。</p>
 <p><b>没算的：</b>会不会被打死。</p>
-<p><b>地图图片：</b>7 张是游戏截图，版权归鹰角网络；标“示意图”的 3 张是按关卡格子拼的。</p>
+<p><b>地图图片：</b>7 张是游戏截图，版权归鹰角网络；标“示意图”的 3 张是按游戏关卡的格子拼的。</p>
 <p class="mut">地图格子和截图识别的一部分来自开源项目 StrongholdAssistant 1.4.1（Apache-2.0），文字识别用 PaddleOCR（Apache-2.0），在浏览器里跑模型用 ONNX Runtime Web（MIT）。<a href="ocr/NOTICE.txt" style="color:inherit">致谢和许可</a>。数据 2026-12-23。</p></details>
 </div>
 </main>
@@ -124,7 +124,7 @@ const HEAL={遥:1,华法琳:1,塞雷娅:1,哈洛德:1},DMG=n=>!HEAL[n];
 const FA=['朝右','朝上','朝左','朝下'],ro=u=>reachOf(u,S.boss,S.map),face=u=>DMG(u.n)&&ro(u)?faceOf(u,S.boss,S.map):0;
 const wan=v=>(v/1e4).toFixed(v>=1e6?0:1)+' 万',rc=c=>['最上排','第 2 排','第 3 排','最下排'][c/7|0]+`第 ${c%7+1} 列`;
 const COVS=[...new Set(DATA.ops.flatMap(o=>o[2]))].sort((a,b)=>(b===VIC)-(a===VIC));
-// 地图图片：7 张是游戏画面，MKD 里的 3 张是按关卡格子用同主题地砖拼的。HM 把（列,行）换成图上的点，10 张图镜头统一
+// 地图图片：7 张是游戏画面，MKD 里的 3 张是按游戏关卡的格子用同主题地砖拼的。HM 把（列,行）换成图上的点，10 张图镜头统一
 const MKD={m03:1,m04:1,m10:1},HM=(x,y)=>{const w=1-.03315*y;return[(72.375*x-8.29593*y+81)/w,(53.53483*y+63)/w-6]};
 const spc=k=>{const t=tileOf(k,S.map);return t?t.n:''},TIPT={沼泽:'沼泽，站上去攻速减半',蓝箭头:'蓝箭头，攻速 +25',红地板:'红地板，攻击 +20%、攻速 +20，每秒掉 70 血',隐匿格:'隐匿格，别放炮台'};
 const mimg=(id,alt)=>`<img src="maps/${id}.webp" alt="${alt}" width="720" height="324">`,mname=id=>esc(DATA.maps.find(m=>m.id===id).name);
@@ -136,7 +136,7 @@ function mapFig(us){const at={};us.forEach(u=>at[u.cell]=u.n);let a='',b='';
 function setMap(id){edit(()=>{S.map=id;S.off=[];const used=new Set();S.units.forEach(u=>{if(!ok(u.cell)||!can(u.n,u.cell)||used.has(u.cell)){u.cell=-1;const a=all().filter(c=>can(u.n,c)&&!S.units.some(x=>x.cell===c));u.cell=a.sort((a,b)=>Math.abs(a%7-3)-Math.abs(b%7-3))[0]}used.add(u.cell)})})}
 let S,R={},NX={},view='now',sel=null,hist=[],W=null,rid=0,busy=false,timer=0,err='',page='fill',dlg=null,adv=1;
 const blank=()=>({units:[],bag:[],L:{},map:'m09',boss:'',off:[],lockPos:false,crash:true,share:true});
-// 打开时默认摆的 8 人
+// 打开时默认摆的 8 人（常用阵容）
 const DEFU=[['莫菲丝',3],['白铁',18],['涤火杰西卡',10],['水灯心',4],['华法琳',16],['塞雷娅',9],['烛煌',17],['维娜·维多利亚',11]];
 const def=()=>({...blank(),units:DEFU.map(([n,cell])=>({n,el:1,cell,eq:[]}))});
 const untouched=()=>!S.bag.length&&!Object.keys(S.L).length&&JSON.stringify(S.units)===JSON.stringify(def().units);

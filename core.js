@@ -34,16 +34,18 @@ function badOf(boss,map){if(!map||map==='m09')return BAD[boss];const k=boss+map;
 const OPI={};DATA.ops.forEach(o=>OPI[o[0]]={t:o[1],cov:o[2],melee:!!o[3]});
 const GA=[0,.4,.8,1.2,1.8,2.6,3.6,5,7,10],GS=[-80,-40,0,30,60,100,150,200,260,330,400,500];
 const seg=(g,x)=>{let i=0;while(i<g.length-2&&x>g[i+1])i++;return[i,Math.min(Math.max((x-g[i])/(g[i+1]-g[i]),0),i===g.length-2?3:1)]};
+/* 引擎里叫法不一样的人 */
+const DN={'“暴躁铁皮”':'暴躁铁皮',赤刃明霄陈:'火陈'};DATA.iv['赤刃明霄陈']=1.25;
 const tabCache=new Map();
 function table(u,on,L,el5,bosses){            // 一名干员在这套盟约下的伤害表：[攻击力加成 × 攻速加成] → 每秒
   let key=u.n+u.el+(el5?1:0)+(bosses.length>1?'*':bosses[0][0]);for(const k in on)key+=k+L[k];let T=tabCache.get(key);if(T)return T;
   const B=bosses.map(b=>({def:b[1],res:b[2]}));
-  const run=(a,s,x)=>DPS.run({name:u.n,elite:u.el,on,L,sx:{atk:a,aspd:s},g:{j2:false,j5:el5},sw:on.swift?1:0,x:(x&&x.burst)?{burst:1}:undefined,eq:(x&&x.eq)||[],bosses:B})||0;
+  const run=(a,s,x)=>DPS.run({name:DN[u.n]||u.n,elite:u.el,on,L,sx:{atk:a,aspd:s},g:{j2:false,j5:el5},sw:on.swift?1:0,x:(x&&x.burst)?{burst:1}:undefined,eq:(x&&x.eq)||[],bosses:B})||0;
   const boneI=[24,0];
   const mk=x=>GA.map(a=>GS.map(s=>run(a,s,x)));
   T={base:mk()};const mag=DATA.iv[u.n]!==undefined;
-  T.zero=T.base[3][5]<=60;
-  DPS.run({name:u.n,elite:u.el,on,L,sx:{atk:1,aspd:0},g:{j5:el5},bosses:B});T.cyc=DPS.last()||{T:0,t0:0};
+  T.zero=T.base[3][5]<=60||u.n==='夜莺'||u.n==='瑰盐';   // 这两人只治疗不打人，引擎会误给一点普攻伤害
+  DPS.run({name:DN[u.n]||u.n,elite:u.el,on,L,sx:{atk:1,aspd:0},g:{j5:el5},bosses:B});T.cyc=DPS.last()||{T:0,t0:0};
   if(!T.zero){
     DPS.bone(1);T.bone=mk().map((r,i)=>r.map((v,j)=>v-T.base[i][j]));DPS.bone(0);
     if(mag||on.arc){DPS.resCut(20);T.burn=mk({burst:1});if(T.bone){DPS.bone(1);T.bburn=mk({burst:1}).map((r,i)=>r.map((v,j)=>v-T.burn[i][j]));DPS.bone(0)}DPS.resCut(0)}

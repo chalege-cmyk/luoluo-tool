@@ -97,7 +97,7 @@ main[data-p=fill] #res,main[data-p=res] #fill{display:none}
 <section><h2>盟约层数</h2><div class="L" id="Ls"></div></section>
 <section><h2>背包里没装的装备</h2><div class="row" id="bag"></div></section>
 <details><summary>怎么算的，准不准</summary>
-<p><b>准不准：</b>适合比较哪种摆法更好，别当实战秒伤。用本地战斗模拟打 18 种摆法核对过，总伤害平均差 14%，两种摆法谁高谁低 28 对排对 27 对。本地战斗模拟不是官方工具，也不等于实战。这 18 种都是打“械”，减益只在雪原量过，别的首领和地图更粗。标“粗估”的干员没校正过。</p>
+<p><b>准不准：</b>适合比较哪种摆法更好，别当实战秒伤。用本地战斗模拟打 18 种摆法核对过，总伤害平均差 14%，两种摆法谁高谁低 28 对排对 27 对。本地战斗模拟不是官方工具，也不等于实战。这 18 种都是打“械”，减益只在雪原量过，别的首领和地图更粗。标“粗估”的干员没校正过。治疗为主的干员不算伤害；镜匠只算物理部分，他的元素损伤没算。</p>
 <p><b>共享：</b>场上有 6 名不同的维多利亚时，带装备的维多利亚开技能后，周围 8 格的人都吃到他的装备。凯瑟琳、哈洛德、华法琳给不出去。</p>
 <p><b>手套：</b>挨打就失效，所以左边 3 列吃满，第 4 列往右按一半算。近战不吃。</p>
 <p><b>转职：</b>变形同构体加另一件装备，多算一个盟约。维式重锤转维多利亚，算进 6 名，也会共享。</p>
@@ -113,13 +113,13 @@ main[data-p=fill] #res,main[data-p=res] #fill{display:none}
 </main>
 <div id="dock"><button data-pg="fill">填阵容</button><button data-pg="res">看结果</button><button class="pri" data-go>算出最优分法</button></div>
 <dialog id="dlg" aria-labelledby="dt"><div class="sh"><div class="row"><h2 id="dt"></h2><button id="dx">完成</button></div><div id="dh"></div></div><div class="sb" id="db"></div></dialog>
-<script src="data.js?v=77b94199"></script><script src="core.js?v=77b94199"></script>
+<script src="data.js?v=ac57c0b1"></script><script src="core.js?v=ac57c0b1"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),KEYS='luoluo-tool-1',cp=o=>JSON.parse(JSON.stringify(o));
 const SH={涤火杰西卡:'涤火','维娜·维多利亚':'维娜',隐德来希:'隐德'},sn=n=>SH[n]||n.replace(/^.*[·.]/,'').slice(0,3);
 const ES={维式重锤:'锤',战栗维式重锤:'战栗锤',坚固维式重锤:'坚固锤',加速维式重锤:'加速锤',灼燃维式重锤:'灼燃锤',电流维式重锤:'电流锤',终极维式重锤:'终极锤',瓶装烈性反应:'瓶子',伊比利亚骨刺刀:'骨刀',精准狙击镜:'狙击镜',阿戈尔重刃:'重刃',变形同构体:'同构体',谢拉格不融冰:'不融冰',莱塔尼亚小鼓:'小鼓',迅捷作战粮:'作战粮',坚守盾牌:'盾牌',突袭手雷:'手雷',不屈弹射器:'弹射器',多功能补剂:'补剂',动能加速器:'加速器',灵巧涡轮手套:'手套',双模机械臂:'机械臂',其他装备:'其他',叙拉古正装:'正装',乌萨斯呼吸器:'呼吸器',卡西米尔竞技旗:'竞技旗',炎国短刀:'短刀',萨尔贡浓茶:'浓茶',动能单手弩:'单手弩',动能轰击弩:'轰击弩'};
 const es=n=>ES[n]||n,en=e=>(e[1]&&EQ[e[0]][1]&&e[0]!=='其他装备'?'进阶':'')+(e[0]==='其他装备'?'其他（不加输出）':e[0]==='变形同构体'?'变形同构体（转职）':e[0]+(EQ[e[0]][0].tf?'（只算转职）':''));
-const HEAL={遥:1,华法琳:1,塞雷娅:1,哈洛德:1},DMG=n=>!HEAL[n];
+const HEAL={遥:1,华法琳:1,塞雷娅:1,哈洛德:1,风絮:1,莎草:1,乌啾:1,流明:1,纯烬艾雅法拉:1,褐果:1,夜莺:1,瑰盐:1},NOD={'盟约·辅助干员':1},DMG=n=>!HEAL[n]&&!NOD[n];
 const FA=['朝右','朝上','朝左','朝下'];
 let SP=null;const ro=u=>reachOf(u,S.boss,S.map,SP);
 const arr=q=>`<svg class="ar" viewBox="0 0 24 14" aria-hidden="true"><path transform="rotate(${-90*q} 12 7)" d="M3 5.2h9V1l9 6-9 6V8.8h-9z"/></svg>`;
@@ -152,7 +152,7 @@ const free=n=>{const u=new Set(S.units.map(x=>x.cell)),a=all().filter(c=>!u.has(
 function save(){try{localStorage.setItem(KEYS,JSON.stringify(S))}catch(e){}}
 function edit(f){hist.push(cp(S));if(hist.length>50)hist.shift();f();changed()}
 function changed(){rid++;R={};NX={};view='now';sel=null;save();draw();clearTimeout(timer);timer=setTimeout(()=>ask('now'),120)}
-function spawn(){try{W=new Worker('worker.js?v=77b94199')}catch(e){err='这个浏览器跑不了计算，换 Chrome 或 Safari 再试。';return}
+function spawn(){try{W=new Worker('worker.js?v=ac57c0b1')}catch(e){err='这个浏览器跑不了计算，换 Chrome 或 Safari 再试。';return}
   W.onmessage=e=>{const m=e.data;if(m.id!==rid)return;if(m.err){err='计算出错：'+m.err;busy=false}
     for(const k of['now','keep','all'])if(m[k])R[k]=m[k];if(m.next)NX[m.nx]=m.next;
     if(m.keep&&view==='now')view='keep';if(m.end)busy=false;$('pg').hidden=!busy;draw(true)};
@@ -190,7 +190,7 @@ function draw(light){
   $('board').innerHTML=h;$('mapfig').innerHTML=mapFig(us,fc,tf);
   $('hint').textContent=sel!==null?(view==='now'?'黄色是吃到共享的队友。再点一格挪过去。':'黄色是吃到这个人共享的队友。'):view!=='now'?'箭头是朝向，红边的人换了位置。点人看谁吃到共享。':'箭头是朝向。点人看谁吃到共享，再点一格挪过去。点空格标成不能站。';
   let inf='';if(sel!==null&&us[sel]&&out[sel]){const u=us[sel],o=out[sel],v=convOf(u)===VIC||OPI[u.n].cov.includes(VIC);
-    inf=`<p><b>${esc(u.n)}</b>　每秒 ${wan(o.v)}　攻击力 +${Math.round(o.A*100)}%　攻速 +${Math.round(o.S)}</p><p>${o.from.length?'吃到 '+o.from.map(j=>esc(us[j].n)).join('、')+' 的装备':'没有吃到别人的装备'}。${!S.share?'没选洛洛，不共享。':NOSHARE[u.n]?'自己的装备给不出去。':!v?'不是维多利亚，不会共享。':!u.eq.length?'没带装备，共享不了。':o.up?`自己的装备共享约 ${Math.round(o.up*100)}% 的时间。`:''}${DMG(u.n)&&o.reach===0?'<b class="warn">这格打不到首领</b>，但选着洛洛时装备照样能共享。':DMG(u.n)&&o.reach===1?(WALK[S.boss]&&!SP?'这格一半以上时间打不到首领。':'这格只有开技能时才打得到首领。'):''}${`${FA[fc[sel]||0]}${MEDIC.has(u.n)?'，罩住的队友最多':''}。`}${DMG(u.n)&&o.reach?`这样能打到首领${DATA.sk[u.n]?`，按 ${DATA.sk[u.n]} 技能算`:''}。`:''}${spc(u.cell)&&DMG(u.n)&&spc(u.cell)!=='隐匿格'?`站在${TIPT[spc(u.cell)]}。`:''}${o.bad?`这格约 ${Math.round(o.bad*100)}% 的时间被首领减益。`:''}</p>`}
+    inf=`<p><b>${esc(u.n)}</b>　${DMG(u.n)?'每秒 '+wan(o.v):NOD[u.n]?'没有伤害数据':'治疗，不算伤害'}　攻击力 +${Math.round(o.A*100)}%　攻速 +${Math.round(o.S)}</p><p>${o.from.length?'吃到 '+o.from.map(j=>esc(us[j].n)).join('、')+' 的装备':'没有吃到别人的装备'}。${!S.share?'没选洛洛，不共享。':NOSHARE[u.n]?'自己的装备给不出去。':!v?'不是维多利亚，不会共享。':!u.eq.length?'没带装备，共享不了。':o.up?`自己的装备共享约 ${Math.round(o.up*100)}% 的时间。`:''}${DMG(u.n)&&o.reach===0?'<b class="warn">这格打不到首领</b>，但选着洛洛时装备照样能共享。':DMG(u.n)&&o.reach===1?(WALK[S.boss]&&!SP?'这格一半以上时间打不到首领。':'这格只有开技能时才打得到首领。'):''}${`${FA[fc[sel]||0]}${MEDIC.has(u.n)?'，罩住的队友最多':''}。`}${DMG(u.n)&&o.reach?`这样能打到首领${DATA.sk[u.n]?`，按 ${DATA.sk[u.n]} 技能算`:''}。`:''}${spc(u.cell)&&DMG(u.n)&&spc(u.cell)!=='隐匿格'?`站在${TIPT[spc(u.cell)]}。`:''}${o.bad?`这格约 ${Math.round(o.bad*100)}% 的时间被首领减益。`:''}</p>`}
   $('info').innerHTML=inf;$('apply').hidden=view==='now';
   // 改动
   const ch=[];if(view!=='now'){us.forEach((u,i)=>{const o=S.units[i],a=o.eq.map(en),n=u.eq.map(en),p=[];if(o.cell!==u.cell)p.push(`${rc(o.cell)} → ${rc(u.cell)}`);
@@ -198,7 +198,7 @@ function draw(light){
     if(c.bag&&c.bag.length)ch.push(`<li>留在背包：${esc(c.bag.map(en).join('、'))}</li>`);if(!ch.length)ch.push('<li>不用改，现在就是找到的最好摆法。</li>')}
   $('chg').hidden=view==='now';$('chgl').innerHTML=ch.join('');
   const mx=Math.max(1,...out.map(o=>o.v));
-  $('bars').innerHTML=out.map((o,i)=>[o.v,i]).sort((a,b)=>b[0]-a[0]).map(([v,i])=>`<div class="bar"><span>${esc(us[i].n.replace('维娜·维多利亚','维娜'))}</span><span><i style="width:${(v/mx*100).toFixed(1)}%"></i></span><span>${wan(v)}${CAL[us[i].n]===undefined&&v>0?'<br><span class="mut">粗估</span>':''}</span></div>`).join('')||'<p class="mut">还没有干员。</p>';
+  $('bars').innerHTML=out.map((o,i)=>[o.v,i]).sort((a,b)=>b[0]-a[0]).map(([v,i])=>`<div class="bar"><span>${esc(us[i].n.replace('维娜·维多利亚','维娜'))}</span><span><i style="width:${(v/mx*100).toFixed(1)}%"></i></span><span>${DMG(us[i].n)?(out[i].reach===0?'<span class="mut">够不着</span>':wan(v)):`<span class="mut">${NOD[us[i].n]?'没有伤害<br>数据':'只算治疗'}</span>`}${CAL[us[i].n]===undefined&&v>0&&DMG(us[i].n)?'<br><span class="mut">粗估</span>':''}</span></div>`).join('')||'<p class="mut">还没有干员。</p>';
   const N=NX[view],l=N?(N.add.length?N.add:N.swap):[];
   $('nxn').textContent=!us.length?'':!N?'正在算。':N.add.length?'多拿一件，全队涨多少。':l.length?'格子满了，下面是顶掉一件旧的能涨多少。':'再加哪件都涨不了多少。';
   $('nx').innerHTML=l.map(x=>`<li style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px"><span><b>${esc(en([x.n,x.adv]))}</b> 给${esc(us[x.to].n)}${x.out?`，顶掉${esc(en(x.out))}`:''}</span><b>+${(x.g/c.tot*100).toFixed(0)}%</b></li>`).join('');

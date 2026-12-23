@@ -26,6 +26,7 @@ section{margin-bottom:30px}
 #board{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
 #board button{min-height:78px;padding:3px 1px;border:2px solid transparent;border-radius:4px;background:var(--cell);font-size:12px;line-height:1.25;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
 #board .hi{border-top:5px solid var(--hi)!important}#board .sp{border-top:5px solid var(--sp)!important}
+.ar{width:26px;height:15px;flex:none;fill:var(--red)}#board .sel .ar{fill:currentColor}.mp .fa{fill:#ffd23c;stroke:#000;stroke-width:2;stroke-linejoin:round}
 #mapfig{margin:0 0 12px}.mp{position:relative;display:block;overflow:hidden;border-radius:6px;line-height:0}.mp img,.mp svg{width:100%;height:auto;aspect-ratio:720/324;display:block}.mp svg{position:absolute;inset:0}
 .mp text{font-weight:700;font-size:22px;fill:#fff;stroke:#000c;stroke-width:6px;paint-order:stroke;text-anchor:middle;dominant-baseline:central}
 #mapfig figcaption{font-size:14px;color:var(--mut);margin-top:6px}.key{display:inline-block;width:12px;height:12px;border-radius:2px;margin:0 4px 0 0;vertical-align:-1px}
@@ -105,8 +106,10 @@ main[data-p=fill] #res,main[data-p=res] #fill{display:none}
 <p><b>手套：</b>挨打就失效，所以左边 3 列吃满，第 4 列往右按一半算。近战不吃。</p>
 <p><b>转职：</b>变形同构体加另一件装备，多算一个盟约。维式重锤转维多利亚，算进 6 名，也会共享。</p>
 <p><b>影子和炮台：</b>本地战斗模拟里，打首领溅得到紧挨首领的影子，溅不到隔一格的。紧挨的影子会反复撞首领，莫菲丝伤害约翻倍。有玩家说实战里没放炮台就溅不到，所以没炮台时她的伤害可能偏高。炮台照盘面标的格子放，把首领旁边的影子格空出来，整队多 1% 到 2.5%，没加进总数。</p>
-<p><b>首领体型：</b>胄、管、械、茧是大体型，约 5 格宽 3 格高。同一套摆法各模拟一局，工具比模拟：胄高 11%，械低 11%，管低 17%，茧低 24%。铳、鳍是小体型，会走动，工具估得很粗，鳍那局只估到三分之一，别拿来比总伤害。</p>
-<p><b>特殊地面：</b>沼泽约 10 秒后攻速减半，蓝箭头攻速 +25，红地板攻击 +20%、攻速 +20，都算进总数了，没真打核对过。红地板每秒掉 70 血，会不会因此死人没算。</p>
+<p><b>首领体型：</b>胄、管、械、茧是大体型，约 5 格宽 3 格高。同一套摆法各模拟一局，工具比模拟：胄高 11%，械低 11%，管低 17%，茧低 24%。铳、鳍是小体型，会走动。</p>
+<p><b>朝向：</b>能打到首领的人朝首领，医疗朝能罩住最多队友的一边，其余朝右。共享装备和朝向无关。</p>
+<p><b>铳和鳍：</b>站在它们路线上的人都算能挡，近战远程都行，高台不行；莫菲丝的影子也能挡。被谁先挡住，就停在谁旁边。鳍没被挡住时有护盾，只吃 3 成伤害。铳的 3 辆小车还在时，铳只吃 2 成左右，打小车会传一部分给它；小车的护盾和铳的冲锋没细算。右半场那只不算。这两个只对过 1 局影子挡住的，干员挡的没对过，数比较粗。挡的人会不会死没算。</p>
+<p><b>特殊地面：</b>沼泽约 10 秒后攻速减半，在本地战斗模拟里核对过。蓝箭头攻速 +25，红地板攻击 +20%、攻速 +20，没核对过。都算进总数了。红地板每秒掉 70 血，会不会因此死人没算。</p>
 <p><b>没算的：</b>会不会被打死。</p>
 <p><b>地图图片：</b>7 张是游戏截图，版权归鹰角网络；标“示意图”的 3 张是按游戏关卡的格子拼的。</p>
 <p class="mut">地图格子和截图识别的一部分来自开源项目 StrongholdAssistant 1.4.1（Apache-2.0），文字识别用 PaddleOCR（Apache-2.0），在浏览器里跑模型用 ONNX Runtime Web（MIT）。<a href="ocr/NOTICE.txt" style="color:inherit">致谢和许可</a>。数据 2026-12-23。</p></details>
@@ -121,18 +124,22 @@ const SH={涤火杰西卡:'涤火','维娜·维多利亚':'维娜',隐德来希:
 const ES={维式重锤:'锤',战栗维式重锤:'战栗锤',坚固维式重锤:'坚固锤',加速维式重锤:'加速锤',灼燃维式重锤:'灼燃锤',电流维式重锤:'电流锤',终极维式重锤:'终极锤',瓶装烈性反应:'瓶子',伊比利亚骨刺刀:'骨刀',精准狙击镜:'狙击镜',阿戈尔重刃:'重刃',变形同构体:'同构体',谢拉格不融冰:'不融冰',莱塔尼亚小鼓:'小鼓',迅捷作战粮:'作战粮',坚守盾牌:'盾牌',突袭手雷:'手雷',不屈弹射器:'弹射器',多功能补剂:'补剂',动能加速器:'加速器',灵巧涡轮手套:'手套',双模机械臂:'机械臂',其他装备:'其他',叙拉古正装:'正装',乌萨斯呼吸器:'呼吸器',卡西米尔竞技旗:'竞技旗',炎国短刀:'短刀',萨尔贡浓茶:'浓茶',动能单手弩:'单手弩',动能轰击弩:'轰击弩'};
 const es=n=>ES[n]||n,en=e=>(e[1]&&EQ[e[0]][1]&&e[0]!=='其他装备'?'进阶':'')+(e[0]==='其他装备'?'其他（不加输出）':e[0]==='变形同构体'?'变形同构体（转职）':e[0]+(EQ[e[0]][0].tf?'（只算转职）':''));
 const HEAL={遥:1,华法琳:1,塞雷娅:1,哈洛德:1},DMG=n=>!HEAL[n];
-const FA=['朝右','朝上','朝左','朝下'],ro=u=>reachOf(u,S.boss,S.map),face=u=>DMG(u.n)&&ro(u)?faceOf(u,S.boss,S.map):0;
+const FA=['朝右','朝上','朝左','朝下'];
+let SP=null;const ro=u=>reachOf(u,S.boss,S.map,SP);
+const arr=q=>`<svg class="ar" viewBox="0 0 24 14" aria-hidden="true"><path transform="rotate(${-90*q} 12 7)" d="M3 5.2h9V1l9 6-9 6V8.8h-9z"/></svg>`;
 const wan=v=>(v/1e4).toFixed(v>=1e6?0:1)+' 万',rc=c=>['最上排','第 2 排','第 3 排','最下排'][c/7|0]+`第 ${c%7+1} 列`;
 const COVS=[...new Set(DATA.ops.flatMap(o=>o[2]))].sort((a,b)=>(b===VIC)-(a===VIC));
 // 地图图片：7 张是游戏画面，MKD 里的 3 张是按游戏关卡的格子用同主题地砖拼的。HM 把（列,行）换成图上的点，10 张图镜头统一
 const MKD={m03:1,m04:1,m10:1},HM=(x,y)=>{const w=1-.03315*y;return[(72.375*x-8.29593*y+81)/w,(53.53483*y+63)/w-6]};
 const spc=k=>{const t=tileOf(k,S.map);return t?t.n:''},TIPT={沼泽:'沼泽，站上去攻速减半',蓝箭头:'蓝箭头，攻速 +25',红地板:'红地板，攻击 +20%、攻速 +20，每秒掉 70 血',隐匿格:'隐匿格，别放炮台'};
 const mimg=(id,alt)=>`<img src="maps/${id}.webp" alt="${alt}" width="720" height="324">`,mname=id=>esc(DATA.maps.find(m=>m.id===id).name);
-function mapFig(us){const at={};us.forEach(u=>at[u.cell]=u.n);let a='',b='';
+function mapFig(us,fc,tf){const at={},fa={...tf};us.forEach((u,i)=>{at[u.cell]=u.n;fa[u.cell]=fc[i]||0});let a='',b='';
+  // 朝向箭头：画在格子靠那一边，跟着地图透视走
+  const ar=(x,y,q)=>{const[dx,dy]=[[1,0],[0,-1],[-1,0],[0,1]][q],P=(f,s)=>HM(x+.5+dx*f-dy*s,y+.5+dy*f+dx*s).map(v=>v.toFixed(1)).join();return`<polygon class="fa" points="${P(.56,0)} ${P(.3,.24)} ${P(.3,-.24)}"/>`};
   for(const k of all()){const x=k%7,y=k/7|0,q=[[x+.04,y+.04],[x+.96,y+.04],[x+.96,y+.96],[x+.04,y+.96]].map(p=>HM(...p).map(v=>v.toFixed(1)).join()).join(' '),sp=spc(k),[cx,cy]=HM(x+.5,y+.5);
-    a+=`<polygon points="${q}" fill="${hi(k)?'#2b78c9':sp?'#8347c4':'#fff'}" fill-opacity="${hi(k)||sp?.42:.08}" stroke="#fff" stroke-width="2"/>`;if(at[k])b+=`<text x="${cx.toFixed(0)}" y="${cy.toFixed(0)}">${esc(sn(at[k]))}</text>`}
-  const[bx,by]=HM(7.5,2.5);
-  return`<div class="mp">${mimg(S.map,mname(S.map)+(MKD[S.map]?'，示意图':'，游戏画面'))}<svg viewBox="0 0 720 324" aria-hidden="true">${a}<circle cx="${bx.toFixed(0)}" cy="${by.toFixed(0)}" r="34" fill="#a8123f" fill-opacity=".85" stroke="#fff" stroke-width="2"/>${b}<text x="${bx.toFixed(0)}" y="${by.toFixed(0)}">首领</text></svg></div><figcaption>白框能站${all().some(hi)?'，<i class="key" style="background:var(--hi)"></i>高台，只能站远程':''}${TILE[S.map]?`，<i class="key" style="background:var(--sp)"></i>${TIPT[TILE[S.map].n]}`:''}。${MKD[S.map]?'这张是示意图。':''}</figcaption>`}
+    a+=`<polygon points="${q}" fill="${hi(k)?'#2b78c9':sp?'#8347c4':'#fff'}" fill-opacity="${hi(k)||sp?.42:.08}" stroke="#fff" stroke-width="2"/>`;if(fa[k]!==undefined)b+=ar(x,y,fa[k])+`<text x="${cx.toFixed(0)}" y="${cy.toFixed(0)}">${at[k]?esc(sn(at[k])):'炮台'}</text>`}
+  const[bx,by]=SP?HM(SP.p[1]-.5,4.5-SP.p[0]):HM(7.5,2.5);
+  return`<div class="mp">${mimg(S.map,mname(S.map)+(MKD[S.map]?'，示意图':'，游戏画面'))}<svg viewBox="0 0 720 324" aria-hidden="true">${a}<circle cx="${bx.toFixed(0)}" cy="${by.toFixed(0)}" r="${SP?15:34}" fill="#a8123f" fill-opacity=".85" stroke="#fff" stroke-width="2"/>${b}<text x="${bx.toFixed(0)}" y="${by.toFixed(0)}">${SP?S.boss:'首领'}</text></svg></div><figcaption>黄箭头是朝向，白框能站${all().some(hi)?'，<i class="key" style="background:var(--hi)"></i>高台，只能站远程':''}${TILE[S.map]?`，<i class="key" style="background:var(--sp)"></i>${TIPT[TILE[S.map].n]}`:''}。${MKD[S.map]?'这张是示意图。':''}</figcaption>`}
 function setMap(id){edit(()=>{S.map=id;S.off=[];const used=new Set();S.units.forEach(u=>{if(!ok(u.cell)||!can(u.n,u.cell)||used.has(u.cell)){u.cell=-1;const a=all().filter(c=>can(u.n,c)&&!S.units.some(x=>x.cell===c));u.cell=a.sort((a,b)=>Math.abs(a%7-3)-Math.abs(b%7-3))[0]}used.add(u.cell)})})}
 let S,R={},NX={},view='now',sel=null,hist=[],W=null,rid=0,busy=false,timer=0,err='',page='fill',dlg=null,adv=1;
 const blank=()=>({units:[],bag:[],L:{},map:'m09',boss:'',off:[],lockPos:false,crash:true,share:true});
@@ -165,31 +172,31 @@ function draw(light){
   $('tabs').innerHTML=[['now','现在的摆法'],['keep','穿上的不动'],['all','装备全部重分']].map(([k,t])=>`<button data-v="${k}" aria-pressed="${view===k}" ${k!=='now'&&!R[k]?'disabled':''}>${t}<b>${R[k]?wan(R[k].tot):'—'}</b><small>${k==='now'?'每秒':R[k]&&b?'×'+(R[k].tot/b).toFixed(2):'未算'}</small></button>`).join('');
   const c=cur(),us=c.units,out=c.out||[];
   const m=[];if(err)m.push(err);else if(!us.length)m.push('还没有干员。先在填写区上传截图，或手动加。');else if(c.vic!==undefined&&!c.share)m.push(`只有 ${c.vic} 名维多利亚，满 6 名才${S.share?'会共享装备':'有每件装备加攻击力的效果'}。`);if(!S.share&&us.length)m.push('没选洛洛时结果比较粗。');
-  if(WALK[S.boss])m.push(c.sp?S.boss+'会被莫菲丝的影子挡在右下角，另一只基本打不到，所以数很低。':S.boss+'会来回走，红虚线格是它的路线。这是估的，没核对过。');
+  if(WALK[S.boss])m.push((c.sp?`${S.boss}按被${c.sp.by==='影子'?'莫菲丝的影子':c.sp.by.replace('维娜·维多利亚','维娜')}挡在${rc(c.sp.k)}旁边算。`:`没人挡${S.boss}，它会来回走${S.boss==='鳍'?'，还带护盾，只吃 3 成伤害':''}。放一个人到红虚线格上就能挡住。`)+(S.boss==='铳'?'小车还在时，铳只吃 2 成左右的伤害。':''));
   else if(us.some(u=>u.n==='莫菲丝')&&c.gs&&S.crash)m.push(c.crash?'莫菲丝的影子能出在首领旁边（红字“影子”格），别让人或炮台占住。没放炮台时，她的伤害可能偏高。':'莫菲丝的影子出不到首领旁边，她的伤害大约只有一半。');
   if(us.length&&!S.L[VIC])m.push('维多利亚层数还没填，数会偏低很多。');
   if(view==='all')m.push('穿上的装备要卖人或合成精锐才能取下，这套适合还没装时用。');
   $('msg').textContent=m.join(' ');$('msg').className=err||(us.length&&c.vic<6)?'warn':'';
   // 莫菲丝的影子会出在哪；白铁的两个炮台放哪：不挡首领旁边的影子格
-  const gs=new Set(c.gs||[]),near=new Set([...gs].filter(k=>WALK[S.boss]?c.sp:nearBoss(k,S.boss))),tur=new Set(),tb=new Set();
-  if(us.some(u=>u.n==='白铁')){const oc=new Set(us.map(u=>u.cell)),f=all().filter(k=>!oc.has(k)&&!near.has(k)&&!S.off.includes(k)&&grid()[k/7|0][k%7]==='G');
+  SP=c.sp||null;const fc=c.face||[],tf={};const gs=new Set(c.gs||[]),near=new Set([...gs].filter(k=>WALK[S.boss]?c.sp&&nearP(k,c.sp.p):nearBoss(k,S.boss))),tur=new Set(),tb=new Set();
+  if(us.some(u=>u.n==='白铁')){const oc=new Set(us.map(u=>u.cell)),f=all().filter(k=>!oc.has(k)&&!near.has(k)&&!(WALK[S.boss]&&DATA.path[S.map].some(p=>(4-p[0])*7+p[1]-1===k))&&!S.off.includes(k)&&grid()[k/7|0][k%7]==='G');
     // 她 3 技能打 2 个目标，炮台能当第二个：打炮台时溅射会带到首领（模拟 72 次全中），挨着影子时也溅得到影子，排最前。首领按碰撞框边缘量。隐匿格不是 G，不会选到（炮台放上去没人打，一炮不开）
     const hit=k=>!WALK[S.boss]&&gs.has(k)&&splashHit(k,S.boss),sc=k=>hit(k)?([...near].some(n=>Math.hypot((n/7|0)-(k/7|0),n%7-k%7)<=1.75)?3:2):gs.has(k)?0:1;
-    f.sort((a,b)=>sc(b)-sc(a)||b%7-a%7||b-a).slice(0,2).forEach(k=>{tur.add(k);if(hit(k))tb.add(k)});
+    f.sort((a,b)=>sc(b)-sc(a)||b%7-a%7||b-a).slice(0,2).forEach(k=>{tur.add(k);tf[k]=turFace(k,S.boss,SP);if(hit(k))tb.add(k)});
     const t=f[0],n0=near.size&&t!==undefined&&sc(t)===3&&[...near].filter(n=>Math.hypot((n/7|0)-(t/7|0),n%7-t%7)<=1.75);if(n0&&n0.length)$('msg').textContent+=` 炮台放${rc(t)}，${n0.map(rc).join('、')}空给影子。`}
   const pt=new Set(WALK[S.boss]?DATA.path[S.map].filter(p=>p[1]<8).map(p=>p[1]-1+(4-p[0])*7):[]),at={};us.forEach((u,i)=>at[u.cell]=i);const g=grid();let h='';
   const gives=(i,j)=>out[j]&&out[j].from.includes(i);
   for(let y=0;y<4;y++)for(let x=0;x<7;x++){const k=y*7+x,i=at[k];if(i===undefined&&g[y][x]==='X'){h+='<span class="x"></span>';continue}
-    if(i===undefined){const o=S.off.includes(k);h+=`<button data-c="${k}" class="${o?'off':''} ${pt.has(k)?'pt':''} ${hi(k)?'hi':spc(k)?'sp':''}" aria-label="${rc(k)}${o?'，不能站':'，空'}">${o?'不站':sel!==null&&view==='now'&&DMG(us[sel].n)&&!ro({...us[sel],cell:k})?'<span class="far">够不着</span>':tur.has(k)?`<span>${tb.has(k)?'<b>炮台</b><br>带溅射':'炮台'}</span>`:gs.has(k)?`<span class="${near.has(k)?'far':'mut'}">影子</span>`:hi(k)?'<span>高台</span>':spc(k)?`<span>${spc(k)}</span>`:''}</button>`;continue}
-    const u=us[i],o=S.units[i];h+=`<button data-c="${k}" class="u ${sel===i?'sel':sel!==null&&gives(sel,i)?'in':''} ${view!=='now'&&o&&o.cell!==k?'mv':''} ${pt.has(k)?'pt':''} ${hi(k)?'hi':spc(k)?'sp':''}" aria-label="${esc(u.n)}，${rc(k)}"><b>${esc(sn(u.n))}</b>${u.eq.map(e=>`<span>${esc(es(e[0]))}</span>`).join('')}${out[i]&&DMG(u.n)&&!ro(u)?'<span class="far">够不着</span>':''}</button>`}
-  $('board').innerHTML=h;$('mapfig').innerHTML=mapFig(us);
-  $('hint').textContent=sel!==null?(view==='now'?'黄色是吃到共享的队友。再点一格挪过去。':'黄色是吃到这个人共享的队友。'):view!=='now'?'红边的人换了位置。点人看谁吃到共享。':'点人看谁吃到共享，再点一格挪过去。点空格标成不能站。';
+    if(i===undefined){const o=S.off.includes(k);h+=`<button data-c="${k}" class="${o?'off':''} ${pt.has(k)?'pt':''} ${hi(k)?'hi':spc(k)?'sp':''}" aria-label="${rc(k)}${o?'，不能站':'，空'}">${o?'不站':sel!==null&&view==='now'&&DMG(us[sel].n)&&!ro({...us[sel],cell:k})?'<span class="far">够不着</span>':tur.has(k)?`${arr(tf[k])}<span>${tb.has(k)?'<b>炮台</b><br>带溅射':'炮台'}</span>`:gs.has(k)?`<span class="${near.has(k)?'far':'mut'}">影子</span>`:hi(k)?'<span>高台</span>':spc(k)?`<span>${spc(k)}</span>`:''}</button>`;continue}
+    const u=us[i],o=S.units[i];h+=`<button data-c="${k}" class="u ${sel===i?'sel':sel!==null&&gives(sel,i)?'in':''} ${view!=='now'&&o&&o.cell!==k?'mv':''} ${pt.has(k)?'pt':''} ${hi(k)?'hi':spc(k)?'sp':''}" aria-label="${esc(u.n)}，${rc(k)}，${FA[fc[i]||0]}">${arr(fc[i]||0)}<b>${esc(sn(u.n))}</b>${u.eq.map(e=>`<span>${esc(es(e[0]))}</span>`).join('')}${out[i]&&DMG(u.n)&&!ro(u)?'<span class="far">够不着</span>':''}</button>`}
+  $('board').innerHTML=h;$('mapfig').innerHTML=mapFig(us,fc,tf);
+  $('hint').textContent=sel!==null?(view==='now'?'黄色是吃到共享的队友。再点一格挪过去。':'黄色是吃到这个人共享的队友。'):view!=='now'?'箭头是朝向，红边的人换了位置。点人看谁吃到共享。':'箭头是朝向。点人看谁吃到共享，再点一格挪过去。点空格标成不能站。';
   let inf='';if(sel!==null&&us[sel]&&out[sel]){const u=us[sel],o=out[sel],v=convOf(u)===VIC||OPI[u.n].cov.includes(VIC);
-    inf=`<p><b>${esc(u.n)}</b>　每秒 ${wan(o.v)}　攻击力 +${Math.round(o.A*100)}%　攻速 +${Math.round(o.S)}</p><p>${o.from.length?'吃到 '+o.from.map(j=>esc(us[j].n)).join('、')+' 的装备':'没有吃到别人的装备'}。${!S.share?'没选洛洛，不共享。':NOSHARE[u.n]?'自己的装备给不出去。':!v?'不是维多利亚，不会共享。':!u.eq.length?'没带装备，共享不了。':o.up?`自己的装备共享约 ${Math.round(o.up*100)}% 的时间。`:''}${DMG(u.n)&&o.reach===0?'<b class="warn">这格打不到首领</b>，但选着洛洛时装备照样能共享。':DMG(u.n)&&o.reach===1?(WALK[S.boss]?'这格一半以上时间打不到首领。':'这格只有开技能时才打得到首领。'):''}${DMG(u.n)&&o.reach?`${FA[face(u)]}能打到首领${DATA.sk[u.n]?`，按 ${DATA.sk[u.n]} 技能算`:''}。`:''}${spc(u.cell)&&DMG(u.n)&&spc(u.cell)!=='隐匿格'?`站在${TIPT[spc(u.cell)]}。`:''}${o.bad?`这格约 ${Math.round(o.bad*100)}% 的时间被首领减益。`:''}</p>`}
+    inf=`<p><b>${esc(u.n)}</b>　每秒 ${wan(o.v)}　攻击力 +${Math.round(o.A*100)}%　攻速 +${Math.round(o.S)}</p><p>${o.from.length?'吃到 '+o.from.map(j=>esc(us[j].n)).join('、')+' 的装备':'没有吃到别人的装备'}。${!S.share?'没选洛洛，不共享。':NOSHARE[u.n]?'自己的装备给不出去。':!v?'不是维多利亚，不会共享。':!u.eq.length?'没带装备，共享不了。':o.up?`自己的装备共享约 ${Math.round(o.up*100)}% 的时间。`:''}${DMG(u.n)&&o.reach===0?'<b class="warn">这格打不到首领</b>，但选着洛洛时装备照样能共享。':DMG(u.n)&&o.reach===1?(WALK[S.boss]&&!SP?'这格一半以上时间打不到首领。':'这格只有开技能时才打得到首领。'):''}${`${FA[fc[sel]||0]}${MEDIC.has(u.n)?'，罩住的队友最多':''}。`}${DMG(u.n)&&o.reach?`这样能打到首领${DATA.sk[u.n]?`，按 ${DATA.sk[u.n]} 技能算`:''}。`:''}${spc(u.cell)&&DMG(u.n)&&spc(u.cell)!=='隐匿格'?`站在${TIPT[spc(u.cell)]}。`:''}${o.bad?`这格约 ${Math.round(o.bad*100)}% 的时间被首领减益。`:''}</p>`}
   $('info').innerHTML=inf;$('apply').hidden=view==='now';
   // 改动
   const ch=[];if(view!=='now'){us.forEach((u,i)=>{const o=S.units[i],a=o.eq.map(en),n=u.eq.map(en),p=[];if(o.cell!==u.cell)p.push(`${rc(o.cell)} → ${rc(u.cell)}`);
-      const add=n.slice(),rem=[];a.forEach(x=>{const k=add.indexOf(x);k<0?rem.push(x):add.splice(k,1)});if(add.length)p.push('装上 '+add.join('、'));if(rem.length)p.push('拿走 '+rem.join('、'));if(p.length)ch.push(`<li><b>${esc(u.n)}</b>　${esc(p.join('；'))}${face(u)?'；要'+FA[face(u)]:''}</li>`)});
+      const add=n.slice(),rem=[];a.forEach(x=>{const k=add.indexOf(x);k<0?rem.push(x):add.splice(k,1)});if(add.length)p.push('装上 '+add.join('、'));if(rem.length)p.push('拿走 '+rem.join('、'));if(p.length)ch.push(`<li><b>${esc(u.n)}</b>　${esc(p.join('；'))}；${FA[fc[i]||0]}</li>`)});
     if(c.bag&&c.bag.length)ch.push(`<li>留在背包：${esc(c.bag.map(en).join('、'))}</li>`);if(!ch.length)ch.push('<li>不用改，现在就是找到的最好摆法。</li>')}
   $('chg').hidden=view==='now';$('chgl').innerHTML=ch.join('');
   const mx=Math.max(1,...out.map(o=>o.v));

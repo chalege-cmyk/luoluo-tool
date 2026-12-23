@@ -1,0 +1,54 @@
+/* 找最优：模拟退火（换站位 + 换装备）。inp={units,bag:[[名,进阶]],cells:[可站格],L,boss,lockEq,lockPos,noCrash} */
+const val=(units,inp,detail)=>evalTeam(units,ctx(units,inp.L,inp.boss,inp.map),detail,inp);
+function optimize(inp,ms,seed){
+  let s=seed||7;const rnd=()=>((s=Math.imul(s^s>>>15,1|s),s^=s+Math.imul(s^s>>>7,61|s),(s^s>>>14)>>>0)/4294967296);
+  const RI={...inp,reach:1};const U0=inp.units.map(u=>({...u,eq:u.eq.map(e=>[...e])}));const n=U0.length;if(!n)return null;
+  const slots=[],fixed=U0.map(u=>inp.lockEq?u.eq.filter(e=>e[0]):[]);
+  U0.forEach((u,i)=>{const mv=inp.lockEq?[]:u.eq.filter(e=>e[0]);for(let k=0;k<2-fixed[i].length;k++)slots.push([i,mv[k]||null])});
+  inp.bag.forEach(e=>slots.push([-1,e]));
+  const home=slots.map(x=>x[1]),cells=inp.cells.slice();
+  U0.forEach(u=>{if(!cells.includes(u.cell)&&inp.lockPos)cells.push(u.cell)});
+  const canPos=!inp.lockPos&&cells.length>1,canEq=slots.some(x=>x[1])&&slots.length>1;
+  const hi=new Set(inp.high||[]),can=(i,c)=>!hi.has(c)||!OPI[U0[i].n].melee;   // 高台只能放远程
+  const dupOf=it=>{let d=0;for(let i=0;i<n;i++){const s=[...fixed[i]];for(let k=0;k<slots.length;k++)if(slots[k][0]===i&&it[k])s.push(it[k]);if(s.length===2&&s[0][0]===s[1][0]&&s[0][0]!=='其他装备')d++}return d};
+  const pairU=[];for(let i=0;i<n;i++){const k=[];slots.forEach((x,j)=>{if(x[0]===i)k.push(j)});if(k.length===2)pairU.push(k)}
+  const same=(a,b)=>a===b||(a&&b&&a[0]===b[0]&&!a[1]===!b[1]);
+  const start=U0.map(u=>u.cell);
+  // 起点在不能站的格上：先挪到空格
+  {const used=new Set(start.filter(c=>cells.includes(c)));U0.forEach((u,i)=>{if(!cells.includes(u.cell)||!can(i,u.cell)){const f=cells.find(c=>!used.has(c)&&can(i,c));if(f!==undefined){u.cell=f;used.add(f)}}})}
+  const build=(pos,it)=>U0.map((u,i)=>{const eq=fixed[i].slice();for(let k=0;k<slots.length;k++)if(slots[k][0]===i&&it[k])eq.push(it[k]);return{n:u.n,el:u.el,cell:pos[i],eq}});
+  const score=(pos,it)=>{const v=val(build(pos,it),RI);let c=0;for(let i=0;i<n;i++)if(pos[i]!==start[i])c++;for(let k=0;k<slots.length;k++)if(slots[k][0]>=0&&!same(it[k],home[k]))c++;return v*(1-4e-4*c)*(inp.dupOk?1:Math.pow(.9,dupOf(it)))};   // 同一人两件同名：官方没单独验证过，除非明显更好否则不推荐
+  const p0=U0.map(u=>u.cell),i0=home.slice();let best=score(p0,i0),bp=p0.slice(),bi=i0.slice(),ev=0;
+  const mut=(p,it)=>{
+    if(canPos&&(!canEq||rnd()<.5)){const a=rnd()*n|0,c=cells[rnd()*cells.length|0],b=p.indexOf(c);if(b===a||!can(a,c)||(b>=0&&!can(b,p[a])))return false;if(b>=0)p[b]=p[a];p[a]=c;return true}
+    if(!canEq)return false;
+    // 转职要两件一起到同一个人身上：一次挪两件，否则很难搜到
+    if(pairU.length&&rnd()<.12){const isoS=[],tfS=[];for(let k=0;k<slots.length;k++){const e=it[k];if(!e)continue;if(e[0]==='变形同构体')isoS.push(k);else if(isHam(e[0]))tfS.push(k)}
+      if(isoS.length&&tfS.length){const u=pairU[rnd()*pairU.length|0],x=isoS[rnd()*isoS.length|0],y=tfS[rnd()*tfS.length|0],sw=(p,q)=>{const t=it[p];it[p]=it[q];it[q]=t};
+        if(u[0]!==x)sw(u[0],x);const y2=y===u[0]?x:y;if(u[1]!==y2)sw(u[1],y2);return true}}
+    const a=rnd()*slots.length|0,b=rnd()*slots.length|0;if(slots[a][0]===slots[b][0]||same(it[a],it[b]))return false;const t=it[a];it[a]=it[b];it[b]=t;return true};
+  if(canPos||canEq){const R=5,t0=Date.now();for(let r=0;r<R;r++){let p=(r%2?bp:p0).slice(),it=(r%2?bi:i0).slice(),cur=score(p,it);const te=t0+ms*(r+1)/R,ts=t0+ms*r/R;let T=1;
+    for(let k=0;;k++){if(k%32===0){const x=(Date.now()-ts)/(te-ts);if(x>=1)break;T=(r%2?.03:.12)*Math.pow(.004,x)}
+      const p2=p.slice(),i2=it.slice();if(!mut(p2,i2))continue;if(rnd()<.25)mut(p2,i2);const v=score(p2,i2);ev++;
+      if(v>=cur||rnd()<Math.exp((v-cur)/(T*Math.max(best,1)))){p=p2;it=i2;cur=v;if(v>best){best=v;bp=p.slice();bi=it.slice()}}}}}
+  const units=build(bp,bi).map((u,i)=>({...U0[i],cell:u.cell,eq:u.eq}));
+  const left=[];slots.forEach((x,k)=>{if(x[0]<0&&bi[k])left.push(bi[k])});
+  return{units,bag:left,ev}}
+/* 再来一件装备：给谁、涨多少（位置和已有装备不动）。返回按涨幅排序 */
+function nextItems(units,inp){const b=val(units,inp),r=[];
+  for(const n in EQ){if(n==='其他装备'||EQ[n][0].tf)continue;const adv=!!EQ[n][1];let m=null;
+    units.forEach((u,i)=>{if(u.eq.length>=2)return;const t=units.map((x,j)=>j===i?{...x,eq:[...x.eq,[n,adv]]}:x);const g=val(t,inp)-b;if(!m||g>m.g)m={n,adv,g,to:i}});
+    if(m&&m.g>b*.001)r.push(m)}
+  return r.sort((a,b)=>b.g-a.g)}
+/* 满格时：把哪件换掉最赚 */
+function swapItems(units,inp){const b=val(units,inp),r=[];
+  for(const n in EQ){if(n==='其他装备'||EQ[n][0].tf)continue;const adv=!!EQ[n][1];let m=null;
+    units.forEach((u,i)=>u.eq.forEach((e,k)=>{if(e[0]==='变形同构体'||(e[0]===n&&!!e[1]===adv))return;const t=units.map((x,j)=>j===i?{...x,eq:x.eq.map((y,q)=>q===k?[n,adv]:y)}:x);const g=val(t,inp)-b;if(!m||g>m.g)m={n,adv,g,to:i,out:e}}));
+    if(m&&m.g>b*.001)r.push(m)}
+  return r.sort((a,b)=>b.g-a.g)}
+
+/* 转职给谁：场上还不是维多利亚的人，换成 同构体 + 一把维式重锤 后全队涨多少。已有锤子就留着用 */
+function convList(units,inp){const b=val(units,inp),r=[];
+  units.forEach((u,i)=>{if(covOf(u).includes(VIC)||OPI[u.n].cov.includes(VIC))return;const h=u.eq.find(e=>isHam(e[0]))||['维式重锤',true];
+    const t=units.map((x,j)=>j===i?{...x,eq:[['变形同构体',false],h]}:x);const v=val(t,inp);r.push({to:i,g:v-b,ham:h,out:u.eq.filter(e=>e!==h&&e[0]!=='变形同构体'),vic:ctx(t,inp.L,inp.boss,inp.map).cnt[VIC]||0})});
+  return r.sort((a,b)=>b.g-a.g)}

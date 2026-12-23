@@ -1,0 +1,159 @@
+/* 洛洛装备/站位计算核心：node 和网页 Worker 共用。依赖 DPS（engine.js）和 DATA（data.json）。
+   规则和校正来自官方代码首领战计算器真打三局洛洛局。 */
+const VIC='维多利亚', LING='灵巧';
+const NEED={炎:3,萨尔贡:3,维多利亚:3,谢拉格:3,阿戈尔:3,叙拉古:3,卡西米尔:3,乌萨斯:3,伊比利亚:3,莱塔尼亚:3,精准:2,迅捷:2,灵巧:2,突袭:2,奥术:2,协防干员:2,不屈:2};
+const KEY={炎:'yan',维多利亚:'vic',谢拉格:'she',叙拉古:'sira',卡西米尔:'kaz',乌萨斯:'us',伊比利亚:'iberia',莱塔尼亚:'ley',精准:'precise',迅捷:'swift',灵巧:'ling',突袭:'assault',奥术:'arc',协防干员:'fang',不屈:'bq'};
+/* 装备：[普通, 进阶]；a 攻击力 s 攻速 m 伤害倍数 bone 骨刀次数 bot 瓶装 re 技力 dag 短刀 tmp 补剂临时层数；far 近战不吃；c 同构体能配出的盟约 */
+const H=(a,b,s,x)=>[{a:a,s:s||0,...x},{a:b,s:s||0,...x}];
+const EQ={
+ 维式重锤:H(.15,.25),战栗维式重锤:H(.2,.35),坚固维式重锤:H(.25,.45),加速维式重锤:H(.25,.45,30),灼燃维式重锤:H(.3,.5,0,{fire:1}),电流维式重锤:H(.3,.5),终极维式重锤:[{ult:1}],
+ 瓶装烈性反应:[{bot:.3},{bot:.5}],伊比利亚骨刺刀:[{bone:1},{bone:2}],精准狙击镜:[{m:1.3,far:1},{m:1.5,far:1}],
+ 阿戈尔重刃:H(.4,.6,-10),源石溶剂:H(.4,.6),双模机械臂:H(.3,.5),佣兵名牌:[{bond:.06},{bond:.12}],灵巧涡轮手套:[{s:36.8,far:1},{s:55.2,far:1}],
+ 动能加速器:[{s:100}],动能单手弩:[{m:1.09}],动能轰击弩:[{s:100,m:1.09}],汲取者之心:[{a:.3,s:30}],汲取者之镰:[{a:.3,s:30}],天马之枪:[{a:.5}],天马之耀:[{a:.5,m:1.3}],
+ 叙拉古正装:[{s:15},{s:25}],乌萨斯呼吸器:H(.2,.3),卡西米尔竞技旗:[{m:1.039},{m:1.066}],炎国短刀:[{dag:.05},{dag:.08}],萨尔贡浓茶:[{re:.15},{re:.25}],多功能补剂:[{tmp:12},{tmp:24}],
+ 变形同构体:[{iso:1}],
+ /* 只用来配同构体转职，自身效果没算 */
+ 奥术法阵:[{tf:1},{tf:1}],谢拉格不融冰:[{tf:1},{tf:1}],莱塔尼亚小鼓:[{tf:1},{tf:1}],迅捷作战粮:[{tf:1},{tf:1}],坚守盾牌:[{tf:1},{tf:1}],突袭手雷:[{tf:1},{tf:1}],不屈弹射器:[{tf:1},{tf:1}],
+ 其他装备:[{},{}]};
+const HAMS=['战栗维式重锤','坚固维式重锤','加速维式重锤','灼燃维式重锤','电流维式重锤'];
+const isHam=n=>n.endsWith('维式重锤');
+/* 官方逐秒记录里首次挂上共享的秒数；凯瑟琳、哈洛德、华法琳开不出共享 */
+const START={水灯心:3,莫菲丝:4,遥:4,空弦:4,佩佩:4,隐德来希:5,涤火杰西卡:6,烛煌:9,'维娜·维多利亚':13,承曦格雷伊:19,塞雷娅:27,白铁:28,'Miss.Christine':35};
+const NOSHARE={凯瑟琳:1,哈洛德:1,华法琳:1};
+const BOSS=[['胄',1200,30],['铳',1100,60],['管',700,50],['械',600,30],['茧',800,30],['鳍',600,30]];
+/* 六个首领在雪原图上逐格减益（时间 %），键 = 列+行*7（行 0 最上） */
+const RC={械:'21:42 23:54 24:61 25:61 31:42 32:54 33:54 34:61 35:61 41:42 42:54 43:54 44:61 45:61 46:61',茧:'11:14 13:42 16:27 17:22 21:42 23:21 24:42 31:42 32:21 33:28 41:14 43:27 44:56 45:14 46:29',
+ 胄:'12:37 13:9 15:9 16:9 17:38 23:37 24:9 25:9 32:37 33:37 34:9 35:9 45:13 46:13',鳍:'11:17 12:17 15:17 16:25 17:9 21:9 23:17 24:9 25:4 31:9 32:9 33:17',管:'33:13 43:13 45:7 46:8',铳:''};
+const BAD={};for(const b in RC){BAD[b]={};RC[b].split(' ').filter(Boolean).forEach(t=>{const[k,v]=t.split(':');BAD[b][(+k[1]-1)+(4-+k[0])*7]=v/100})}
+/* 减益格换到别的地图：械的「冲击之械」在官方关卡里固定从 (3,6) 飞到 (3,1)，不分地图，所以第 2~4 排照列填满；
+   胄/茧/管 点名打人（攻击最高、血最多……），和格子无关，别的图一律按平均；鳍的减益跟着它走，最下面三排按平均 */
+const BADM={};
+function badOf(boss,map){if(!map||map==='m09')return BAD[boss];const k=boss+map;if(BADM[k])return BADM[k];const o=BADM[k]={},B=BAD[boss],v=Object.values(B),avg=v.reduce((a,b)=>a+b,0)/21;
+  const col=[.42,.54,.54,.61,.61,.61,.61];
+  for(let c=0;c<28;c++)o[c]=boss==='械'?(c<21?col[c%7]:0):boss==='鳍'?(c>=7?avg*21/15:0):avg;return o}
+const OPI={};DATA.ops.forEach(o=>OPI[o[0]]={t:o[1],cov:o[2],melee:!!o[3]});
+const GA=[0,.4,.8,1.2,1.8,2.6,3.6,5,7,10],GS=[-80,-40,0,30,60,100,150,200,260,330,400,500];
+const seg=(g,x)=>{let i=0;while(i<g.length-2&&x>g[i+1])i++;return[i,Math.min(Math.max((x-g[i])/(g[i+1]-g[i]),0),i===g.length-2?3:1)]};
+const tabCache=new Map();
+function table(u,on,L,el5,bosses){            // 一名干员在这套盟约下的伤害表：[攻击力加成 × 攻速加成] → 每秒
+  let key=u.n+u.el+(el5?1:0)+(bosses.length>1?'*':bosses[0][0]);for(const k in on)key+=k+L[k];let T=tabCache.get(key);if(T)return T;
+  const B=bosses.map(b=>({def:b[1],res:b[2]}));
+  const run=(a,s,x)=>DPS.run({name:u.n,elite:u.el,on,L,sx:{atk:a,aspd:s},g:{j2:false,j5:el5},sw:on.swift?1:0,x:(x&&x.burst)?{burst:1}:undefined,eq:(x&&x.eq)||[],bosses:B})||0;
+  const boneI=[24,0];
+  const mk=x=>GA.map(a=>GS.map(s=>run(a,s,x)));
+  T={base:mk()};const mag=DATA.iv[u.n]!==undefined;
+  T.zero=T.base[3][5]<=60;
+  DPS.run({name:u.n,elite:u.el,on,L,sx:{atk:1,aspd:0},g:{j5:el5},bosses:B});T.cyc=DPS.last()||{T:0,t0:0};
+  if(!T.zero){
+    DPS.bone(1);T.bone=mk().map((r,i)=>r.map((v,j)=>v-T.base[i][j]));DPS.bone(0);
+    if(mag||on.arc){DPS.resCut(20);T.burn=mk({burst:1});if(T.bone){DPS.bone(1);T.bburn=mk({burst:1}).map((r,i)=>r.map((v,j)=>v-T.burn[i][j]));DPS.bone(0)}DPS.resCut(0)}
+  }
+  tabCache.set(key,T);return T}
+const look=(t,a,s)=>{const[i,x]=seg(GA,a),[j,y]=seg(GS,s);const p=t[i],q=t[i+1];return(p[j]*(1-y)+p[j+1]*y)*(1-x)+(q[j]*(1-y)+q[j+1]*y)*x};
+/* st = {units:[{n,el,cell,eq:[[名,进阶]],conv}], L:{盟约:层}, map, boss} → 环境（与站位、装备分配无关的部分按需重算） */
+function convOf(u){let iso=0,b=null;for(const[n]of u.eq){if(n==='变形同构体')iso=1;else if(isHam(n))b=VIC;else if(TF[n])b=b||TF[n]}return iso?b:null}
+const covC=new Map();
+function covOf(u){const b=convOf(u),c=OPI[u.n].cov;if(!b||c.includes(b))return c;const k=u.n+b;let v=covC.get(k);if(!v)covC.set(k,v=[...c,b]);return v}
+function ctx(units,L,boss,map){
+  const cnt={};const seen={};units.forEach(u=>{if(seen[u.n])return;seen[u.n]=1;covOf(u).forEach(b=>cnt[b]=(cnt[b]||0)+1)});
+  const act=b=>(cnt[b]||0)>=(NEED[b]||99);const nel=new Set(units.filter(u=>u.el).map(u=>u.n)).size;
+  return{cnt,act,vicOn:act(VIC),share:(cnt[VIC]||0)>=6,j2:nel>=2,j5:nel>=5,lingR:(L[LING]||0)>=40?2:1,ling:act(LING)?10+(L[LING]||0):0,p3:(cnt['精准']||0)>=3,nb:Math.min(8,Object.keys(cnt).filter(b=>(cnt[b]>=(NEED[b]||2))).length),
+    bosses:boss?BOSS.filter(b=>b[0]===boss):BOSS,boss,L,map:map||'m09'}}
+function fx(u,C,ham){                       // 一个人自己带的装备效果（共享时整包给别人）
+  const e={A:0,S:0,As:0,Ss:0,M:1,Ms:1,bone:0,bot:[],re:0,dag:0,tmp:0,fire:0,n:0,items:[]};
+  for(const[n,adv]of u.eq){if(!n)continue;e.n++;const d=EQ[n];const f=d[adv&&d[1]?1:0];e.items.push([n,f]);
+    if(f.ult){e.A+=.2*ham.size;if(ham.has('加速维式重锤'))e.S+=30;if(ham.has('灼燃维式重锤'))e.fire=1;continue}
+    if(f.far){if(f.s)e.Ss+=f.s;if(f.m)e.Ms*=f.m}else{e.A+=f.a||0;e.S+=f.s||0;if(f.m)e.M*=f.m}
+    if(f.bond)e.A+=f.bond*C.nb;if(f.bone)e.bone+=f.bone;if(f.bot)e.bot.push(f.bot);if(f.re)e.re+=f.re;if(f.dag)e.dag+=f.dag;if(f.tmp)e.tmp+=f.tmp;if(f.fire)e.fire=1}
+  return e}
+/* 逐人校正 = 官方真打 ÷ 本计算器（四局共 18 种摆法几何平均，2026-12-23，fit2.js）。没列的人没有洛洛局真打数据，按 1 */
+const CAL={烛煌:.91,隐德来希:.91,莫菲丝:.77,涤火杰西卡:.97,水灯心:.28,凯瑟琳:.93,'维娜·维多利亚':1.23,白铁:1.13,慕斯:1.08,塞雷娅:0};
+/* 洛洛换掉时另用的校正（同三局不选洛洛的官方真打，只有 2 局，粗） */
+const CAL_NL={'维娜·维多利亚':1.2};
+const TF={奥术法阵:'奥术',灵巧涡轮手套:'灵巧',炎国短刀:'炎',卡西米尔竞技旗:'卡西米尔',精准狙击镜:'精准',乌萨斯呼吸器:'乌萨斯',叙拉古正装:'叙拉古',伊比利亚骨刺刀:'伊比利亚',萨尔贡浓茶:'萨尔贡',阿戈尔重刃:'阿戈尔',谢拉格不融冰:'谢拉格',莱塔尼亚小鼓:'莱塔尼亚',迅捷作战粮:'迅捷',坚守盾牌:'坚守',突袭手雷:'突袭',不屈弹射器:'不屈'};
+/* 够不够得着首领：2 平时就够得着，1 只有开技能才够得着（按 7 成算，估计值），0 够不着 */
+const WALK={铳:1,鳍:1};   // 会走的首领：官方路线在最下排第 7 列和第 1 列之间来回巡逻，绕开走不了的格
+const A36='0123456789abcdefghijklmnopqrstuvwxyz',RG={},WC={};
+const rgOf=(n,el,sk)=>{const v=DATA.rg[n];if(!v)return null;const s=(sk&&v[el*2+1])||v[el*2],k=n+el+sk;if(RG[k])return RG[k];const r=[];for(let i=0;i<s.length;i+=2)r.push([A36.indexOf(s[i])-12,A36.indexOf(s[i+1])-12]);return RG[k]=r};
+/* 会走的首领：巡逻路线上有几成的时间在攻击范围里。朝向取最好的一个（0 右 1 上 2 左 3 下）。平时 3 成、开技能 7 成，和不动的首领同一口径 */
+function walkOf(u,map,sp){const k=u.n+(u.el?1:0)+u.cell+(sp||map||'m09');if(WC[k])return WC[k];const P=sp?[sp]:DATA.path[map||'m09'],r=4-(u.cell/7|0),c=u.cell%7+1,b=rgOf(u.n,u.el?1:0,0),s=rgOf(u.n,u.el?1:0,1);if(!b)return WC[k]={f:1,q:0};
+  let best={f:0,q:0};for(const q of[0,1,3,2]){const hit=g=>{const S=new Set(g.map(([x,y])=>{for(let i=0;i<q;i++)[x,y]=[-y,x];return(r+y)+','+(c+x)}));return P.filter(p=>S.has(p[0]+','+p[1])).length/P.length};
+    const f=.3*hit(b)+.7*hit(s);if(f>best.f+1e-9)best={f,q}}
+  return WC[k]=best}
+/* 莫菲丝的影子（卡尔顿）生成在哪：3 技能范围里空着的地面格，炮台和人占着就不出（官方 6 局逐 0.5 秒记录，全部符合）。
+   首领被溅射时，1.5 格内的影子每次都会一起被打倒、撞首领、原地重生：官方里 (1,7) 能出影子的局她伤害约翻倍，出在 (1,6)、(1,5)、(4,6) 的几乎不撞。溅射半径按这个反推在 1.4 到 2.2 格之间，没有直接读到 */
+/* 每个首领的体型。at 根坐标（行、列，关卡文件），box 碰撞框 [行下,行上,列左,列右]，ok 1 = 从官方代码读到，0 = 没读到、先照械的大小放在它自己的位置上 */
+const BODY={胄:{at:[2,8],box:[1.6,4.6,5.5,10.5],ok:0},械:{at:[2,8],box:[1.6,4.6,5.5,10.5],ok:1,big:1},茧:{at:[2,8],box:[1.6,4.6,5.5,10.5],ok:0},管:{at:[2,7],box:[1.6,4.6,4.5,9.5],ok:0},铳:{at:[2,8],ok:0},鳍:{at:[2,8],ok:0}};
+const BC=b=>(BODY[b]||BODY.械).at;
+/* 攻击范围格的中心落进碰撞框就算够得着（130 条官方真打只错 1 条）。t: 2 平时、1 只有开技能、0 够不着；q 朝向 0 右 1 上 3 下 */
+const BR={};
+function boxReach(u,boss){const B=(BODY[boss]||BODY.械).box,el=u.el?1:0,k=u.n+el+u.cell+B;if(BR[k])return BR[k];const b=rgOf(u.n,el,0),s=rgOf(u.n,el,1),r=4-(u.cell/7|0),c=u.cell%7+1;if(!b)return BR[k]={t:2,q:0};
+  const f=g=>{for(const q of[0,1,3])if(g.some(([x,y])=>{for(let i=0;i<q;i++)[x,y]=[-y,x];return c+x>B[2]+.025&&c+x<B[3]-.025&&r+y>B[0]+.025&&r+y<B[1]-.025}))return q;return-1};
+  const a=f(b),z=f(s);return BR[k]={t:a>=0?2:z>=0?1:0,q:Math.max(0,a>=0?a:z)}}
+/* 溅射从（行,列）能不能带到首领：离碰撞框边 1.4 格内（官方只有械的数据） */
+const splashHit=(k,boss)=>{const B=(BODY[boss]||BODY.械).box,r=4-(k/7|0),c=k%7+1;return Math.hypot(Math.max(0,B[0]-r,r-B[1]),Math.max(0,B[2]-c))<=1.4};
+const G2=s=>{const o=[];DATA.maps.find(m=>m.id===s).g.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch==='G'||ch==='T')o[y*7+x]=1}));return o},GM={};
+function ghosts(units,boss,map,tur){const u=units.find(x=>x.n==='莫菲丝');if(!u)return[];map=map||'m09';const g=GM[map]=GM[map]||G2(map),rg=rgOf(u.n,u.el?1:0,1);if(!rg)return[];
+  const q=WALK[boss]?0:boxReach(u,boss).q,r=4-(u.cell/7|0),c=u.cell%7+1,o=[];
+  for(let[x,y]of rg){for(let i=0;i<q;i++)[x,y]=[-y,x];const R=r+y,K=c+x;if(R<1||R>4||K<1||K>7)continue;const k=(4-R)*7+K-1;if(!g[k]||units.some(z=>z.cell===k)||(tur&&tur.includes(k)))continue;o.push(k)}return o}
+const nearBoss=(k,boss)=>{const[r,c]=BC(boss);return Math.hypot(4-(k/7|0)-r,k%7+1-c)<=1.5};
+/* 铳、鳍：影子挡在路上时，首领走到那一格就停住（官方两局都停在 (1.5,7.5)，被 (1,7) 的影子挡住）；另一只首领在右边来回，几乎打不到，所以整队只有原地首领的四成左右 */
+const STOP=.4;
+function stopAt(gs,map){const P=DATA.path[map||'m09'];return P.find(p=>gs.includes((4-p[0])*7+p[1]-1))||null}
+const farOf=(cell,map,sp)=>{const P=sp?[sp]:DATA.path[map||'m09'],r=4-(cell/7|0),c=cell%7+1;return P.filter(p=>Math.hypot(p[0]-r,p[1]-c)>=3).length/P.length};   // 精准狙击镜：离首领 3 格以上才生效
+const reachOf=(u,boss,map,sp)=>{if(WALK[boss]){const f=walkOf(u,map,sp).f;return f>=.5?2:f>0?1:0}return boxReach(u,boss).t};
+const faceOf=(u,boss,map,sp)=>WALK[boss]?walkOf(u,map,sp).q:boxReach(u,boss).q;
+/* 灵巧涡轮手套挨打就整场失效。只让后排吃满。后排 = 离首领远的左边 3 列；其余的列按一半算：官方逐秒记录里第 4、5 列有人保住、有人丢掉 */
+const BACK=3,FRONT=.5;
+const cheb=(a,b)=>Math.max(Math.abs(a%7-b%7),Math.abs((a/7|0)-(b/7|0))),manh=(a,b)=>Math.abs(a%7-b%7)+Math.abs((a/7|0)-(b/7|0));
+function evalTeam(units,C,detail,opt){
+  const noLuo=!!(opt&&opt.noLuo);   // 洛洛换掉了：不共享，6 名维多利亚恢复原效果（自己每件装备攻击 +40%，进阶 +80%）
+  const n=units.length,ham=new Set();units.forEach(u=>u.eq.forEach(e=>HAMS.includes(e[0])&&ham.add(e[0])));
+  const E=units.map(u=>fx(u,C,ham)),cov=units.map(covOf),isV=cov.map(c=>c.includes(VIC));
+  const L=C.L,Lv=L[VIC]||0,dur=Math.min(200,30+.1*Lv);
+  // 每个人的伤害表和共享时间占比
+  const T=units.map((u,i)=>{const on={},l={};cov[i].forEach(b=>{const k=KEY[b];if(k&&C.act(b)&&b!==LING&&!(b===VIC&&!E[i].n)){on[k]=true;l[k]=L[b]||0}});
+    if(C.p3&&!OPI[u.n].melee&&!on.precise){on.precise=true;l.precise=L['精准']||0}
+    return table(u,on,l,C.j5&&!!u.el,C.bosses)});
+  const gs=opt&&opt.noGhost?[]:ghosts(units,C.boss,C.map,opt&&opt.tur),sp=WALK[C.boss]?stopAt(gs,C.map):null,crash=!(opt&&opt.noCrash)&&(sp?true:gs.some(k=>nearBoss(k,C.boss)));
+  const rch=units.map(u=>opt&&opt.noReach?2:reachOf(u,C.boss,C.map,sp));const walk=WALK[C.boss]&&!(opt&&opt.noReach);
+  const up=units.map((u,i)=>{if(opt&&opt.miss0&&!rch[i]&&opt.miss0.includes(u.n))return 0;if(noLuo||!C.share||!isV[i]||!E[i].n||NOSHARE[u.n])return 0;const c=T[i].cyc,s=START[u.n]!==undefined?START[u.n]:Math.min(60,Math.max(3,c.t0||10));const per=c.T>0?c.T:1;return Math.max(0,(120-s)/120*Math.min(1,dur/per))});
+  const R=units.map((u,i)=>{const r={...E[i],from:[],bot:E[i].bot.map(x=>[x,1])};const far=!OPI[u.n].melee||u.n==='涤火杰西卡';
+    if(!far)r.Ss=0;   // 手套只给远程；狙击镜近战也吃（维娜 6 种摆法对官方：不给时偏差 0.60–1.83，给了 0.75–1.27）
+    for(let j=0;j<n;j++)if(j!==i&&up[j]&&cheb(u.cell,units[j].cell)<=1){const e=E[j],w=up[j];r.from.push(j);
+      r.A+=e.A*w;r.S+=e.S*w;r.M*=1+(e.M-1)*w;if(far)r.Ss+=e.Ss*w;r.Ms*=1+(e.Ms-1)*w;r.bone+=e.bone*w;for(const x of e.bot)r.bot.push([x,w]);r.re+=e.re*w;r.dag+=e.dag*w;r.tmp+=e.tmp*w;if(e.fire)r.fire=Math.max(r.fire,w)}
+    const dd=opt&&opt.dd;   // 只给检验用：同名装备不叠。官方对照局证实同名锤完整叠加，默认叠
+    if(dd){const best={};const put=(it,w)=>{for(const[nm,f]of it){if(!dd(nm))continue;const a=(f.a||0)*w,o=best[nm];const sp=(f.s||0)*w;if(!o){best[nm]=[a,sp,f,w];continue}
+        r.A-=Math.min(a,o[0]);r.S-=f.s>=0?Math.min(sp,o[1]):0;if(f.bone)r.bone-=f.bone*Math.min(w,o[3]);
+        if(f.m){const lo=Math.min(w,o[3]);const d=1+((w<=o[3]?f.m:o[2].m)-1)*lo;if(f.far){if(far)r.Ms/=d}else r.M/=d}
+        if(f.bot){const k=r.bot.findIndex(x=>x[1]===Math.min(w,o[3]));if(k>=0)r.bot.splice(k,1)}
+        best[nm]=[Math.max(a,o[0]),Math.max(sp,o[1]),f,Math.max(w,o[3])]}};put(E[i].items,1);for(const j of r.from)put(E[j].items,up[j])}
+    if(opt&&opt.glove){const k=opt.glove(u.n);for(const j of[i,...r.from])for(const[nm,f]of E[j].items)if(nm==='灵巧涡轮手套'&&far)r.Ss-=(1-k)*f.s*(j===i?1:up[j])}
+    if(opt&&opt.tb){r.bot=[];for(let j=0;j<n;j++){const w=j===i?1:opt.tb===2?1:up[j];if(w)for(const x of E[j].bot)r.bot.push([x,w])}}
+    r.Ss*=u.cell%7<BACK?1:(opt&&opt.front!==undefined?opt.front:FRONT);
+    if(walk)r.Ms=1+(r.Ms-1)*farOf(u.cell,C.map,sp);else if(u.cell%7>(C.boss==='管'?3:4))r.Ms=1;r.S+=r.Ss;r.M*=r.Ms;return r});
+  // 首领灼燃爆发覆盖率：法术干员带（或被共享到）灼燃锤；塔露拉在场 0.88
+  let burn=units.some(u=>u.n==='塔露拉')?.88:0;
+  units.forEach((u,i)=>{const iv=DATA.iv[u.n];if(iv&&R[i].fire&&!T[i].zero&&rch[i])burn=Math.max(burn,R[i].fire*Math.min(.96,Math.max(.58,.96-.38*(iv-1.6)/1.4)))});
+  if(opt&&opt.burn!==undefined)burn=opt.burn;
+  // 多功能补剂：带着它（或被共享到）的人每次造成伤害，给自己的盟约加临时层数，每人封顶 12/24。层数是全队共用的，所以几个人吃到就叠几份
+
+  let tmpV=0,tmpL=0;if(!(opt&&opt.tmp0))R.forEach((r,i)=>{if(!r.tmp||T[i].zero||!rch[i])return;if(isV[i])tmpV+=r.tmp;if(cov[i].includes(LING))tmpL+=r.tmp});
+  let tot=0;const out=[];
+  units.forEach((u,i)=>{const r=R[i],t=T[i];if(t.zero){if(detail)out.push({v:0,r,up:up[i],reach:rch[i]});return}
+    let ling=cov[i].includes(LING)?C.ling:0;if(!ling&&C.ling)for(let j=0;j<n;j++)if(j!==i&&cov[j].includes(LING)&&(C.lingR===2?cheb(u.cell,units[j].cell)<=1:manh(u.cell,units[j].cell)<=1)){ling=C.ling;break}
+    if(ling)ling+=tmpL;
+    let A=r.A+(C.j2&&u.el?.3:0)+(noLuo&&C.share&&isV[i]?u.eq.reduce((a,e)=>a+(e[1]&&EQ[e[0]][1]?.8:.4),0):0),S=r.S+ling;
+    if(r.dag&&t.cyc.T>0){const T0=t.cyc.t0+9,P=t.cyc.T+2.2;let ac=0;for(let k=0;k<10;k++)ac+=Math.max(0,120-T0-k*P);A+=r.dag*ac/120}
+    const at=(s)=>{let v=look(t.base,A,s),b=r.bone?look(t.bone,A,s)*r.bone:0;if(b&&u.n==='莫菲丝'&&!crash){const h=(1+s/100)/1.6;b*=h/(h+5)}
+      if(burn&&t.burn){v=v*(1-burn)+burn*look(t.burn,A,s);if(b){const q=look(t.bone,A,s);if(q>0)b*=1-burn+burn*look(t.bburn,A,s)/q}}
+      v+=b;for(const x of r.bot)v*=1+x[0]*x[1]*burn;return v}   // 几瓶共享到同一人是相乘：官方带瓶/去瓶对照 1 瓶 ×1.5、2 瓶 ×2.25;
+    let v;const bad=C.boss&&badOf(C.boss,C.map)[u.cell]||0;
+    if(C.boss==='械'&&bad)v=(1-bad)*at(S)+bad*at(Math.max(-80,S-((opt&&opt.slow)??40)));
+    else if(C.boss==='茧')v=(.58*at(S)+.42*at(Math.max(-80,S-50)))*(1-bad*.5);
+    else v=at(S)*(1-bad);
+    v*=r.M*(walk?walkOf(u,C.map,sp).f*(sp?STOP:1):[0,.7,1][rch[i]]);if(!(opt&&opt.raw)){const k=(noLuo&&CAL_NL[u.n])||CAL[u.n];v*=k===undefined?1:k}if(r.re&&t.cyc.T>8)v*=1+Math.min(.15,.5*r.re*.4);
+    if(tmpV&&isV[i]&&E[i].n&&C.vicOn)v*=(1.25+.008*(Lv+tmpV))/(1.25+.008*Lv);
+    if(opt&&opt.reach){const x=u.cell%7;if(!walk)v*=1-.005*(4-Math.min(x,4))}   // 只在找最优时用：同样好就站得离首领近一点
+    tot+=v;if(detail)out.push({v,r,A,S,burn,up:up[i],bad,ling:!!ling,reach:rch[i]})});
+  return detail?{tot,out,burn,gs,crash,sp}:tot}

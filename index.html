@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>洛洛装备站位</title>
+<meta name="description" content="明日方舟卫戍协议「洛洛」策略的装备分配和站位计算器。选对局截图在浏览器里直接识别，或手动加干员、装备和盟约层数，页面自动找出总输出最高的站位和分装备方法，列出下一件装备给谁、变形同构体转职给谁最赚。棋盘式界面，手机和电脑都能用。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%238c1236%22/%3E%3Ctext x=%2216%22 y=%2223%22 font-size=%2219%22 text-anchor=%22middle%22 fill=%22%23fff%22%3E洛%3C/text%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#170b10);--ink:light-dark(#1d0f14,#f8ecef);--mut:light-dark(#6d5860,#bfa4ad);--line:light-dark(#dccfd3,#46303a);--top:light-dark(#8c1236,#5c0e27);--red:light-dark(#a8123f,#ff7d9e);--fill:light-dark(#a8123f,#c42a56);--cell:light-dark(#f5eef0,#26151c);--gold:light-dark(#ffd66b,#7a5a10);--hi:light-dark(#2b78c9,#5aa2ee);--sp:light-dark(#8347c4,#b485ec)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:auto;padding:0 16px}
+header{background:var(--top);color:#fff;padding:18px 0 20px}
+h1{font-size:32px;line-height:1.1;font-weight:900;margin:0 0 10px}h2{font-size:20px;margin:0 0 10px;font-weight:700}h3{font-size:16px;margin:18px 0 6px}
+p{margin:6px 0}.mut{color:var(--mut);font-size:14px}
+button,select,input[type=number],input[type=text]{font:inherit;font-size:16px;min-height:44px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 10px;max-width:100%}
+button{cursor:pointer}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.pri{background:var(--fill);border-color:var(--fill);color:#fff;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+header .row button{background:transparent;color:#fff;border-color:#ffffff80}
+main.w{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:36px;padding-top:22px;padding-bottom:40px}
+section{margin-bottom:30px}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.tabs button{text-align:left;line-height:1.25;padding:8px 10px;font-size:14px}.tabs b{display:block;font-size:22px;font-weight:900}.tabs small{font-size:13px;color:var(--mut)}
+.tabs [aria-pressed=true]{background:var(--fill);border-color:var(--fill);color:#fff}.tabs [aria-pressed=true] small{color:#fff}
+#board{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+#board button{min-height:78px;padding:3px 1px;border:2px solid transparent;border-radius:4px;background:var(--cell);font-size:12px;line-height:1.25;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+#board .hi{border-top:5px solid var(--hi)!important}#board .sp{border-top:5px solid var(--sp)!important}
+#mapfig{margin:0 0 12px}.mp{position:relative;display:block;overflow:hidden;border-radius:6px;line-height:0}.mp img,.mp svg{width:100%;height:auto;aspect-ratio:720/324;display:block}.mp svg{position:absolute;inset:0}
+.mp text{font-weight:700;font-size:22px;fill:#fff;stroke:#000c;stroke-width:6px;paint-order:stroke;text-anchor:middle;dominant-baseline:central}
+#mapfig figcaption{font-size:14px;color:var(--mut);margin-top:6px}.key{display:inline-block;width:12px;height:12px;border-radius:2px;margin:0 4px 0 0;vertical-align:-1px}
+#mapb,.maps button{padding:0;overflow:hidden;text-align:left;font-size:15px;line-height:1.3}#mapb{width:100%;display:grid;grid-template-columns:minmax(0,46%) 1fr;align-items:center;margin-bottom:8px}#mapb img,.maps img{width:100%;height:auto;aspect-ratio:720/324;display:block}#mapb span,.maps span{display:block;padding:6px 10px}
+.maps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.maps button{display:flex;flex-direction:column;justify-content:flex-start}.maps .on{outline:3px solid var(--red)}
+#board button b{font-size:14px;white-space:nowrap}#board .x{background:transparent;border:0}#board .off{background:repeating-linear-gradient(45deg,var(--cell) 0 5px,transparent 5px 10px)}
+#board .u{background:var(--bg);border-color:var(--line)}.far{color:var(--red);font-weight:700}#board .sel .far{color:inherit}#board .in{background:var(--gold)}#board .sel{background:var(--fill);border-color:var(--fill);color:#fff}
+#board .mv{box-shadow:inset 0 -5px 0 var(--red)}#board .mv.sel{box-shadow:inset 0 -5px 0 var(--gold)}
+.bar{display:grid;grid-template-columns:6.5em minmax(0,1fr) 5.2em;gap:8px;align-items:center;min-height:30px;font-size:15px}
+.bar i{display:block;height:14px;background:var(--fill)}.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+ul{margin:0;padding:0;list-style:none}li{padding:8px 0;border-bottom:1px solid var(--line)}
+.unit{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
+.unit .eq{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px}.unit select{width:100%}
+.on{background:var(--gold)}
+.L{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.L label{display:flex;align-items:center;justify-content:space-between;gap:6px}.L input{width:76px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px}.chk input{width:22px;height:22px;flex:none;accent-color:var(--fill)}
+#msg:empty,#shotmsg:empty{display:none}#shots{display:flex;flex-wrap:wrap;gap:6px}#shots img{height:64px;border-radius:4px;display:block}.file{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:6px 14px;border-radius:6px;cursor:pointer;background:var(--fill);color:#fff;font-weight:700;flex:1 1 160px}.file input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}.file:focus-within{outline:3px solid var(--red);outline-offset:2px}.q{color:var(--red);font-size:14px;grid-column:1/-1}
+#msg:empty{display:none}#msg{padding:8px 0;font-weight:500}.warn{color:var(--red);font-weight:700}
+progress{width:100%;height:8px;accent-color:var(--fill)}
+header select,header button{background:transparent!important;color:#fff!important;border-color:#ffffff80!important}header option{color:var(--ink);background:var(--bg)}
+.unit .eq button{text-align:left;font-size:15px;line-height:1.25;padding:6px 10px}.unit .eq button.no{color:var(--mut);border-style:dashed}.eq small{display:block;color:var(--mut);font-size:13px}
+.need{font-weight:500;margin:0 0 14px}.need li{border:0;padding:3px 0}.need .ok{color:var(--mut);font-weight:400}.need .bad{color:var(--red)}
+.L input.miss{border:2px solid var(--red)}
+#board .pt{outline:2px dashed var(--red);outline-offset:-3px}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:640px;max-height:82dvh;background:var(--bg);color:var(--ink);border-radius:14px 14px 0 0;overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#0009}
+.sh{padding:14px 16px 10px;border-bottom:1px solid var(--line)}.sh h2{margin:0;flex:1 1 auto}.sb{padding:12px 16px 24px;overflow-y:auto;overscroll-behavior:contain}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;margin-bottom:14px}.g button{padding:6px 4px;line-height:1.2;font-size:15px}.g .on{border-color:var(--fill);background:var(--fill);color:#fff;font-weight:700}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:0}.seg button{border-radius:0}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0;border-left:0}.seg [aria-pressed=true]{background:var(--fill);border-color:var(--fill);color:#fff;font-weight:700}
+summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}summary::after{content:"展开";margin-left:auto;color:var(--red);font-size:14px;font-weight:500}[open]>summary::after{content:"收起"}
+#dock{display:none}
+@media(min-width:861px){dialog{margin:auto;border-radius:14px}}
+@media(max-width:860px){main.w{grid-template-columns:minmax(0,1fr);gap:0;padding-top:16px;padding-bottom:96px}h1{font-size:26px;margin-bottom:8px}header{padding:12px 0 12px}
+main[data-p=fill] #res,main[data-p=res] #fill{display:none}
+#dock{display:grid;grid-template-columns:1fr 1fr 1.7fr;gap:8px;position:fixed;inset:auto 0 0;z-index:5;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}#dock button{padding:6px 4px}#dock [aria-pressed=true]{border:2px solid var(--fill);color:var(--red);font-weight:700}
+#res .top{display:none!important}}
+</style></head><body>
+<header><div class="w"><h1>洛洛装备站位</h1><div class="row"><button id="undo">撤销</button><button id="clear">恢复默认</button></div></div></header>
+<main class="w" id="main" data-p="fill">
+<div id="res">
+<section>
+<div class="row top" style="margin-bottom:12px"><button class="pri" data-go style="flex:1 1 160px">算出最优分法</button></div>
+<progress id="pg" max="100" value="0" hidden></progress>
+<div class="tabs" id="tabs"></div>
+<div id="msg" role="status"></div>
+<figure id="mapfig"></figure>
+<div id="board"></div>
+<p class="mut" id="hint"></p>
+<div id="info"></div>
+<button id="apply" hidden>换成这套摆法继续改</button>
+</section>
+<section id="chg" hidden><h2>要做的改动</h2><ul id="chgl"></ul></section>
+<section><h2>每人输出</h2><div id="bars"></div></section>
+<section><h2>下一件装备给谁</h2><p class="mut" id="nxn"></p><ul id="nx"></ul></section>
+<section id="cvs"><h2>转职给谁</h2><p class="mut" id="cvn"></p><ul id="cv"></ul></section>
+</div>
+<div id="fill">
+<section><h2>识别对局画面</h2>
+<div class="row"><label class="file" id="shotL">选截图<input type="file" id="shot" accept="image/*" multiple></label><button id="toadd" style="flex:1 1 130px">手动加干员</button><button id="stop" hidden>停止</button></div>
+<div id="shots" style="margin-top:8px"></div>
+<div id="shotmsg" role="status" style="padding:8px 0;font-weight:500"></div>
+<div class="row" id="pend" hidden><button class="pri" data-p="over">替换掉现在的</button><button data-p="add">补进现在的</button><button data-p="no">不用</button></div>
+<p class="mut" id="shoth">休整期截一张全场，再点开每个干员各截一张，一起选。战斗中的认不了。首次下载约 39 MB，截图不上传。</p></section>
+<ul class="need" id="need"></ul>
+<section><h2>地图和首领</h2><button id="mapb"></button><select id="boss" aria-label="首领" style="width:100%"></select></section>
+<section><h2>干员和装备</h2><div id="units"></div>
+<button id="addop" style="width:100%;margin-top:10px">加干员</button></section>
+<section><h2>盟约层数</h2><div class="L" id="Ls"></div></section>
+<section><h2>背包里没装的装备</h2><div class="row" id="bag"></div></section>
+<details><summary>更多设置</summary>
+<p><label for="luo">开局策略</label></p><select id="luo" style="width:100%"><option value="1">选过洛洛（后来换掉也共享装备）</option><option value="0">没选过洛洛（不共享）</option></select>
+<label class="chk"><input type="checkbox" id="lockPos">站位不动，只分装备</label>
+<label class="chk"><input type="checkbox" id="crash" checked>莫菲丝撞击触发骨刀</label></details>
+<details><summary>怎么算的，准不准</summary>
+<p><b>准不准：</b>适合比较哪种摆法更好，别当实战秒伤。拿官方代码打 18 种摆法核对过，总伤害平均差 14%，两种摆法谁高谁低 28 对排对 27 对。都是打“械”，减益只在雪原量过，别的首领和地图更粗。标“粗估”的干员没校正过。</p>
+<p><b>共享：</b>场上有 6 名不同的维多利亚时，带装备的维多利亚开技能后，周围 8 格的人都吃到他的装备。凯瑟琳、哈洛德、华法琳给不出去。</p>
+<p><b>手套：</b>挨打就失效，所以左边 3 列吃满，第 4 列往右按一半算。近战不吃。</p>
+<p><b>转职：</b>变形同构体加另一件装备，多算一个盟约。维式重锤转维多利亚，算进 6 名，也会共享。</p>
+<p><b>影子和炮台：</b>首领旁边的影子会反复撞首领，莫菲丝伤害约翻倍。炮台放最下排第 6 列，第 7 列空给影子，整队多 1% 到 2.5%，没加进总数。没放炮台时影子会不会倒，官方计算器说会，玩家实战说不会，在查，所以没炮台时她的伤害可能偏高。</p>
+<p><b>首领体型：</b>只有“械”是查到的，大体型。胄、茧、管先按械的大小估，铳、鳍按走过的格估，输出可能偏高。</p>
+<p><b>没算的：</b>会不会被打死。</p>
+<p><b>地图图片：</b>7 张是游戏截图，版权归鹰角网络；标“示意图”的 3 张是按官方格子拼的。</p>
+<p class="mut">地图格子和截图识别的一部分来自开源项目 StrongholdAssistant 1.4.1（Apache-2.0），文字识别用 PaddleOCR（Apache-2.0），在浏览器里跑模型用 ONNX Runtime Web（MIT）。<a href="ocr/NOTICE.txt" style="color:inherit">致谢和许可</a>。数据 2026-12-23。</p></details>
+</div>
+</main>
+<div id="dock"><button data-pg="fill">填阵容</button><button data-pg="res">看结果</button><button class="pri" data-go>算出最优分法</button></div>
+<dialog id="dlg" aria-labelledby="dt"><div class="sh"><div class="row"><h2 id="dt"></h2><button id="dx">完成</button></div><div id="dh"></div></div><div class="sb" id="db"></div></dialog>
+<script src="data.js"></script><script src="core.js"></script>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),KEYS='luoluo-tool-1',cp=o=>JSON.parse(JSON.stringify(o));
+const SH={涤火杰西卡:'涤火','维娜·维多利亚':'维娜',隐德来希:'隐德'},sn=n=>SH[n]||n.replace(/^.*[·.]/,'').slice(0,3);
+const ES={维式重锤:'锤',战栗维式重锤:'战栗锤',坚固维式重锤:'坚固锤',加速维式重锤:'加速锤',灼燃维式重锤:'灼燃锤',电流维式重锤:'电流锤',终极维式重锤:'终极锤',瓶装烈性反应:'瓶子',伊比利亚骨刺刀:'骨刀',精准狙击镜:'狙击镜',阿戈尔重刃:'重刃',变形同构体:'同构体',谢拉格不融冰:'不融冰',莱塔尼亚小鼓:'小鼓',迅捷作战粮:'作战粮',坚守盾牌:'盾牌',突袭手雷:'手雷',不屈弹射器:'弹射器',多功能补剂:'补剂',动能加速器:'加速器',灵巧涡轮手套:'手套',双模机械臂:'机械臂',其他装备:'其他',叙拉古正装:'正装',乌萨斯呼吸器:'呼吸器',卡西米尔竞技旗:'竞技旗',炎国短刀:'短刀',萨尔贡浓茶:'浓茶',动能单手弩:'单手弩',动能轰击弩:'轰击弩'};
+const es=n=>ES[n]||n,en=e=>(e[1]&&EQ[e[0]][1]&&e[0]!=='其他装备'?'进阶':'')+(e[0]==='其他装备'?'其他（不加输出）':e[0]==='变形同构体'?'变形同构体（转职）':e[0]+(EQ[e[0]][0].tf?'（只算转职）':''));
+const HEAL={遥:1,华法琳:1,塞雷娅:1,哈洛德:1},DMG=n=>!HEAL[n];
+const FA=['朝右','朝上','朝左','朝下'],ro=u=>reachOf(u,S.boss,S.map),face=u=>DMG(u.n)&&ro(u)?faceOf(u,S.boss,S.map):0;
+const wan=v=>(v/1e4).toFixed(v>=1e6?0:1)+' 万',rc=c=>['最上排','第 2 排','第 3 排','最下排'][c/7|0]+`第 ${c%7+1} 列`;
+const COVS=[...new Set(DATA.ops.flatMap(o=>o[2]))].sort((a,b)=>(b===VIC)-(a===VIC));
+// 地图图片：7 张是游戏画面，MKD 里的 3 张是按官方格子用同主题地砖拼的。HM 把（列,行）换成图上的点，10 张图镜头统一
+const MKD={m03:1,m04:1,m10:1},HM=(x,y)=>{const w=1-.03315*y;return[(72.375*x-8.29593*y+81)/w,(53.53483*y+63)/w-6]};
+// 特殊地面，来自官方关卡文件
+const SPT={m09:['隐匿格',[10,11,18,25]],m06:['沼泽',[4,11,18]],m12:['蓝箭头',[4,11,25]],m04:['红地板',[10,17]]},spc=k=>SPT[S.map]&&SPT[S.map][1].includes(k)?SPT[S.map][0]:'';
+const mimg=(id,alt)=>`<img src="maps/${id}.webp" alt="${alt}" width="720" height="324">`,mname=id=>esc(DATA.maps.find(m=>m.id===id).name);
+function mapFig(us){const at={};us.forEach(u=>at[u.cell]=u.n);let a='',b='';
+  for(const k of all()){const x=k%7,y=k/7|0,q=[[x+.04,y+.04],[x+.96,y+.04],[x+.96,y+.96],[x+.04,y+.96]].map(p=>HM(...p).map(v=>v.toFixed(1)).join()).join(' '),sp=spc(k),[cx,cy]=HM(x+.5,y+.5);
+    a+=`<polygon points="${q}" fill="${hi(k)?'#2b78c9':sp?'#8347c4':'#fff'}" fill-opacity="${hi(k)||sp?.42:.08}" stroke="#fff" stroke-width="2"/>`;if(at[k])b+=`<text x="${cx.toFixed(0)}" y="${cy.toFixed(0)}">${esc(sn(at[k]))}</text>`}
+  const[bx,by]=HM(S.boss==='管'?6.5:7.5,2.5);
+  return`<div class="mp">${mimg(S.map,mname(S.map)+(MKD[S.map]?'，示意图':'，游戏画面'))}<svg viewBox="0 0 720 324" aria-hidden="true">${a}<circle cx="${bx.toFixed(0)}" cy="${by.toFixed(0)}" r="34" fill="#a8123f" fill-opacity=".85" stroke="#fff" stroke-width="2"/>${b}<text x="${bx.toFixed(0)}" y="${by.toFixed(0)}">首领</text></svg></div><figcaption>白框能站${all().some(hi)?'，<i class="key" style="background:var(--hi)"></i>高台，只能站远程':''}${SPT[S.map]?`，<i class="key" style="background:var(--sp)"></i>${SPT[S.map][0]}`:''}。${MKD[S.map]?'这张是示意图。':''}</figcaption>`}
+function setMap(id){edit(()=>{S.map=id;S.off=[];const used=new Set();S.units.forEach(u=>{if(!ok(u.cell)||!can(u.n,u.cell)||used.has(u.cell)){u.cell=-1;const a=all().filter(c=>can(u.n,c)&&!S.units.some(x=>x.cell===c));u.cell=a.sort((a,b)=>Math.abs(a%7-3)-Math.abs(b%7-3))[0]}used.add(u.cell)})})}
+let S,R={},NX={},view='now',sel=null,hist=[],W=null,rid=0,busy=false,timer=0,err='',page='fill',dlg=null,adv=1;
+const blank=()=>({units:[],bag:[],L:{},map:'m09',boss:'',off:[],lockPos:false,crash:true,share:true});
+// 打开时默认摆的 8 人
+const DEFU=[['莫菲丝',3],['白铁',18],['涤火杰西卡',10],['水灯心',4],['华法琳',16],['塞雷娅',9],['烛煌',17],['维娜·维多利亚',11]];
+const def=()=>({...blank(),units:DEFU.map(([n,cell])=>({n,el:1,cell,eq:[]}))});
+const untouched=()=>!S.bag.length&&!Object.keys(S.L).length&&JSON.stringify(S.units)===JSON.stringify(def().units);
+const grid=()=>DATA.maps.find(m=>m.id===S.map).g,ok=c=>grid()[c/7|0][c%7]!=='X';
+const hi=c=>grid()[c/7|0][c%7]==='H',can=(n,c)=>!hi(c)||!OPI[n].melee;
+const all=()=>[...Array(28).keys()].filter(ok);
+const free=n=>{const u=new Set(S.units.map(x=>x.cell)),a=all().filter(c=>!u.has(c)&&!S.off.includes(c)&&(!n||can(n,c)));return a.sort((a,b)=>Math.abs(a%7-3)-Math.abs(b%7-3))[0]};
+function save(){try{localStorage.setItem(KEYS,JSON.stringify(S))}catch(e){}}
+function edit(f){hist.push(cp(S));if(hist.length>50)hist.shift();f();changed()}
+function changed(){rid++;R={};NX={};view='now';sel=null;save();draw();clearTimeout(timer);timer=setTimeout(()=>ask('now'),120)}
+function spawn(){try{W=new Worker('worker.js')}catch(e){err='这个浏览器跑不了计算，换 Chrome 或 Safari 再试。';return}
+  W.onmessage=e=>{const m=e.data;if(m.id!==rid)return;if(m.err){err='计算出错：'+m.err;busy=false}
+    for(const k of['now','keep','all'])if(m[k])R[k]=m[k];if(m.next)NX[m.nx]=m.next;
+    if(m.keep&&view==='now')view='keep';if(m.end)busy=false;$('pg').hidden=!busy;draw(true)};
+  W.onerror=()=>{err='计算部分没载入，刷新页面再试。';busy=false;$('pg').hidden=true;draw()}}
+function ask(cmd){if(busy&&W){W.terminate();W=null}if(!W)spawn();if(!W)return draw();rid++;busy=cmd==='opt';err='';
+  const cells=all().filter(c=>!S.off.includes(c));
+  W.postMessage({id:rid,cmd,ms:3500,inp:{units:S.units,bag:S.bag,cells,L:S.L,boss:S.boss||null,high:cells.filter(hi),lockPos:S.lockPos,map:S.map,noCrash:!S.crash,noLuo:!S.share}});
+  $('pg').hidden=!busy;if(busy){const t=Date.now(),me=rid;(function f(){if(!busy||me!==rid)return;$('pg').value=Math.min(97,(Date.now()-t)/85);requestAnimationFrame(f)})()}
+  go()}
+const go=()=>document.querySelectorAll('[data-go]').forEach(b=>{b.disabled=busy||!S.units.length;b.textContent=busy?'正在算，约 8 秒':'算出最优分法'});
+const cur=()=>view==='now'?{units:S.units,...(R.now||{}),bag:S.bag}:R[view];
+function draw(light){
+  go();$('undo').disabled=!hist.length;$('main').dataset.p=page;document.querySelectorAll('#dock [data-pg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pg===page));
+  const b=R.now&&R.now.tot;
+  $('tabs').innerHTML=[['now','现在的摆法'],['keep','穿上的不动'],['all','装备全部重分']].map(([k,t])=>`<button data-v="${k}" aria-pressed="${view===k}" ${k!=='now'&&!R[k]?'disabled':''}>${t}<b>${R[k]?wan(R[k].tot):'—'}</b><small>${k==='now'?'每秒':R[k]&&b?'×'+(R[k].tot/b).toFixed(2):'未算'}</small></button>`).join('');
+  const c=cur(),us=c.units,out=c.out||[];
+  const m=[];if(err)m.push(err);else if(!us.length)m.push('还没有干员。先在填写区上传截图，或手动加。');else if(c.vic!==undefined&&!c.share)m.push(`只有 ${c.vic} 名维多利亚，满 6 名才${S.share?'会共享装备':'有每件装备加攻击力的效果'}。`);if(!S.share&&us.length)m.push('没选洛洛时结果比较粗。');
+  if(WALK[S.boss])m.push(c.sp?S.boss+'会被莫菲丝的影子挡在右下角，另一只基本打不到，所以数很低。':S.boss+'会来回走，红虚线格是它的路线。这是估的，没核对过。');
+  else if(us.some(u=>u.n==='莫菲丝')&&c.gs&&S.crash)m.push(c.crash?'莫菲丝的影子能出在首领旁边（红字“影子”格），别让人或炮台占住。没放炮台时，她的伤害可能偏高。':'莫菲丝的影子出不到首领旁边，她的伤害大约只有一半。');
+  if(us.length&&!S.L[VIC])m.push('维多利亚层数还没填，数会偏低很多。');
+  if(view==='all')m.push('穿上的装备要卖人或合成精锐才能取下，这套适合还没装时用。');
+  $('msg').textContent=m.join(' ');$('msg').className=err||(us.length&&c.vic<6)?'warn':'';
+  // 莫菲丝的影子会出在哪；白铁的两个炮台放哪：不挡首领旁边的影子格
+  const gs=new Set(c.gs||[]),near=new Set([...gs].filter(k=>WALK[S.boss]?c.sp:nearBoss(k,S.boss))),tur=new Set(),tb=new Set();
+  if(us.some(u=>u.n==='白铁')){const oc=new Set(us.map(u=>u.cell)),f=all().filter(k=>!oc.has(k)&&!near.has(k)&&!S.off.includes(k)&&grid()[k/7|0][k%7]==='G');
+    // 她 3 技能打 2 个目标，炮台能当第二个：打炮台时溅射会带到首领（官方 72 次全中），挨着影子时也溅得到影子，排最前。首领按碰撞框边缘量。隐匿格不是 G，不会选到（炮台放上去没人打，一炮不开）
+    const hit=k=>!WALK[S.boss]&&gs.has(k)&&splashHit(k,S.boss),sc=k=>hit(k)?([...near].some(n=>Math.hypot((n/7|0)-(k/7|0),n%7-k%7)<=1.5)?3:2):gs.has(k)?0:1;
+    f.sort((a,b)=>sc(b)-sc(a)||b%7-a%7||b-a).slice(0,2).forEach(k=>{tur.add(k);if(hit(k))tb.add(k)});
+    const t=f[0],n0=near.size&&t!==undefined&&sc(t)===3&&[...near].filter(n=>Math.hypot((n/7|0)-(t/7|0),n%7-t%7)<=1.5);if(n0&&n0.length)$('msg').textContent+=` 炮台放${rc(t)}，${n0.map(rc).join('、')}空给影子。`}
+  const pt=new Set(WALK[S.boss]?DATA.path[S.map].filter(p=>p[1]<8).map(p=>p[1]-1+(4-p[0])*7):[]),at={};us.forEach((u,i)=>at[u.cell]=i);const g=grid();let h='';
+  const gives=(i,j)=>out[j]&&out[j].from.includes(i);
+  for(let y=0;y<4;y++)for(let x=0;x<7;x++){const k=y*7+x,i=at[k];if(i===undefined&&g[y][x]==='X'){h+='<span class="x"></span>';continue}
+    if(i===undefined){const o=S.off.includes(k);h+=`<button data-c="${k}" class="${o?'off':''} ${pt.has(k)?'pt':''} ${hi(k)?'hi':spc(k)?'sp':''}" aria-label="${rc(k)}${o?'，不能站':'，空'}">${o?'不站':sel!==null&&view==='now'&&DMG(us[sel].n)&&!ro({...us[sel],cell:k})?'<span class="far">够不着</span>':tur.has(k)?`<span>${tb.has(k)?'<b>炮台</b><br>带溅射':'炮台'}</span>`:gs.has(k)?`<span class="${near.has(k)?'far':'mut'}">影子</span>`:hi(k)?'<span>高台</span>':spc(k)?`<span>${spc(k)}</span>`:''}</button>`;continue}
+    const u=us[i],o=S.units[i];h+=`<button data-c="${k}" class="u ${sel===i?'sel':sel!==null&&gives(sel,i)?'in':''} ${view!=='now'&&o&&o.cell!==k?'mv':''} ${pt.has(k)?'pt':''} ${hi(k)?'hi':spc(k)?'sp':''}" aria-label="${esc(u.n)}，${rc(k)}"><b>${esc(sn(u.n))}</b>${u.eq.map(e=>`<span>${esc(es(e[0]))}</span>`).join('')}${out[i]&&DMG(u.n)&&!ro(u)?'<span class="far">够不着</span>':''}</button>`}
+  $('board').innerHTML=h;$('mapfig').innerHTML=mapFig(us);
+  $('hint').textContent=sel!==null?(view==='now'?'黄色是吃到共享的队友。再点一格挪过去。':'黄色是吃到这个人共享的队友。'):view!=='now'?'红边的人换了位置。点人看谁吃到共享。':'点人看谁吃到共享，再点一格挪过去。点空格标成不能站。';
+  let inf='';if(sel!==null&&us[sel]&&out[sel]){const u=us[sel],o=out[sel],v=convOf(u)===VIC||OPI[u.n].cov.includes(VIC);
+    inf=`<p><b>${esc(u.n)}</b>　每秒 ${wan(o.v)}　攻击力 +${Math.round(o.A*100)}%　攻速 +${Math.round(o.S)}</p><p>${o.from.length?'吃到 '+o.from.map(j=>esc(us[j].n)).join('、')+' 的装备':'没有吃到别人的装备'}。${!S.share?'没选洛洛，不共享。':NOSHARE[u.n]?'自己的装备给不出去。':!v?'不是维多利亚，不会共享。':!u.eq.length?'没带装备，共享不了。':o.up?`自己的装备共享约 ${Math.round(o.up*100)}% 的时间。`:''}${DMG(u.n)&&o.reach===0?'<b class="warn">这格打不到首领</b>，但选着洛洛时装备照样能共享。':DMG(u.n)&&o.reach===1?(WALK[S.boss]?'这格一半以上时间打不到首领。':'这格只有开技能时才打得到首领。'):''}${DMG(u.n)&&o.reach?`${FA[face(u)]}能打到首领${DATA.sk[u.n]?`，按 ${DATA.sk[u.n]} 技能算`:''}。`:''}${o.bad?`这格约 ${Math.round(o.bad*100)}% 的时间被首领减益。`:''}</p>`}
+  $('info').innerHTML=inf;$('apply').hidden=view==='now';
+  // 改动
+  const ch=[];if(view!=='now'){us.forEach((u,i)=>{const o=S.units[i],a=o.eq.map(en),n=u.eq.map(en),p=[];if(o.cell!==u.cell)p.push(`${rc(o.cell)} → ${rc(u.cell)}`);
+      const add=n.slice(),rem=[];a.forEach(x=>{const k=add.indexOf(x);k<0?rem.push(x):add.splice(k,1)});if(add.length)p.push('装上 '+add.join('、'));if(rem.length)p.push('拿走 '+rem.join('、'));if(p.length)ch.push(`<li><b>${esc(u.n)}</b>　${esc(p.join('；'))}${face(u)?'；要'+FA[face(u)]:''}</li>`)});
+    if(c.bag&&c.bag.length)ch.push(`<li>留在背包：${esc(c.bag.map(en).join('、'))}</li>`);if(!ch.length)ch.push('<li>不用改，现在就是找到的最好摆法。</li>')}
+  $('chg').hidden=view==='now';$('chgl').innerHTML=ch.join('');
+  const mx=Math.max(1,...out.map(o=>o.v));
+  $('bars').innerHTML=out.map((o,i)=>[o.v,i]).sort((a,b)=>b[0]-a[0]).map(([v,i])=>`<div class="bar"><span>${esc(us[i].n.replace('维娜·维多利亚','维娜'))}</span><span><i style="width:${(v/mx*100).toFixed(1)}%"></i></span><span>${wan(v)}${CAL[us[i].n]===undefined&&v>0?'<br><span class="mut">粗估</span>':''}</span></div>`).join('')||'<p class="mut">还没有干员。</p>';
+  const N=NX[view],l=N?(N.add.length?N.add:N.swap):[];
+  $('nxn').textContent=!us.length?'':!N?'正在算。':N.add.length?'多拿一件，全队涨多少。':l.length?'格子满了，下面是顶掉一件旧的能涨多少。':'再加哪件都涨不了多少。';
+  $('nx').innerHTML=l.map(x=>`<li style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px"><span><b>${esc(en([x.n,x.adv]))}</b> 给${esc(us[x.to].n)}${x.out?`，顶掉${esc(en(x.out))}`:''}</span><b>+${(x.g/c.tot*100).toFixed(0)}%</b></li>`).join('');
+  const cv=N&&N.conv||[],cg=cv.filter(x=>x.g>c.tot*.001).slice(0,6);
+  $('cvs').hidden=!us.length;$('cvn').textContent=!N?'正在算。':!cv.length?'场上都是维多利亚，不用转。':cg.length?'带同构体和维式重锤转成维多利亚，全队涨多少。':'场上的非维多利亚干员转过来都不涨。';
+  $('cv').innerHTML=cg.map(x=>`<li style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px"><span><b>${esc(us[x.to].n)}</b>　配${esc(en(x.ham))}${x.out.length?`，顶掉${esc(x.out.map(en).join('、'))}`:''}，转完 ${x.vic} 名维多利亚</span><b>+${(x.g/c.tot*100).toFixed(0)}%</b></li>`).join('');
+  if(!light)form()}
+const COM=['维式重锤','战栗维式重锤','坚固维式重锤','加速维式重锤','灼燃维式重锤','电流维式重锤','终极维式重锤','瓶装烈性反应','精准狙击镜','伊比利亚骨刺刀','灵巧涡轮手套','阿戈尔重刃','多功能补剂','变形同构体','动能加速器','其他装备'];
+const nice=n=>n==='其他装备'?'其他':es(n)+(EQ[n][0].tf?'（只转职）':'');
+const vicN=()=>new Set(S.units.filter(u=>covOf(u).includes(VIC)).map(u=>u.n)).size;
+function form(){
+  const v=vicN(),bare=S.units.filter(u=>!u.eq.length).length,nd=[];
+  if(S.share)nd.push([v>=6,v>=6?`${v} 名维多利亚，装备会共享`:`${v} 名维多利亚，还差 ${6-v} 名才共享装备`]);
+  if(S.units.length){nd.push([S.L[VIC]>0,S.L[VIC]>0?`维多利亚 ${S.L[VIC]} 层`:'维多利亚层数没填']);if(bare)nd.push([false,`${bare} 个人没带装备`]);if(S.units.length>9)nd.push([false,`场上有 ${S.units.length} 人，确认一下人数`])}
+  $('need').innerHTML=nd.map(([o,t])=>`<li class="${o?'ok':'bad'}">${t}</li>`).join('');
+  $('units').innerHTML=S.units.map((u,i)=>{const cv=convOf(u);return`<div class="unit"><b>${esc(u.n)}${cv?`<span class="mut">　转${esc(cv)}</span>`:''}</b><button data-el="${i}" class="${u.el?'on':''}" aria-pressed="${!!u.el}">${u.el?'精锐':'普通'}</button><button data-del="${i}" aria-label="移除${esc(u.n)}">移除</button><div class="eq">${[0,1].map(k=>{const e=u.eq[k];return`<button data-slot="${i},${k}" class="${e?'':'no'}" aria-label="${esc(u.n)}第${k+1}件：${e?esc(en(e)):'空'}">${e?esc(nice(e[0]))+(EQ[e[0]][1]&&e[0]!=='其他装备'?`<small>${e[1]?'进阶':'普通'}</small>`:''):'选装备'}</button>`}).join('')}</div>${u.q?`<span class="q">请核对：${esc(u.q)}</span>`:''}${!cv&&!OPI[u.n].cov.includes(VIC)?`<button data-cv="${i}" style="grid-column:1/-1">转成维多利亚（同构体＋维式重锤）</button>`:''}</div>`}).join('')||'<p class="mut">还没有干员。</p>';
+  $('bag').innerHTML=S.bag.map((e,i)=>`<button data-bag="${i}" aria-label="拿掉${esc(en(e))}">${esc(en(e))} ×</button>`).join('')+'<button data-slot="-1,0">加一件</button>';
+  const c={};S.units.forEach(u=>covOf(u).forEach(b=>c[b]=(c[b]||0)+1));const bs=Object.keys(NEED).filter(b=>KEY[b]&&(c[b]>=NEED[b]||S.L[b]));if(!bs.includes(VIC))bs.unshift(VIC);bs.sort((a,b)=>(b===VIC)-(a===VIC));
+  $('Ls').innerHTML=bs.map(b=>`<label>${b}<input type="number" inputmode="numeric" min="0" max="9999" data-l="${b}" class="${S.units.length&&!S.L[b]?'miss':''}" value="${S.L[b]||''}" placeholder="0"></label>`).join('');
+  $('mapb').innerHTML=mimg(S.map,'')+`<span><b>${mname(S.map)}</b><br><span class="mut" style="padding:0">点这里换地图</span></span>`;
+  $('boss').innerHTML='<option value="">六个首领平均</option>'+BOSS.map(b=>`<option value="${b[0]}" ${b[0]===S.boss?'selected':''}>${b[0]}${BODY[b[0]].ok?BODY[b[0]].big?'（大体型）':'（小体型）':'（体型是估的）'}</option>`).join('');
+  $('lockPos').checked=S.lockPos;$('crash').checked=S.crash;$('luo').value=S.share?1:0;sheet()}
+// 底部弹出的选择面板：选人、选装备。点了不关掉页面位置，也不跳屏
+function open(d){dlg=d;$('db').innerHTML=$('dh').innerHTML='';sheet();if(!$('dlg').open)$('dlg').showModal();$('db').scrollTop=0}
+function sheet(){if(!dlg)return;
+  if(dlg.map){$('dt').textContent='选地图';$('dh').innerHTML='<p class="mut">标“示意图”的不是游戏截图。</p>';
+    $('db').innerHTML=`<div class="maps">${DATA.maps.map(m=>`<button data-map="${m.id}" class="${m.id===S.map?'on':''}" aria-pressed="${m.id===S.map}">${mimg(m.id,'')}<span>${esc(m.name)}${MKD[m.id]?'<br><small class="mut">示意图</small>':''}</span></button>`).join('')}</div>`;return}
+  if(dlg.op){$('dt').textContent=`选干员，已选 ${S.units.length} 人`;
+    if(!$('find'))$('dh').innerHTML='<div class="row" style="flex-wrap:nowrap;margin-top:10px"><input type="text" id="find" placeholder="输名字" aria-label="找干员" autocomplete="off" style="flex:1"><select id="covf" aria-label="按盟约筛选" style="flex:none"><option value="">全部盟约</option>'+COVS.map(b=>`<option ${b===VIC?'selected':''}>${b}</option>`).join('')+'</select></div>';
+    const q=$('find').value.trim().toLowerCase(),f=$('covf').value,has=new Set(S.units.map(u=>u.n)),b=l=>`<div class="g">${l.map(n=>`<button data-op="${esc(n)}" class="${has.has(n)?'on':''}" aria-pressed="${has.has(n)}">${esc(n)}</button>`).join('')}</div>`;
+    const l=DATA.ops.filter(o=>q?o[0].toLowerCase().includes(q):!f||o[2].includes(f)).sort((a,b)=>a[1]-b[1]).map(o=>o[0]),oth=S.units.map(u=>u.n).filter(n=>!l.includes(n)),fav=f===VIC?['华法琳','塞雷娅','佩佩','遥'].filter(n=>OPI[n]&&!l.includes(n)&&!oth.includes(n)):[];
+    $('db').innerHTML=(l.length?b(l):'<p class="mut">没找到这个名字。</p>')+(q?'':(oth.length?'<h3>已经选的其他人</h3>'+b(oth):'')+(fav.length?'<h3>洛洛局常带</h3>'+b(fav):''))}
+  else{const[i,k]=dlg.slot,u=S.units[i],now=u&&u.eq[k];$('dt').textContent=u?`${u.n} 第 ${k+1} 件`:'加进背包';
+    $('dh').innerHTML=`<div class="seg" style="margin-top:10px"><button data-adv="1" aria-pressed="${!!adv}">进阶</button><button data-adv="0" aria-pressed="${!adv}">普通</button></div>`;
+    const b=l=>`<div class="g">${l.map(n=>`<button data-pick="${esc(n)}" class="${now&&now[0]===n?'on':''}">${esc(nice(n))}</button>`).join('')}</div>`;
+    $('db').innerHTML=(now?'<button data-pick="" style="width:100%;margin-bottom:12px">拿掉这件</button>':'')+b(COM)+'<h3>更多</h3>'+b(Object.keys(EQ).filter(n=>!COM.includes(n)))}}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.p){const r=pend;pend=null;$('pend').hidden=true;if(d.p!=='no'&&r)apply(r,d.p==='add');else say('没有改动。')}
+  else if(t.id==='toadd')open({op:1});
+  else if(t.id==='mapb')open({map:1});
+  else if(d.map){$('dlg').close();if(d.map!==S.map)setMap(d.map)}
+  else if(t.id==='stop'){if(ctl&&ctl.kill)ctl.kill()}
+  else if(d.cv)edit(()=>{const u=S.units[d.cv],take=f=>{const k=S.bag.findIndex(f);return k<0?null:S.bag.splice(k,1)[0]},ham=u.eq.find(e=>isHam(e[0]));const old=u.eq.filter(e=>e!==ham&&e[0]!=='变形同构体');
+    const iso=u.eq.find(e=>e[0]==='变形同构体')||take(e=>e[0]==='变形同构体')||['变形同构体',false],h=ham||take(e=>isHam(e[0]))||['维式重锤',true];u.eq=[iso,h];S.bag.push(...old)})
+  else if(t.id==='dx')$('dlg').close();
+  else if(d.pg){page=d.pg;draw(true);scrollTo(0,0)}
+  else if(t.id==='addop')open({op:1});
+  else if(d.slot){const[i,k]=d.slot.split(',').map(Number),e=i>=0&&S.units[i].eq[k];if(e&&EQ[e[0]][1])adv=e[1]?1:0;open({slot:[i,i>=0?Math.min(k,S.units[i].eq.length):0]})}
+  else if(d.adv){adv=+d.adv;const[i,k]=dlg.slot,e=i>=0&&S.units[i].eq[k];if(e&&EQ[e[0]][1])edit(()=>S.units[i].eq[k]=[e[0],!!adv]);else sheet()}
+  else if(d.pick!==undefined){const[i,k]=dlg.slot,n=d.pick,e=n?[n,!!adv&&!!EQ[n][1]]:null;$('dlg').close();edit(()=>{if(i<0)S.bag.push(e);else{const q=S.units[i].eq.slice();e?q[k]=e:q.splice(k,1);S.units[i].eq=q;delete S.units[i].q}})}
+  else if(d.op){const i=S.units.findIndex(u=>u.n===d.op);if(i>=0)edit(()=>{S.bag.push(...S.units.splice(i,1)[0].eq)});else{const c=free(d.op);if(c===undefined){$('dt').textContent='没有空格了，先去掉一个人';return}edit(()=>S.units.push({n:d.op,el:1,cell:c,eq:[]}))}}
+  else if(t.id==='clear')edit(()=>S=def());
+  else if(t.id==='undo'){S=hist.pop()||S;changed()}
+  else if(d.go!==undefined){page='res';if(innerWidth<=860)scrollTo(0,0);clearTimeout(timer);R={now:R.now};NX={};view='now';sel=null;ask('opt');draw(true)}
+  else if(t.id==='apply'){const c=cp(R[view]);edit(()=>{S.units=c.units;S.bag=c.bag})}
+  else if(d.v){view=d.v;sel=null;draw(true)}
+  else if(d.c!==undefined){const k=+d.c,us=cur().units,i=us.findIndex(u=>u.cell===k);
+    if(sel!==null&&view==='now'&&i!==sel){const s=sel;if(!can(S.units[s].n,k)||(i>=0&&!can(S.units[i].n,S.units[s].cell))){err='高台只能放远程干员。';draw(true);err='';return}edit(()=>{const o=S.units[s].cell;if(i>=0)S.units[i].cell=o;S.units[s].cell=k;S.off=S.off.filter(x=>x!==k)})}
+    else if(i>=0){sel=sel===i?null:i;draw(true)}
+    else{const v=view;edit(()=>{S.off=S.off.includes(k)?S.off.filter(x=>x!==k):[...S.off,k]})}}
+  else if(d.el)edit(()=>{const u=S.units[d.el];u.el=u.el?0:1;delete u.q});
+  else if(d.del)edit(()=>{const u=S.units.splice(+d.del,1)[0];S.bag.push(...u.eq)});
+  else if(d.bag)edit(()=>S.bag.splice(+d.bag,1))});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+  if(d.l)edit(()=>S.L[d.l]=Math.max(0,Math.min(9999,Math.round(+t.value)||0)));
+  
+  else if(t.id==='luo')edit(()=>S.share=t.value==='1');else if(t.id==='boss')edit(()=>S.boss=t.value);else if(t.id==='lockPos')edit(()=>S.lockPos=t.checked);else if(t.id==='crash')edit(()=>S.crash=t.checked)});
+document.addEventListener('change',e=>{if(e.target.id==='covf'){$('find').value='';sheet()}});document.addEventListener('input',e=>{if(e.target.id==='find')sheet()});
+$('dlg').addEventListener('close',()=>{dlg=null});$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+/* 截图识别：后台线程 ocr/shot.js 读图，这里合并几张图的结果。认出的名字只认名单里有的 */
+let pend=null,ctl=null,SW=null;
+const say=s=>$('shotmsg').textContent=s;
+const nm=s=>String(s||'').replace(/[\s·.“”"'’‘・（）()]/g,'').toLowerCase();
+const AL={维娜:'维娜·维多利亚',推进之王:'维娜·维多利亚',杰西卡:'涤火杰西卡',克里斯汀:'Miss.Christine',christine:'Miss.Christine',格雷伊:'承曦格雷伊',铁皮:'“暴躁铁皮”'};
+const OPN={};DATA.ops.forEach(o=>OPN[nm(o[0])]=o[0]);for(const k in AL)OPN[nm(k)]=AL[k];
+const EQN={};Object.keys(EQ).forEach(n=>EQN[nm(n)]=n);['变形重构体','变形异构体','重构体','同构体','转职蛋'].forEach(k=>EQN[k]='变形同构体');
+const rdE=l=>(Array.isArray(l)?l:[]).map(e=>{const raw=nm(e&&e.name).replace(/^进阶/,''),n=EQN[raw];return n?[n,!!(EQ[n][1]&&(e.adv===true||/进阶/.test(String(e.name))))]:null});
+function parse(r){const o={units:[],bag:[],L:{},map:'',boss:'',lost:[]};
+  for(const u of(Array.isArray(r&&r.units)?r.units:[]).slice(0,20)){const n=OPN[nm(u&&u.name)];if(!n){if(u&&u.name)o.lost.push(String(u.name).slice(0,12));continue}
+    const all=rdE(u.equip),eq=all.filter(Boolean).slice(0,2),q=[],row=+u.row,col=+u.col,w=Math.min(2,+u.worn||0);
+    if(u.sure===false)q.push(u.why||'是不是这个人');const miss=Math.max(w,Math.min(2,all.length))-eq.length;if(miss>0)q.push(`还有 ${miss} 件装备没认出`);
+    o.units.push({n,el:u.elite===false?0:1,ek:u.elite===true||u.elite===false,eq,want:row>=1&&row<=4&&col>=1&&col<=7&&row%1===0&&col%1===0?(row-1)*7+col-1:-1,...(q.length?{q:q.join('，')}:{})})}
+  o.bag=rdE(r&&r.bag).filter(Boolean).slice(0,30);
+  for(const b in(r&&r.layers)||{}){const v=Math.round(+r.layers[b]);if(KEY[b]&&v>=0&&v<=9999)o.L[b]=v}
+  const m=DATA.maps.find(m=>m.id===(r&&r.map));if(m)o.map=m.id;if(BOSS.some(b=>b[0]===(r&&r.boss)))o.boss=r.boss;return o}
+function apply(o,add){let drop=0;edit(()=>{if(!add)S={...blank(),map:o.map||S.map,boss:o.boss||S.boss,share:S.share,crash:S.crash};else{if(o.map)S.map=o.map;if(o.boss)S.boss=o.boss}
+    const seen=new Set();
+    for(const u of o.units){const i=add?S.units.findIndex((x,j)=>x.n===u.n&&!seen.has(j)):-1;
+      if(i>=0){seen.add(i);const x=S.units[i];if(u.ek)x.el=u.el;if(u.eq.length)x.eq=u.eq;if(u.want>=0)x.want=u.want;if(u.q)x.q=u.q;else delete x.q}
+      else{seen.add(S.units.length);const{ek,...v}=u;S.units.push({...v,cell:-1})}}
+    // 先放看清了格子的，再给其余的找空格
+    const used=new Set(),put=(u,c)=>c>=0&&c<28&&ok(c)&&can(u.n,c)&&!used.has(c)&&(u.cell=c,used.add(c),true),rest=[];
+    S.units.forEach(u=>{if(!(u.want>=0&&put(u,u.want)))rest.push(u)});
+    S.units=S.units.filter(u=>{if(rest.includes(u)&&!put(u,u.cell)){const c=all().filter(c=>!used.has(c)&&!S.off.includes(c)&&can(u.n,c)).sort((a,b)=>Math.abs(a%7-3)-Math.abs(b%7-3))[0];if(c===undefined){drop++;return false}put(u,c)}delete u.want;return true});
+    if(o.bag.length)S.bag=o.bag;S.L={...S.L,...o.L}});
+  const q=S.units.filter(u=>u.q).length,L=Object.keys(o.L);
+  say(`认出 ${o.units.length} 名干员、${o.units.reduce((a,u)=>a+u.eq.length,0)+o.bag.length} 件装备${L.length?'、'+L.length+' 个盟约的层数':'，没认出盟约层数，请手动填'}。${q?q+' 名标了“请核对”。':''}${o.lost.length?'不认识的名字：'+o.lost.join('、')+'。':''}${drop?drop+' 人放不下，没加。':''}${(l=>l.length?'没点开看过'+l.join('、')+'，精锐是默认填的，装备请自己加，或点开各拍一张补进来。':'')(o.units.filter(u=>!u.ek).map(u=>sn(u.n)))}`)}
+// 几张图合成一份：人最多的那张当全场，点开干员的面板按名字补精锐和装备，点开单件装备的放进背包
+function merge(R){const F=R.filter(r=>r.units.length).sort((a,b)=>b.units.length-a.units.length)[0],o={units:[],bag:[],layers:{},map:'',boss:''},P=[];
+  for(const r of R){if(r.boss)o.boss=r.boss;if(r.map&&!o.map)o.map=r.map;if(r.panel){if(r.panel.item)o.bag.push({name:r.panel.item,adv:!!r.panel.adv});else if(r.panel.name)P.push(r.panel)}}
+  if(F){o.map=F.map;for(const u of F.units)o.units.push({name:u.name,elite:null,row:u.r+1,col:u.c+1,equip:[],sure:u.sure,tier:u.tier,alt:u.alt})}
+  const L=(F?[...R.filter(r=>r!==F),F]:R);for(const r of L)for(const b in r.L)if(r===F||!r.bad.includes(b)||!(b in o.layers))o.layers[b]=r.L[b];
+  const done=new Set(),as=(u,p)=>{done.add(u);u.name=p.name;u.elite=p.lv>=10?true:p.lv?false:null;u.equip=p.eq.map(e=>({name:e.n,adv:!!e.adv}));u.worn=p.icons;if(!p.lv){u.sure=false;u.why='等级没读出，精锐请看一眼'}else u.sure=true};
+  const rest=P.filter(p=>{const u=o.units.find(u=>u.name===p.name&&!done.has(u));if(u)as(u,p);return!u});
+  for(const p of rest){const c=o.units.filter(u=>!done.has(u)&&!u.sure&&u.tier===(OPI[OPN[nm(p.name)]]||{}).t),u=c.find(u=>u.alt.includes(p.name))||(c.length===1?c[0]:null);
+    if(u)as(u,p);else{const x={name:p.name,row:null,col:null,sure:false,why:F?'点开过他，但场上没认出，在整备区就移除':'没有全场截图，站位是随便放的'};as(x,p);x.sure=false;x.why=x.why&&F?'点开过他，但场上没认出，在整备区就移除':'没有全场截图，站位是随便放的';o.units.push(x)}}
+  return o}
+const opened=f=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('image'));i.src=URL.createObjectURL(f)});
+const pix=im=>{const k=Math.min(1,2560/im.naturalWidth),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,c.width,c.height);return{d:g.getImageData(0,0,c.width,c.height).data,w:c.width,h:c.height}};
+const reads=(ims,me)=>new Promise((ok,no)=>{if(!SW)SW=new Worker('ocr/shot.js');const w=SW;me.kill=()=>{w.terminate();SW=null;no(new Error('stop'))};
+  w.onerror=()=>{SW=null;no(new Error('load'))};w.onmessage=e=>{const m=e.data;if(m.load!==undefined)say(`第一次用，正在下载识别程序：${Math.round(m.load*100)}%`);else if(m.step!==undefined)say(`正在识别第 ${m.step+1} 张，共 ${ims.length} 张。`);else if(m.err)no(new Error(m.err));else ok(m.done)};
+  w.postMessage({cov:COVS,ims},ims.map(i=>i.d.buffer))});
+async function shoot(files){
+  if(ctl)ctl.kill&&ctl.kill();const me=ctl={};pend=null;$('pend').hidden=true;$('shots').innerHTML='';
+  try{$('stop').hidden=false;say('正在读图。');const ims=[];for(const f of files.slice(0,20)){const i=await opened(f);i.alt='上传的截图';$('shots').append(i);ims.push(pix(i))}
+    if(me!==ctl)return;const R=await reads(ims,me);if(me!==ctl)return;const r=parse(merge(R));
+    if(!r.units.length&&!r.bag.length&&!Object.keys(r.L).length){if(r.boss)edit(()=>S.boss=r.boss);say(r.boss?`只认出首领是${r.boss}，已经选上。`:'这些图里没认出阵容。要休整期的画面，不点开任何人，能看到整个战场；战斗中的画面认不了人。')}
+    else if(S.units.length&&!untouched()){pend=r;$('pend').hidden=false;say(`认出 ${r.units.map(u=>u.n).join('、')||'装备和层数'}。棋盘上已经有人了，怎么放？`)}
+    else apply(r,false);
+  }catch(e){if(me!==ctl)return;const c=e&&e.message;say(c==='stop'?'已停止。':c==='image'?'这张图打不开，换成 JPG 或 PNG 再试。':'识别没成功，刷新页面再试一次，或手动加。');if(c!=='stop'&&c!=='image')console.error('shot: '+c)}
+  finally{if(me===ctl){ctl=null;$('stop').hidden=true}}}
+$('shot').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';if(f.length)shoot(f)});
+
+const valid=s=>s&&!s.from&&Array.isArray(s.units)&&s.units.every(u=>OPI[u.n]&&u.eq.every(e=>EQ[e[0]]))&&DATA.maps.some(m=>m.id===s.map);
+function start(d){let s=d&&d.S;if(!valid(s)){try{s=JSON.parse(localStorage.getItem(KEYS))}catch(e){}}S=valid(s)&&(s.units.length||(s.bag||[]).length||Object.keys(s.L||{}).length)?{...blank(),...s}:def();changed()}
+start({});
+}</script></body></html>

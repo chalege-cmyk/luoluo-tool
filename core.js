@@ -81,14 +81,14 @@ function walkOf(u,map,sp){const k=u.n+(u.el?1:0)+u.cell+(sp||map||'m09');if(WC[k
     const f=.3*hit(b)+.7*hit(s);if(f>best.f+1e-9)best={f,q}}
   return WC[k]=best}
 /* 莫菲丝的影子（卡尔顿）生成在哪：3 技能范围里空着的地面格，炮台和人占着就不出（模拟 6 局逐 0.5 秒记录，全部符合）。
-   首领被溅射时，1.5 格内的影子每次都会一起被打倒、撞首领、原地重生：模拟里 (1,7) 能出影子的局她伤害约翻倍，出在 (1,6)、(1,5)、(4,6) 的几乎不撞。溅射半径按这个反推在 1.4 到 2.2 格之间，没有直接读到 */
+   首领被溅射时，1.5 格内的影子每次都会一起被打倒、撞首领、原地重生：模拟里 (1,7) 能出影子的局她伤害约翻倍，出在 (1,6)、(1,5)、(4,6) 的几乎不撞。溅射圆心是首领根坐标（本地战斗模拟里记了 40 发落点，全在那），半径 1.5，影子半径 0.25，碰到就中：械到 (1,7) 1.49 格，中；到 (1,6) 2.28 格，不中 */
 /* 每个首领的体型。at 根坐标（行、列，关卡文件），box 碰撞框 [行下,行上,列左,列右]。大小和偏移来自游戏数据：四个大体型都是 4.95 列 × 2.95 行，中心比根坐标高 1 行，管再往右 1 列；铳、鳍是半径 0.1 的圆 */
-const BODY={胄:{at:[2,8],box:[1.5,4.5,5.5,10.5],big:1},械:{at:[2,8],box:[1.6,4.6,5.5,10.5],big:1},茧:{at:[2,8],box:[1.5,4.5,5.5,10.5],big:1},管:{at:[2,7],box:[1.5,4.5,5.5,10.5],big:1},铳:{at:[2,8]},鳍:{at:[2,8]}};
+const BODY={胄:{at:[2,8],box:[1.525,4.475,5.525,10.475],big:1},械:{at:[2.1,8],box:[1.625,4.575,5.525,10.475],big:1},茧:{at:[2,8],box:[1.525,4.475,5.525,10.475],big:1},管:{at:[2,7],box:[1.525,4.475,5.525,10.475],big:1},铳:{at:[2,8]},鳍:{at:[2,8]}};
 const BC=b=>(BODY[b]||BODY.械).at;
-/* 攻击范围格的中心落进碰撞框就算够得着（130 条模拟真打只错 1 条）。t: 2 平时、1 只有开技能、0 够不着；q 朝向 0 右 1 上 3 下 */
+/* 攻击范围的格子（1×1）和碰撞框有重叠就算够得着。t: 2 平时、1 只有开技能、0 够不着；q 朝向 0 右 1 上 3 下 */
 const BR={};
 function boxReach(u,boss){const B=(BODY[boss]||BODY.械).box,el=u.el?1:0,k=u.n+el+u.cell+B;if(BR[k])return BR[k];const b=rgOf(u.n,el,0),s=rgOf(u.n,el,1),r=4-(u.cell/7|0),c=u.cell%7+1;if(!b)return BR[k]={t:2,q:0};
-  const f=g=>{for(const q of[0,1,3])if(g.some(([x,y])=>{for(let i=0;i<q;i++)[x,y]=[-y,x];return c+x>B[2]+.025&&c+x<B[3]-.025&&r+y>B[0]+.025&&r+y<B[1]-.025}))return q;return-1};
+  const f=g=>{for(const q of[0,1,3])if(g.some(([x,y])=>{for(let i=0;i<q;i++)[x,y]=[-y,x];return c+x+.5>B[2]&&c+x-.5<B[3]&&r+y+.5>B[0]&&r+y-.5<B[1]}))return q;return-1};
   const a=f(b),z=f(s);return BR[k]={t:a>=0?2:z>=0?1:0,q:Math.max(0,a>=0?a:z)}}
 /* 莫菲丝 3 技能溅射：圆心是弹打中的位置，半径 1.5 格，碰到首领碰撞框就算（游戏数据） */
 const splashHit=(k,boss)=>{const B=(BODY[boss]||BODY.械).box,r=4-(k/7|0),c=k%7+1;return Math.hypot(Math.max(0,B[0]-r,r-B[1]),Math.max(0,B[2]-c))<=1.5};
@@ -99,7 +99,7 @@ const G2=s=>{const o=[];DATA.maps.find(m=>m.id===s).g.forEach((r,y)=>[...r].forE
 function ghosts(units,boss,map,tur){const u=units.find(x=>x.n==='莫菲丝');if(!u)return[];map=map||'m09';const g=GM[map]=GM[map]||G2(map),rg=rgOf(u.n,u.el?1:0,1);if(!rg)return[];
   const q=WALK[boss]?0:boxReach(u,boss).q,r=4-(u.cell/7|0),c=u.cell%7+1,o=[];
   for(let[x,y]of rg){for(let i=0;i<q;i++)[x,y]=[-y,x];const R=r+y,K=c+x;if(R<1||R>4||K<1||K>7)continue;const k=(4-R)*7+K-1;if(!g[k]||units.some(z=>z.cell===k)||(tur&&tur.includes(k)))continue;o.push(k)}return o}
-const nearBoss=(k,boss)=>{const[r,c]=BC(boss);return Math.hypot(4-(k/7|0)-r,k%7+1-c)<=1.5};
+const nearBoss=(k,boss)=>{const[r,c]=BC(boss);return Math.hypot(4-(k/7|0)-r,k%7+1-c)<=1.75};
 /* 铳、鳍：影子挡在路上时，首领走到那一格就停住（模拟两局都停在 (1.5,7.5)，被 (1,7) 的影子挡住）；另一只首领在右边来回，几乎打不到，所以整队只有原地首领的四成左右 */
 const STOP=.4;
 function stopAt(gs,map){const P=DATA.path[map||'m09'];return P.find(p=>gs.includes((4-p[0])*7+p[1]-1))||null}

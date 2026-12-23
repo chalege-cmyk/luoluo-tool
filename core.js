@@ -107,7 +107,7 @@ const nearP=(k,[r,c])=>Math.hypot(4-(k/7|0)-r,k%7+1-c)<=1.75,nearBoss=(k,boss)=>
    路上没人时算没挡住，按巡逻路线估。每边半场各有一只，右边那只不归这边打，不算 */
 const NOBLK={水月:1,伊桑:1};
 function stopAt(gs,map,units){const P=DATA.path[map||'m09'];let q=[2,8];for(const p of P){const k=(4-p[0])*7+p[1]-1,u=units.find(x=>x.cell===k&&!NOBLK[x.n]),g=!u&&gs.includes(k);if(u||g)return{k,by:u?u.n:'影子',p:[(q[0]+p[0])/2,(q[1]+p[1])/2]};q=p}return null}
-/* 减伤：鳍没被挡住时有护盾，只吃 3 成伤害（游戏数据），挡住就没了。铳有小车连着时只吃 2 成，打小车会传一部分给它；模拟 1 局合起来约 .25，粗 */
+/* 减伤：鳍没被挡住时有护盾，只吃 3 成伤害（游戏数据），挡住就没了。铳有小车连着时只吃 2 成；打小车的伤害差不多全传给另一只铳，不算在挡住的这只上。模拟 3 局合起来约 .25 */
 const CUT=(boss,sp)=>boss==='铳'?.25:boss==='鳍'&&!sp?.3:1;
 const PR={};
 function pointReach(u,p,only){const el=u.el?1:0,k=u.n+el+u.cell+p+'/'+only;if(PR[k])return PR[k];const b=rgOf(u.n,el,0),s=rgOf(u.n,el,1),r=4-(u.cell/7|0),c=u.cell%7+1;if(!b)return PR[k]={t:2,q:0};
@@ -142,7 +142,8 @@ function evalTeam(units,C,detail,opt){
   {const mo=sp&&units.find(u=>u.n==='莫菲丝');if(mo&&gs.length)for(const q of[0,1,3,2]){const g=ghosts(units,C.boss,C.map,opt&&opt.tur,q),s=stopAt(g,C.map,units);if(s&&pointReach(mo,s.p,q).t){gs=g;sp=s;mq=q;break}}}   // 影子出在哪跟她的朝向走：找一个朝过去能打到首领的方向
   const crash=!(opt&&opt.noCrash)&&gs.some(k=>sp?nearP(k,sp.p):!WALK[C.boss]&&nearBoss(k,C.boss));
   const rch=units.map(u=>opt&&opt.noReach?2:reachOf(u,C.boss,C.map,sp));const walk=WALK[C.boss]&&!(opt&&opt.noReach);
-  const up=units.map((u,i)=>{if(opt&&opt.miss0&&!rch[i]&&opt.miss0.includes(u.n))return 0;if(noLuo||!C.share||!isV[i]||!E[i].n||NOSHARE[u.n])return 0;const c=T[i].cyc,s=START[u.n]!==undefined?START[u.n]:Math.min(60,Math.max(3,c.t0||10));const per=c.T>0?c.T:1;return Math.max(0,(120-s)/120*Math.min(1,dur/per))});
+  const up=units.map((u,i)=>{if(opt&&opt.miss0&&!rch[i]&&opt.miss0.includes(u.n))return 0;if(C.boss==='鳍'&&walk&&rch[i]<2&&!MEDIC.has(u.n))return 0;   // 鳍：平时够不着它的人没有目标，开不出技能，也就共享不了（模拟 3 局：这样算 13.9/13.9/61，模拟 12.5/22.5/79 万）。铳有小车路过当目标，不这样算
+    if(noLuo||!C.share||!isV[i]||!E[i].n||NOSHARE[u.n])return 0;const c=T[i].cyc,s=START[u.n]!==undefined?START[u.n]:Math.min(60,Math.max(3,c.t0||10));const per=c.T>0?c.T:1;return Math.max(0,(120-s)/120*Math.min(1,dur/per))});
   const R=units.map((u,i)=>{const r={...E[i],from:[],bot:E[i].bot.map(x=>[x,1])};const far=!OPI[u.n].melee||u.n==='涤火杰西卡';
     if(!far)r.Ss=0;   // 手套只给远程；狙击镜近战也吃（维娜 6 种摆法对模拟：不给时偏差 0.60–1.83，给了 0.75–1.27）
     for(let j=0;j<n;j++)if(j!==i&&up[j]&&cheb(u.cell,units[j].cell)<=1){const e=E[j],w=up[j];r.from.push(j);

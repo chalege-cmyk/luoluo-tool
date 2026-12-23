@@ -104,7 +104,8 @@ main[data-p=fill] #res,main[data-p=res] #fill{display:none}
 <p><b>影子和炮台：</b>本地战斗模拟里，打首领溅得到紧挨首领的影子，溅不到隔一格的。紧挨的影子会反复撞首领，莫菲丝伤害约翻倍。有玩家说实战里没放炮台就溅不到，所以没炮台时她的伤害可能偏高。炮台照盘面标的格子放，把首领旁边的影子格空出来，整队多 1% 到 2.5%，没加进总数。</p>
 <p><b>首领体型：</b>胄、管、械、茧是大体型，约 5 格宽 3 格高。同一套摆法各模拟一局，工具比模拟：胄高 11%，械低 11%，管低 17%，茧低 24%。铳、鳍是小体型，会走动。</p>
 <p><b>朝向：</b>能打到首领的人朝首领，医疗朝能罩住最多队友的一边，其余朝右。共享装备和朝向无关。</p>
-<p><b>铳和鳍：</b>站在它们路线上的人都算能挡，近战远程都行，高台不行；莫菲丝的影子也能挡。被谁先挡住，就停在谁旁边。鳍没被挡住时有护盾，只吃 3 成伤害。铳的 3 辆小车还在时，铳只吃 2 成左右，打小车会传一部分给它；小车的护盾和铳的冲锋没细算。右半场那只不算。这两个只对过 1 局影子挡住的，干员挡的没对过，数比较粗。挡的人会不会死没算。</p>
+<p><b>铳和鳍：</b>站在它们路线上的人都算能挡，近战远程都行，高台不行；莫菲丝的影子也能挡。被谁先挡住，就停在谁旁边。鳍没被挡住时有护盾，按只吃 3 成伤害算；平时够不着鳍的人开不出技能，装备也共享不了。铳有 3 辆小车连着，只吃 2 成左右伤害；打小车的伤害几乎都传给另一只铳，不算进来。铳冲锋推不开挡它的人。右半场那只不算。</p>
+<p>各对过 3 局本地战斗模拟，每秒（工具 / 模拟）：鳍 61 / 79、14 / 23、14 / 13 万，铳 15 / 12、6 / 7、6 / 4 万。工具推荐的摆法在模拟里也明显更高，具体数字差得较多。模拟里塞雷娅挡鳍时中途放开过，鳍又往前走了一格；挡的人会不会死也没算。</p>
 <p><b>特殊地面：</b>沼泽约 10 秒后攻速减半，在本地战斗模拟里核对过。蓝箭头攻速 +25，红地板攻击 +20%、攻速 +20，没核对过。都算进总数了。红地板每秒掉 70 血，会不会因此死人没算。</p>
 <p><b>没算的：</b>会不会被打死。</p>
 <p><b>地图图片：</b>7 张是游戏截图，版权归鹰角网络；标“示意图”的 3 张是按游戏关卡的格子拼的。</p>
@@ -113,7 +114,7 @@ main[data-p=fill] #res,main[data-p=res] #fill{display:none}
 </main>
 <div id="dock"><button data-pg="fill">填阵容</button><button data-pg="res">看结果</button><button class="pri" data-go>算出最优分法</button></div>
 <dialog id="dlg" aria-labelledby="dt"><div class="sh"><div class="row"><h2 id="dt"></h2><button id="dx">完成</button></div><div id="dh"></div></div><div class="sb" id="db"></div></dialog>
-<script src="data.js?v=ac57c0b1"></script><script src="core.js?v=ac57c0b1"></script>
+<script src="data.js?v=d6768e8c"></script><script src="core.js?v=d6768e8c"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),KEYS='luoluo-tool-1',cp=o=>JSON.parse(JSON.stringify(o));
 const SH={涤火杰西卡:'涤火','维娜·维多利亚':'维娜',隐德来希:'隐德'},sn=n=>SH[n]||n.replace(/^.*[·.]/,'').slice(0,3);
@@ -152,7 +153,7 @@ const free=n=>{const u=new Set(S.units.map(x=>x.cell)),a=all().filter(c=>!u.has(
 function save(){try{localStorage.setItem(KEYS,JSON.stringify(S))}catch(e){}}
 function edit(f){hist.push(cp(S));if(hist.length>50)hist.shift();f();changed()}
 function changed(){rid++;R={};NX={};view='now';sel=null;save();draw();clearTimeout(timer);timer=setTimeout(()=>ask('now'),120)}
-function spawn(){try{W=new Worker('worker.js?v=ac57c0b1')}catch(e){err='这个浏览器跑不了计算，换 Chrome 或 Safari 再试。';return}
+function spawn(){try{W=new Worker('worker.js?v=d6768e8c')}catch(e){err='这个浏览器跑不了计算，换 Chrome 或 Safari 再试。';return}
   W.onmessage=e=>{const m=e.data;if(m.id!==rid)return;if(m.err){err='计算出错：'+m.err;busy=false}
     for(const k of['now','keep','all'])if(m[k])R[k]=m[k];if(m.next)NX[m.nx]=m.next;
     if(m.keep&&view==='now')view='keep';if(m.end)busy=false;$('pg').hidden=!busy;draw(true)};

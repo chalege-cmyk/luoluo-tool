@@ -100,15 +100,15 @@ main[data-p=fill] #res,main[data-p=res] #fill{display:none}
 <label class="chk"><input type="checkbox" id="lockPos">站位不动，只分装备</label>
 <label class="chk"><input type="checkbox" id="crash" checked>莫菲丝撞击触发骨刀</label></details>
 <details><summary>怎么算的，准不准</summary>
-<p><b>准不准：</b>适合比较哪种摆法更好，别当实战秒伤。拿官方代码打 18 种摆法核对过，总伤害平均差 14%，两种摆法谁高谁低 28 对排对 27 对。都是打“械”，减益只在雪原量过，别的首领和地图更粗。标“粗估”的干员没校正过。</p>
+<p><b>准不准：</b>适合比较哪种摆法更好，别当实战秒伤。用本地战斗模拟打 18 种摆法核对过，总伤害平均差 14%，两种摆法谁高谁低 28 对排对 27 对。都是打“械”，减益只在雪原量过，别的首领和地图更粗。标“粗估”的干员没校正过。</p>
 <p><b>共享：</b>场上有 6 名不同的维多利亚时，带装备的维多利亚开技能后，周围 8 格的人都吃到他的装备。凯瑟琳、哈洛德、华法琳给不出去。</p>
 <p><b>手套：</b>挨打就失效，所以左边 3 列吃满，第 4 列往右按一半算。近战不吃。</p>
 <p><b>转职：</b>变形同构体加另一件装备，多算一个盟约。维式重锤转维多利亚，算进 6 名，也会共享。</p>
-<p><b>影子和炮台：</b>首领旁边的影子会反复撞首领，莫菲丝伤害约翻倍。炮台放最下排第 6 列，第 7 列空给影子，整队多 1% 到 2.5%，没加进总数。没放炮台时影子会不会倒，官方计算器说会，玩家实战说不会，在查，所以没炮台时她的伤害可能偏高。</p>
+<p><b>影子和炮台：</b>首领旁边的影子会反复撞首领，莫菲丝伤害约翻倍。炮台放最下排第 6 列，第 7 列空给影子，整队多 1% 到 2.5%，没加进总数。没放炮台时影子会不会倒，本地战斗模拟说会，玩家实战说不会，在查，所以没炮台时她的伤害可能偏高。</p>
 <p><b>首领体型：</b>胄、管、械、茧是大体型，约 5 格宽 3 格高；铳、鳍是小体型，按走过的格算。烛煌打小体型先按火球全中算，可能偏高。</p>
 <p><b>特殊地面：</b>沼泽约 10 秒后攻速减半，蓝箭头攻速 +25，红地板攻击 +20%、攻速 +20，都算进总数了，没真打核对过。红地板每秒掉 70 血，会不会因此死人没算。</p>
 <p><b>没算的：</b>会不会被打死。</p>
-<p><b>地图图片：</b>7 张是游戏截图，版权归鹰角网络；标“示意图”的 3 张是按官方格子拼的。</p>
+<p><b>地图图片：</b>7 张是游戏截图，版权归鹰角网络；标“示意图”的 3 张是按关卡格子拼的。</p>
 <p class="mut">地图格子和截图识别的一部分来自开源项目 StrongholdAssistant 1.4.1（Apache-2.0），文字识别用 PaddleOCR（Apache-2.0），在浏览器里跑模型用 ONNX Runtime Web（MIT）。<a href="ocr/NOTICE.txt" style="color:inherit">致谢和许可</a>。数据 2026-12-23。</p></details>
 </div>
 </main>
@@ -124,7 +124,7 @@ const HEAL={遥:1,华法琳:1,塞雷娅:1,哈洛德:1},DMG=n=>!HEAL[n];
 const FA=['朝右','朝上','朝左','朝下'],ro=u=>reachOf(u,S.boss,S.map),face=u=>DMG(u.n)&&ro(u)?faceOf(u,S.boss,S.map):0;
 const wan=v=>(v/1e4).toFixed(v>=1e6?0:1)+' 万',rc=c=>['最上排','第 2 排','第 3 排','最下排'][c/7|0]+`第 ${c%7+1} 列`;
 const COVS=[...new Set(DATA.ops.flatMap(o=>o[2]))].sort((a,b)=>(b===VIC)-(a===VIC));
-// 地图图片：7 张是游戏画面，MKD 里的 3 张是按官方格子用同主题地砖拼的。HM 把（列,行）换成图上的点，10 张图镜头统一
+// 地图图片：7 张是游戏画面，MKD 里的 3 张是按关卡格子用同主题地砖拼的。HM 把（列,行）换成图上的点，10 张图镜头统一
 const MKD={m03:1,m04:1,m10:1},HM=(x,y)=>{const w=1-.03315*y;return[(72.375*x-8.29593*y+81)/w,(53.53483*y+63)/w-6]};
 const spc=k=>{const t=tileOf(k,S.map);return t?t.n:''},TIPT={沼泽:'沼泽，站上去攻速减半',蓝箭头:'蓝箭头，攻速 +25',红地板:'红地板，攻击 +20%、攻速 +20，每秒掉 70 血',隐匿格:'隐匿格，别放炮台'};
 const mimg=(id,alt)=>`<img src="maps/${id}.webp" alt="${alt}" width="720" height="324">`,mname=id=>esc(DATA.maps.find(m=>m.id===id).name);
@@ -173,7 +173,7 @@ function draw(light){
   // 莫菲丝的影子会出在哪；白铁的两个炮台放哪：不挡首领旁边的影子格
   const gs=new Set(c.gs||[]),near=new Set([...gs].filter(k=>WALK[S.boss]?c.sp:nearBoss(k,S.boss))),tur=new Set(),tb=new Set();
   if(us.some(u=>u.n==='白铁')){const oc=new Set(us.map(u=>u.cell)),f=all().filter(k=>!oc.has(k)&&!near.has(k)&&!S.off.includes(k)&&grid()[k/7|0][k%7]==='G');
-    // 她 3 技能打 2 个目标，炮台能当第二个：打炮台时溅射会带到首领（官方 72 次全中），挨着影子时也溅得到影子，排最前。首领按碰撞框边缘量。隐匿格不是 G，不会选到（炮台放上去没人打，一炮不开）
+    // 她 3 技能打 2 个目标，炮台能当第二个：打炮台时溅射会带到首领（模拟 72 次全中），挨着影子时也溅得到影子，排最前。首领按碰撞框边缘量。隐匿格不是 G，不会选到（炮台放上去没人打，一炮不开）
     const hit=k=>!WALK[S.boss]&&gs.has(k)&&splashHit(k,S.boss),sc=k=>hit(k)?([...near].some(n=>Math.hypot((n/7|0)-(k/7|0),n%7-k%7)<=1.5)?3:2):gs.has(k)?0:1;
     f.sort((a,b)=>sc(b)-sc(a)||b%7-a%7||b-a).slice(0,2).forEach(k=>{tur.add(k);if(hit(k))tb.add(k)});
     const t=f[0],n0=near.size&&t!==undefined&&sc(t)===3&&[...near].filter(n=>Math.hypot((n/7|0)-(t/7|0),n%7-t%7)<=1.5);if(n0&&n0.length)$('msg').textContent+=` 炮台放${rc(t)}，${n0.map(rc).join('、')}空给影子。`}

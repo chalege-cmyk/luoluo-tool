@@ -17,7 +17,7 @@ function optimize(inp,ms,seed){
   // 起点在不能站的格上：先挪到空格
   {const used=new Set(start.filter(c=>cells.includes(c)));U0.forEach((u,i)=>{if(!cells.includes(u.cell)||!can(i,u.cell)){const f=cells.find(c=>!used.has(c)&&can(i,c));if(f!==undefined){u.cell=f;used.add(f)}}})}
   const build=(pos,it)=>U0.map((u,i)=>{const eq=fixed[i].slice();for(let k=0;k<slots.length;k++)if(slots[k][0]===i&&it[k])eq.push(it[k]);return{n:u.n,el:u.el,cell:pos[i],eq}});
-  const score=(pos,it)=>{const v=val(build(pos,it),RI);let c=0;for(let i=0;i<n;i++)if(pos[i]!==start[i])c++;for(let k=0;k<slots.length;k++)if(slots[k][0]>=0&&!same(it[k],home[k]))c++;return v*(1-4e-4*c)*(inp.dupOk?1:Math.pow(.9,dupOf(it)))};   // 同一人两件同名：官方没单独验证过，除非明显更好否则不推荐
+  const score=(pos,it)=>{const v=val(build(pos,it),RI);let c=0;for(let i=0;i<n;i++)if(pos[i]!==start[i])c++;for(let k=0;k<slots.length;k++)if(slots[k][0]>=0&&!same(it[k],home[k]))c++;return v*(1-4e-4*c)*(inp.dupOk?1:Math.pow(.9,dupOf(it)))};   // 同一人两件同名：模拟没单独验证过，除非明显更好否则不推荐
   const p0=U0.map(u=>u.cell),i0=home.slice();let best=score(p0,i0),bp=p0.slice(),bi=i0.slice(),ev=0;
   const mut=(p,it)=>{
     if(canPos&&(!canEq||rnd()<.5)){const a=rnd()*n|0,c=cells[rnd()*cells.length|0],b=p.indexOf(c);if(b===a||!can(a,c)||(b>=0&&!can(b,p[a])))return false;if(b>=0)p[b]=p[a];p[a]=c;return true}

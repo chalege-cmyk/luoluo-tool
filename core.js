@@ -82,16 +82,19 @@ function walkOf(u,map,sp){const k=u.n+(u.el?1:0)+u.cell+(sp||map||'m09');if(WC[k
   return WC[k]=best}
 /* 莫菲丝的影子（卡尔顿）生成在哪：3 技能范围里空着的地面格，炮台和人占着就不出（官方 6 局逐 0.5 秒记录，全部符合）。
    首领被溅射时，1.5 格内的影子每次都会一起被打倒、撞首领、原地重生：官方里 (1,7) 能出影子的局她伤害约翻倍，出在 (1,6)、(1,5)、(4,6) 的几乎不撞。溅射半径按这个反推在 1.4 到 2.2 格之间，没有直接读到 */
-/* 每个首领的体型。at 根坐标（行、列，关卡文件），box 碰撞框 [行下,行上,列左,列右]，ok 1 = 从官方代码读到，0 = 没读到、先照械的大小放在它自己的位置上 */
-const BODY={胄:{at:[2,8],box:[1.6,4.6,5.5,10.5],ok:0},械:{at:[2,8],box:[1.6,4.6,5.5,10.5],ok:1,big:1},茧:{at:[2,8],box:[1.6,4.6,5.5,10.5],ok:0},管:{at:[2,7],box:[1.6,4.6,4.5,9.5],ok:0},铳:{at:[2,8],ok:0},鳍:{at:[2,8],ok:0}};
+/* 每个首领的体型。at 根坐标（行、列，关卡文件），box 碰撞框 [行下,行上,列左,列右]。大小和偏移来自官方预制体：四个大体型都是 4.95 列 × 2.95 行，中心比根坐标高 1 行，管再往右 1 列；铳、鳍是半径 0.1 的圆 */
+const BODY={胄:{at:[2,8],box:[1.5,4.5,5.5,10.5],big:1},械:{at:[2,8],box:[1.6,4.6,5.5,10.5],big:1},茧:{at:[2,8],box:[1.5,4.5,5.5,10.5],big:1},管:{at:[2,7],box:[1.5,4.5,5.5,10.5],big:1},铳:{at:[2,8]},鳍:{at:[2,8]}};
 const BC=b=>(BODY[b]||BODY.械).at;
 /* 攻击范围格的中心落进碰撞框就算够得着（130 条官方真打只错 1 条）。t: 2 平时、1 只有开技能、0 够不着；q 朝向 0 右 1 上 3 下 */
 const BR={};
 function boxReach(u,boss){const B=(BODY[boss]||BODY.械).box,el=u.el?1:0,k=u.n+el+u.cell+B;if(BR[k])return BR[k];const b=rgOf(u.n,el,0),s=rgOf(u.n,el,1),r=4-(u.cell/7|0),c=u.cell%7+1;if(!b)return BR[k]={t:2,q:0};
   const f=g=>{for(const q of[0,1,3])if(g.some(([x,y])=>{for(let i=0;i<q;i++)[x,y]=[-y,x];return c+x>B[2]+.025&&c+x<B[3]-.025&&r+y>B[0]+.025&&r+y<B[1]-.025}))return q;return-1};
   const a=f(b),z=f(s);return BR[k]={t:a>=0?2:z>=0?1:0,q:Math.max(0,a>=0?a:z)}}
-/* 溅射从（行,列）能不能带到首领：离碰撞框边 1.4 格内（官方只有械的数据） */
-const splashHit=(k,boss)=>{const B=(BODY[boss]||BODY.械).box,r=4-(k/7|0),c=k%7+1;return Math.hypot(Math.max(0,B[0]-r,r-B[1]),Math.max(0,B[2]-c))<=1.4};
+/* 莫菲丝 3 技能溅射：圆心是弹打中的位置，半径 1.5 格，碰到首领碰撞框就算（官方预制体） */
+const splashHit=(k,boss)=>{const B=(BODY[boss]||BODY.械).box,r=4-(k/7|0),c=k%7+1;return Math.hypot(Math.max(0,B[0]-r,r-B[1]),Math.max(0,B[2]-c))<=1.5};
+/* 特殊地面（官方关卡文件的格子）。优化模块攻速 +25、活性源石攻击 +20% 攻速 +20，数值在关卡文件里；沼泽每秒攻速 −5%、最多 10 层，数值来自 arknights.wiki.gg，和官方效果模板（每秒叠一层、乘算）对得上。隐匿格不改输出 */
+const TILE={m06:{n:'沼泽',c:[4,11,18],mire:1},m12:{n:'蓝箭头',c:[4,11,25],S:25},m04:{n:'红地板',c:[10,17],A:.2,S:20},m09:{n:'隐匿格',c:[10,11,18,25]}};
+const tileOf=(k,map)=>{const t=TILE[map||'m09'];return t&&t.c.includes(k)?t:null};
 const G2=s=>{const o=[];DATA.maps.find(m=>m.id===s).g.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch==='G'||ch==='T')o[y*7+x]=1}));return o},GM={};
 function ghosts(units,boss,map,tur){const u=units.find(x=>x.n==='莫菲丝');if(!u)return[];map=map||'m09';const g=GM[map]=GM[map]||G2(map),rg=rgOf(u.n,u.el?1:0,1);if(!rg)return[];
   const q=WALK[boss]?0:boxReach(u,boss).q,r=4-(u.cell/7|0),c=u.cell%7+1,o=[];
@@ -145,9 +148,11 @@ function evalTeam(units,C,detail,opt){
     if(ling)ling+=tmpL;
     let A=r.A+(C.j2&&u.el?.3:0)+(noLuo&&C.share&&isV[i]?u.eq.reduce((a,e)=>a+(e[1]&&EQ[e[0]][1]?.8:.4),0):0),S=r.S+ling;
     if(r.dag&&t.cyc.T>0){const T0=t.cyc.t0+9,P=t.cyc.T+2.2;let ac=0;for(let k=0;k<10;k++)ac+=Math.max(0,120-T0-k*P);A+=r.dag*ac/120}
-    const at=(s)=>{let v=look(t.base,A,s),b=r.bone?look(t.bone,A,s)*r.bone:0;if(b&&u.n==='莫菲丝'&&!crash){const h=(1+s/100)/1.6;b*=h/(h+5)}
+    const ti=opt&&opt.noTile?null:tileOf(u.cell,C.map);if(ti){A+=ti.A||0;S+=ti.S||0}
+    const at0=(s)=>{let v=look(t.base,A,s),b=r.bone?look(t.bone,A,s)*r.bone:0;if(b&&u.n==='莫菲丝'&&!crash){const h=(1+s/100)/1.6;b*=h/(h+5)}
       if(burn&&t.burn){v=v*(1-burn)+burn*look(t.burn,A,s);if(b){const q=look(t.bone,A,s);if(q>0)b*=1-burn+burn*look(t.bburn,A,s)/q}}
       v+=b;for(const x of r.bot)v*=1+x[0]*x[1]*burn;return v}   // 几瓶共享到同一人是相乘：官方带瓶/去瓶对照 1 瓶 ×1.5、2 瓶 ×2.25;
+    const at=ti&&ti.mire?s=>.04*at0(s)+.96*at0(Math.max(-80,(100+s)/2-100)):at0;   // 沼泽约 10 秒叠满，之后攻速减半
     let v;const bad=C.boss&&badOf(C.boss,C.map)[u.cell]||0;
     if(C.boss==='械'&&bad)v=(1-bad)*at(S)+bad*at(Math.max(-80,S-((opt&&opt.slow)??40)));
     else if(C.boss==='茧')v=(.58*at(S)+.42*at(Math.max(-80,S-50)))*(1-bad*.5);

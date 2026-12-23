@@ -105,7 +105,8 @@ main[data-p=fill] #res,main[data-p=res] #fill{display:none}
 <p><b>手套：</b>挨打就失效，所以左边 3 列吃满，第 4 列往右按一半算。近战不吃。</p>
 <p><b>转职：</b>变形同构体加另一件装备，多算一个盟约。维式重锤转维多利亚，算进 6 名，也会共享。</p>
 <p><b>影子和炮台：</b>首领旁边的影子会反复撞首领，莫菲丝伤害约翻倍。炮台放最下排第 6 列，第 7 列空给影子，整队多 1% 到 2.5%，没加进总数。没放炮台时影子会不会倒，官方计算器说会，玩家实战说不会，在查，所以没炮台时她的伤害可能偏高。</p>
-<p><b>首领体型：</b>只有“械”是查到的，大体型。胄、茧、管先按械的大小估，铳、鳍按走过的格估，输出可能偏高。</p>
+<p><b>首领体型：</b>胄、管、械、茧是大体型，约 5 格宽 3 格高；铳、鳍是小体型，按走过的格算。烛煌打小体型先按火球全中算，可能偏高。</p>
+<p><b>特殊地面：</b>沼泽约 10 秒后攻速减半，蓝箭头攻速 +25，红地板攻击 +20%、攻速 +20，都算进总数了，没真打核对过。红地板每秒掉 70 血，会不会因此死人没算。</p>
 <p><b>没算的：</b>会不会被打死。</p>
 <p><b>地图图片：</b>7 张是游戏截图，版权归鹰角网络；标“示意图”的 3 张是按官方格子拼的。</p>
 <p class="mut">地图格子和截图识别的一部分来自开源项目 StrongholdAssistant 1.4.1（Apache-2.0），文字识别用 PaddleOCR（Apache-2.0），在浏览器里跑模型用 ONNX Runtime Web（MIT）。<a href="ocr/NOTICE.txt" style="color:inherit">致谢和许可</a>。数据 2026-12-23。</p></details>
@@ -125,14 +126,13 @@ const wan=v=>(v/1e4).toFixed(v>=1e6?0:1)+' 万',rc=c=>['最上排','第 2 排','
 const COVS=[...new Set(DATA.ops.flatMap(o=>o[2]))].sort((a,b)=>(b===VIC)-(a===VIC));
 // 地图图片：7 张是游戏画面，MKD 里的 3 张是按官方格子用同主题地砖拼的。HM 把（列,行）换成图上的点，10 张图镜头统一
 const MKD={m03:1,m04:1,m10:1},HM=(x,y)=>{const w=1-.03315*y;return[(72.375*x-8.29593*y+81)/w,(53.53483*y+63)/w-6]};
-// 特殊地面，来自官方关卡文件
-const SPT={m09:['隐匿格',[10,11,18,25]],m06:['沼泽',[4,11,18]],m12:['蓝箭头',[4,11,25]],m04:['红地板',[10,17]]},spc=k=>SPT[S.map]&&SPT[S.map][1].includes(k)?SPT[S.map][0]:'';
+const spc=k=>{const t=tileOf(k,S.map);return t?t.n:''},TIPT={沼泽:'沼泽，站上去攻速减半',蓝箭头:'蓝箭头，攻速 +25',红地板:'红地板，攻击 +20%、攻速 +20，每秒掉 70 血',隐匿格:'隐匿格，别放炮台'};
 const mimg=(id,alt)=>`<img src="maps/${id}.webp" alt="${alt}" width="720" height="324">`,mname=id=>esc(DATA.maps.find(m=>m.id===id).name);
 function mapFig(us){const at={};us.forEach(u=>at[u.cell]=u.n);let a='',b='';
   for(const k of all()){const x=k%7,y=k/7|0,q=[[x+.04,y+.04],[x+.96,y+.04],[x+.96,y+.96],[x+.04,y+.96]].map(p=>HM(...p).map(v=>v.toFixed(1)).join()).join(' '),sp=spc(k),[cx,cy]=HM(x+.5,y+.5);
     a+=`<polygon points="${q}" fill="${hi(k)?'#2b78c9':sp?'#8347c4':'#fff'}" fill-opacity="${hi(k)||sp?.42:.08}" stroke="#fff" stroke-width="2"/>`;if(at[k])b+=`<text x="${cx.toFixed(0)}" y="${cy.toFixed(0)}">${esc(sn(at[k]))}</text>`}
-  const[bx,by]=HM(S.boss==='管'?6.5:7.5,2.5);
-  return`<div class="mp">${mimg(S.map,mname(S.map)+(MKD[S.map]?'，示意图':'，游戏画面'))}<svg viewBox="0 0 720 324" aria-hidden="true">${a}<circle cx="${bx.toFixed(0)}" cy="${by.toFixed(0)}" r="34" fill="#a8123f" fill-opacity=".85" stroke="#fff" stroke-width="2"/>${b}<text x="${bx.toFixed(0)}" y="${by.toFixed(0)}">首领</text></svg></div><figcaption>白框能站${all().some(hi)?'，<i class="key" style="background:var(--hi)"></i>高台，只能站远程':''}${SPT[S.map]?`，<i class="key" style="background:var(--sp)"></i>${SPT[S.map][0]}`:''}。${MKD[S.map]?'这张是示意图。':''}</figcaption>`}
+  const[bx,by]=HM(7.5,2.5);
+  return`<div class="mp">${mimg(S.map,mname(S.map)+(MKD[S.map]?'，示意图':'，游戏画面'))}<svg viewBox="0 0 720 324" aria-hidden="true">${a}<circle cx="${bx.toFixed(0)}" cy="${by.toFixed(0)}" r="34" fill="#a8123f" fill-opacity=".85" stroke="#fff" stroke-width="2"/>${b}<text x="${bx.toFixed(0)}" y="${by.toFixed(0)}">首领</text></svg></div><figcaption>白框能站${all().some(hi)?'，<i class="key" style="background:var(--hi)"></i>高台，只能站远程':''}${TILE[S.map]?`，<i class="key" style="background:var(--sp)"></i>${TIPT[TILE[S.map].n]}`:''}。${MKD[S.map]?'这张是示意图。':''}</figcaption>`}
 function setMap(id){edit(()=>{S.map=id;S.off=[];const used=new Set();S.units.forEach(u=>{if(!ok(u.cell)||!can(u.n,u.cell)||used.has(u.cell)){u.cell=-1;const a=all().filter(c=>can(u.n,c)&&!S.units.some(x=>x.cell===c));u.cell=a.sort((a,b)=>Math.abs(a%7-3)-Math.abs(b%7-3))[0]}used.add(u.cell)})})}
 let S,R={},NX={},view='now',sel=null,hist=[],W=null,rid=0,busy=false,timer=0,err='',page='fill',dlg=null,adv=1;
 const blank=()=>({units:[],bag:[],L:{},map:'m09',boss:'',off:[],lockPos:false,crash:true,share:true});
@@ -185,7 +185,7 @@ function draw(light){
   $('board').innerHTML=h;$('mapfig').innerHTML=mapFig(us);
   $('hint').textContent=sel!==null?(view==='now'?'黄色是吃到共享的队友。再点一格挪过去。':'黄色是吃到这个人共享的队友。'):view!=='now'?'红边的人换了位置。点人看谁吃到共享。':'点人看谁吃到共享，再点一格挪过去。点空格标成不能站。';
   let inf='';if(sel!==null&&us[sel]&&out[sel]){const u=us[sel],o=out[sel],v=convOf(u)===VIC||OPI[u.n].cov.includes(VIC);
-    inf=`<p><b>${esc(u.n)}</b>　每秒 ${wan(o.v)}　攻击力 +${Math.round(o.A*100)}%　攻速 +${Math.round(o.S)}</p><p>${o.from.length?'吃到 '+o.from.map(j=>esc(us[j].n)).join('、')+' 的装备':'没有吃到别人的装备'}。${!S.share?'没选洛洛，不共享。':NOSHARE[u.n]?'自己的装备给不出去。':!v?'不是维多利亚，不会共享。':!u.eq.length?'没带装备，共享不了。':o.up?`自己的装备共享约 ${Math.round(o.up*100)}% 的时间。`:''}${DMG(u.n)&&o.reach===0?'<b class="warn">这格打不到首领</b>，但选着洛洛时装备照样能共享。':DMG(u.n)&&o.reach===1?(WALK[S.boss]?'这格一半以上时间打不到首领。':'这格只有开技能时才打得到首领。'):''}${DMG(u.n)&&o.reach?`${FA[face(u)]}能打到首领${DATA.sk[u.n]?`，按 ${DATA.sk[u.n]} 技能算`:''}。`:''}${o.bad?`这格约 ${Math.round(o.bad*100)}% 的时间被首领减益。`:''}</p>`}
+    inf=`<p><b>${esc(u.n)}</b>　每秒 ${wan(o.v)}　攻击力 +${Math.round(o.A*100)}%　攻速 +${Math.round(o.S)}</p><p>${o.from.length?'吃到 '+o.from.map(j=>esc(us[j].n)).join('、')+' 的装备':'没有吃到别人的装备'}。${!S.share?'没选洛洛，不共享。':NOSHARE[u.n]?'自己的装备给不出去。':!v?'不是维多利亚，不会共享。':!u.eq.length?'没带装备，共享不了。':o.up?`自己的装备共享约 ${Math.round(o.up*100)}% 的时间。`:''}${DMG(u.n)&&o.reach===0?'<b class="warn">这格打不到首领</b>，但选着洛洛时装备照样能共享。':DMG(u.n)&&o.reach===1?(WALK[S.boss]?'这格一半以上时间打不到首领。':'这格只有开技能时才打得到首领。'):''}${DMG(u.n)&&o.reach?`${FA[face(u)]}能打到首领${DATA.sk[u.n]?`，按 ${DATA.sk[u.n]} 技能算`:''}。`:''}${spc(u.cell)&&DMG(u.n)&&spc(u.cell)!=='隐匿格'?`站在${TIPT[spc(u.cell)]}。`:''}${o.bad?`这格约 ${Math.round(o.bad*100)}% 的时间被首领减益。`:''}</p>`}
   $('info').innerHTML=inf;$('apply').hidden=view==='now';
   // 改动
   const ch=[];if(view!=='now'){us.forEach((u,i)=>{const o=S.units[i],a=o.eq.map(en),n=u.eq.map(en),p=[];if(o.cell!==u.cell)p.push(`${rc(o.cell)} → ${rc(u.cell)}`);
@@ -214,7 +214,7 @@ function form(){
   const c={};S.units.forEach(u=>covOf(u).forEach(b=>c[b]=(c[b]||0)+1));const bs=Object.keys(NEED).filter(b=>KEY[b]&&(c[b]>=NEED[b]||S.L[b]));if(!bs.includes(VIC))bs.unshift(VIC);bs.sort((a,b)=>(b===VIC)-(a===VIC));
   $('Ls').innerHTML=bs.map(b=>`<label>${b}<input type="number" inputmode="numeric" min="0" max="9999" data-l="${b}" class="${S.units.length&&!S.L[b]?'miss':''}" value="${S.L[b]||''}" placeholder="0"></label>`).join('');
   $('mapb').innerHTML=mimg(S.map,'')+`<span><b>${mname(S.map)}</b><br><span class="mut" style="padding:0">点这里换地图</span></span>`;
-  $('boss').innerHTML='<option value="">六个首领平均</option>'+BOSS.map(b=>`<option value="${b[0]}" ${b[0]===S.boss?'selected':''}>${b[0]}${BODY[b[0]].ok?BODY[b[0]].big?'（大体型）':'（小体型）':'（体型是估的）'}</option>`).join('');
+  $('boss').innerHTML='<option value="">六个首领平均</option>'+BOSS.map(b=>`<option value="${b[0]}" ${b[0]===S.boss?'selected':''}>${b[0]}${BODY[b[0]].big?'（大体型）':'（小体型）'}</option>`).join('');
   $('lockPos').checked=S.lockPos;$('crash').checked=S.crash;$('luo').value=S.share?1:0;sheet()}
 // 底部弹出的选择面板：选人、选装备。点了不关掉页面位置，也不跳屏
 function open(d){dlg=d;$('db').innerHTML=$('dh').innerHTML='';sheet();if(!$('dlg').open)$('dlg').showModal();$('db').scrollTop=0}

@@ -78,11 +78,13 @@ const CAL_NL={'维娜·维多利亚':1.2};
 const TF={奥术法阵:'奥术',灵巧涡轮手套:'灵巧',炎国短刀:'炎',卡西米尔竞技旗:'卡西米尔',精准狙击镜:'精准',乌萨斯呼吸器:'乌萨斯',叙拉古正装:'叙拉古',伊比利亚骨刺刀:'伊比利亚',萨尔贡浓茶:'萨尔贡',阿戈尔重刃:'阿戈尔',谢拉格不融冰:'谢拉格',莱塔尼亚小鼓:'莱塔尼亚',迅捷作战粮:'迅捷',坚守盾牌:'坚守',突袭手雷:'突袭',不屈弹射器:'不屈'};
 /* 够不够得着首领：2 平时就够得着，1 只有开技能才够得着（按 7 成算，估计值），0 够不着 */
 const WALK={铳:1,鳍:1};   // 会走的首领：模拟路线在最下排第 7 列和第 1 列之间来回巡逻，绕开走不了的格
+/* 手动定的朝向放在 u.dir（0 右 1 上 2 左 3 下），没有就是自动挑。推荐摆法不带 dir，一律自动 */
+const DQ=(u,a)=>u.dir===undefined?a:[u.dir],DK=u=>u.dir===undefined?'':'d'+u.dir;
 const A36='0123456789abcdefghijklmnopqrstuvwxyz',RG={},WC={};
 const rgOf=(n,el,sk)=>{const v=DATA.rg[n];if(!v)return null;const s=(sk&&v[el*2+1])||v[el*2],k=n+el+sk;if(RG[k])return RG[k];const r=[];for(let i=0;i<s.length;i+=2)r.push([A36.indexOf(s[i])-12,A36.indexOf(s[i+1])-12]);return RG[k]=r};
 /* 会走的首领：巡逻路线上有几成的时间在攻击范围里。朝向取最好的一个（0 右 1 上 2 左 3 下）。平时 3 成、开技能 7 成，和不动的首领同一口径 */
-function walkOf(u,map){const k=u.n+(u.el?1:0)+u.cell+(map||'m09');if(WC[k])return WC[k];const P=DATA.path[map||'m09'],r=4-(u.cell/7|0),c=u.cell%7+1,b=rgOf(u.n,u.el?1:0,0),s=rgOf(u.n,u.el?1:0,1);if(!b)return WC[k]={f:1,q:0};
-  let best={f:0,q:0};for(const q of[0,1,3,2]){const hit=g=>{const S=new Set(g.map(([x,y])=>{for(let i=0;i<q;i++)[x,y]=[-y,x];return(r+y)+','+(c+x)}));return P.filter(p=>S.has(p[0]+','+p[1])).length/P.length};
+function walkOf(u,map){const k=u.n+(u.el?1:0)+u.cell+(map||'m09')+DK(u);if(WC[k])return WC[k];const P=DATA.path[map||'m09'],r=4-(u.cell/7|0),c=u.cell%7+1,b=rgOf(u.n,u.el?1:0,0),s=rgOf(u.n,u.el?1:0,1);if(!b)return WC[k]={f:1,q:u.dir||0};
+  let best={f:0,q:u.dir||0};for(const q of DQ(u,[0,1,3,2])){const hit=g=>{const S=new Set(g.map(([x,y])=>{for(let i=0;i<q;i++)[x,y]=[-y,x];return(r+y)+','+(c+x)}));return P.filter(p=>S.has(p[0]+','+p[1])).length/P.length};
     const f=.3*hit(b)+.7*hit(s);if(f>best.f+1e-9)best={f,q}}
   return WC[k]=best}
 /* 莫菲丝的影子（卡尔顿）生成在哪：3 技能范围里空着的地面格，炮台和人占着就不出（模拟 6 局逐 0.5 秒记录，全部符合）。
@@ -92,9 +94,9 @@ const BODY={胄:{at:[2,8],box:[1.525,4.475,5.525,10.475],big:1},械:{at:[2.1,8],
 const BC=b=>(BODY[b]||BODY.械).at;
 /* 攻击范围的格子（1×1）和碰撞框有重叠就算够得着。t: 2 平时、1 只有开技能、0 够不着；q 朝向 0 右 1 上 3 下 */
 const BR={};
-function boxReach(u,boss){const B=(BODY[boss]||BODY.械).box,el=u.el?1:0,k=u.n+el+u.cell+B;if(BR[k])return BR[k];const b=rgOf(u.n,el,0),s=rgOf(u.n,el,1),r=4-(u.cell/7|0),c=u.cell%7+1;if(!b)return BR[k]={t:2,q:0};
-  const f=g=>{for(const q of[0,1,3])if(g.some(([x,y])=>{for(let i=0;i<q;i++)[x,y]=[-y,x];return c+x+.5>B[2]&&c+x-.5<B[3]&&r+y+.5>B[0]&&r+y-.5<B[1]}))return q;return-1};
-  const a=f(b),z=f(s);return BR[k]={t:a>=0?2:z>=0?1:0,q:Math.max(0,a>=0?a:z)}}
+function boxReach(u,boss){const B=(BODY[boss]||BODY.械).box,el=u.el?1:0,k=u.n+el+u.cell+B+DK(u);if(BR[k])return BR[k];const b=rgOf(u.n,el,0),s=rgOf(u.n,el,1),r=4-(u.cell/7|0),c=u.cell%7+1;if(!b)return BR[k]={t:2,q:u.dir||0};
+  const f=g=>{for(const q of DQ(u,[0,1,3]))if(g.some(([x,y])=>{for(let i=0;i<q;i++)[x,y]=[-y,x];return c+x+.5>B[2]&&c+x-.5<B[3]&&r+y+.5>B[0]&&r+y-.5<B[1]}))return q;return-1};
+  const a=f(b),z=f(s);return BR[k]={t:a>=0?2:z>=0?1:0,q:u.dir===undefined?Math.max(0,a>=0?a:z):u.dir}}
 /* 莫菲丝 3 技能溅射：圆心是弹打中的位置，半径 1.5 格，碰到首领碰撞框就算（游戏数据） */
 const splashHit=(k,boss)=>{const B=(BODY[boss]||BODY.械).box,r=4-(k/7|0),c=k%7+1;return Math.hypot(Math.max(0,B[0]-r,r-B[1]),Math.max(0,B[2]-c))<=1.5};
 /* 特殊地面（游戏关卡数据的格子）。优化模块攻速 +25、活性源石攻击 +20% 攻速 +20，数值在关卡文件里；沼泽每秒攻速 −5%、最多 10 层，数值来自 arknights.wiki.gg，和游戏效果数据（每秒叠一层、乘算）对得上。隐匿格不改输出 */
@@ -102,7 +104,7 @@ const TILE={m06:{n:'沼泽',c:[4,11,18],mire:1},m12:{n:'蓝箭头',c:[4,11,25],S
 const tileOf=(k,map)=>{const t=TILE[map||'m09'];return t&&t.c.includes(k)?t:null};
 const G2=s=>{const o=[];DATA.maps.find(m=>m.id===s).g.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch==='G'||ch==='T')o[y*7+x]=1}));return o},GM={};
 function ghosts(units,boss,map,tur,fq,who){const u=who||units.find(x=>x.n==='莫菲丝');if(!u)return[];map=map||'m09';const g=GM[map]=GM[map]||G2(map),rg=rgOf(u.n,u.el?1:0,1);if(!rg)return[];
-  const q=WALK[boss]?fq||0:boxReach(u,boss).q,r=4-(u.cell/7|0),c=u.cell%7+1,o=[];
+  const q=u.dir!==undefined?u.dir:WALK[boss]?fq||0:boxReach(u,boss).q,r=4-(u.cell/7|0),c=u.cell%7+1,o=[];
   for(let[x,y]of rg){for(let i=0;i<q;i++)[x,y]=[-y,x];const R=r+y,K=c+x;if(R<1||R>4||K<1||K>7)continue;const k=(4-R)*7+K-1;if(!g[k]||units.some(z=>z.cell===k)||(tur&&tur.includes(k)))continue;o.push(k)}return o}
 const nearP=(k,[r,c])=>Math.hypot(4-(k/7|0)-r,k%7+1-c)<=1.75,nearBoss=(k,boss)=>nearP(k,BC(boss));
 /* 铳、鳍会走，走到第一个被占的地面格就被挡住：站在地面格的干员都能挡（作者实战确认），莫菲丝的影子也能挡；阻挡数是 0 的不行。
@@ -114,13 +116,13 @@ function stopAt(gs,map,units){const P=DATA.path[map||'m09'];let q=[2,8];for(cons
    没有数据、也没模拟过：别的莫菲丝的溅射打不打得到这只影子、几个人的撞击同时打首领叠不叠。
    所以保守算：一格影子位同时只有一只影子，几个人都能出到这格就平分；不算互相打倒对方影子的好处；分不到的那部分时间没有撞击。
    返回 gs 影子格、sp 会走的首领停在哪、face 每个莫菲丝的朝向、f 每个莫菲丝有撞击的时间占比 */
-function multiMo(units,M,boss,map,tur,noGhost,noStop){const P=DATA.path[map||'m09'],walk=WALK[boss],face=new Map(M.map(u=>[u,0]));let sp=null;
-  const G=M.map(u=>noGhost?[[],[],[],[]]:walk?[0,1,2,3].map(q=>ghosts(units,boss,map,tur,q,u)):[ghosts(units,boss,map,tur,0,u)]);
-  let pick=M.map(()=>0);
+function multiMo(units,M,boss,map,tur,noGhost,noStop){const P=DATA.path[map||'m09'],walk=WALK[boss],face=new Map(M.map(u=>[u,u.dir||0]));let sp=null;
+  const G=M.map(u=>noGhost?[[],[],[],[]]:walk?[0,1,2,3].map(q=>ghosts(units,boss,map,tur,q,u)):Array(4).fill(ghosts(units,boss,map,tur,0,u)));
+  let pick=M.map(u=>u.dir||0);
   if(walk&&!noStop){let best=-1,q0=[2,8];const seen=[];
     // 沿路线一格一格试：首领停在这格前面时，每个人挑一个能打到它、影子又不会更早挡住它的朝向；能打到的人最多的那格胜出
     for(const p of P){const k=(4-p[0])*7+p[1]-1,by=units.find(x=>x.cell===k&&!NOBLK[x.n]),s={k,by:by?by.n:'影子',p:[(q0[0]+p[0])/2,(q0[1]+p[1])/2]};q0=p;
-      const op=M.map((u,i)=>[0,1,3,2].filter(q=>!G[i][q].some(c=>seen.includes(c))).map(q=>({q,r:pointReach(u,s.p,q).t?1:0,c:G[i][q].includes(k)?1:0})));
+      const op=M.map((u,i)=>DQ(u,[0,1,3,2]).filter(q=>!G[i][q].some(c=>seen.includes(c))).map(q=>({q,r:pointReach(u,s.p,q).t?1:0,c:G[i][q].includes(k)?1:0})));
       if(op.some(o=>!o.length))break;
       const c=op.map(o=>o.reduce((a,b)=>b.r*2+b.c>a.r*2+a.c?b:a));
       if(!by&&!c.some(x=>x.c)){let j=-1,b=null;op.forEach((o,i)=>o.forEach(x=>{if(x.c&&(!b||x.r-c[i].r>b.r-c[j].r)){b=x;j=i}}));if(b)c[j]=b}
@@ -142,11 +144,12 @@ function walkIn(u,boss,map,sp){const[t0,v,c]=WK[boss];let q=[2,8],t=t0,w=0;for(c
 /* 停下后只有开技能才够得着的人能打几成：鳍 1 成（模拟里烛煌一次没开出来）；铳旁边有小车给人打，开得出几次，3 局平均 35% */
 const R1={鳍:.1,铳:.35};
 const PR={};
-function pointReach(u,p,only){const el=u.el?1:0,k=u.n+el+u.cell+p+'/'+only;if(PR[k])return PR[k];const b=rgOf(u.n,el,0),s=rgOf(u.n,el,1),r=4-(u.cell/7|0),c=u.cell%7+1;if(!b)return PR[k]={t:2,q:0};
+function pointReach(u,p,only){if(only===undefined)only=u.dir;const el=u.el?1:0,k=u.n+el+u.cell+p+'/'+only;if(PR[k])return PR[k];const b=rgOf(u.n,el,0),s=rgOf(u.n,el,1),r=4-(u.cell/7|0),c=u.cell%7+1;if(!b)return PR[k]={t:2,q:only||0};
   const f=g=>{for(const q of only===undefined?[0,1,3,2]:[only])if(g.some(([x,y])=>{for(let i=0;i<q;i++)[x,y]=[-y,x];return Math.hypot(Math.max(0,Math.abs(c+x-p[1])-.5),Math.max(0,Math.abs(r+y-p[0])-.5))<=.1}))return q;return-1};
-  const a=f(b),z=f(s);return PR[k]={t:a>=0?2:z>=0?1:0,q:Math.max(0,a>=0?a:z)}}
+  const a=f(b),z=f(s);return PR[k]={t:a>=0?2:z>=0?1:0,q:only===undefined?Math.max(0,a>=0?a:z):only}}
 const farOf=(cell,map,sp)=>{const P=sp?[sp.p]:DATA.path[map||'m09'],r=4-(cell/7|0),c=cell%7+1;return P.filter(p=>Math.hypot(p[0]-r,p[1]-c)>=3).length/P.length};   // 精准狙击镜：离首领 3 格以上才生效
-const reachOf=(u,boss,map,sp)=>{if(WALK[boss]){if(sp)return pointReach(u,sp.p).t;const f=walkOf(u,map).f;return f>=.5?2:f>0?1:0}return boxReach(u,boss).t};
+/* 莫菲丝的特性：自己影子挡住的敌人，不在攻击范围里也打得到。所以手动转了朝向，只要影子还挡得住，就算够得着 */
+const reachOf=(u,boss,map,sp)=>{if(WALK[boss]){if(sp&&u.dir!==undefined&&u.n==='莫菲丝'&&sp.by==='影子')return 2;if(sp)return pointReach(u,sp.p).t;const f=walkOf(u,map).f;return f>=.5?2:f>0?1:0}return boxReach(u,boss).t};
 const faceOf=(u,boss,map,sp)=>WALK[boss]?(sp?pointReach(u,sp.p):walkOf(u,map)).q:boxReach(u,boss).q;
 /* 灵巧涡轮手套挨打就整场失效。只让后排吃满。后排 = 离首领远的左边 3 列；其余的列按一半算：模拟逐秒记录里第 4、5 列有人保住、有人丢掉 */
 const BACK=3,FRONT=.5;
@@ -154,7 +157,7 @@ const cheb=(a,b)=>Math.max(Math.abs(a%7-b%7),Math.abs((a/7|0)-(b/7|0))),manh=(a,
 /* 会走的首领停下后，只有开技能才够得着的人几乎开不出技能（鳍那局烛煌一次没放），按 1 成算 */
 /* 每个人的朝向（0 右 1 上 2 左 3 下）。能打到首领的朝首领；医疗朝能罩住最多队友的一边，一样多时先右；其余朝右 */
 const MEDIC=new Set(["风絮", "莎草", "哈洛德", "乌啾", "瑰盐", "流明", "纯烬艾雅法拉", "华法琳", "夜莺", "Mon3tr", "褐果"]);
-function faces(units,boss,map,sp,mq){return units.map(u=>{const el=u.el?1:0;
+function faces(units,boss,map,sp,mq){return units.map(u=>{if(u.dir!==undefined)return u.dir;const el=u.el?1:0;
   if(MEDIC.has(u.n)){const g=rgOf(u.n,el,0)||[],r=4-(u.cell/7|0),c=u.cell%7+1;let b=[-1,0];for(const q of[0,1,3,2]){const S=new Set(g.map(([x,y])=>{for(let i=0;i<q;i++)[x,y]=[-y,x];return(4-r-y)*7+c+x-1+(c+x<1||c+x>7?1000:0)}));const n=units.filter(z=>z!==u&&S.has(z.cell)).length;if(n>b[0])b=[n,q]}return b[1]}
   if(sp&&u.n==='莫菲丝')return mq instanceof Map?mq.get(u):mq;return reachOf(u,boss,map,sp)?faceOf(u,boss,map,sp):0})}
 /* 白铁的炮台：前方 3 格的范围（3-13），朝能罩住首领的一边；哪边都罩不住返回 -1 */
@@ -177,7 +180,7 @@ function evalOne(units,C,detail,opt){
     return table(u,on,l,C.j5&&!!u.el,C.bosses)});
   const M=units.filter(u=>u.n==='莫菲丝'),mm=M.length>1?multiMo(units,M,C.boss,C.map,opt&&opt.tur,!!(opt&&opt.noGhost),!!(opt&&opt.noStop)):null;
   let gs=mm?mm.gs:opt&&opt.noGhost?[]:ghosts(units,C.boss,C.map,opt&&opt.tur),sp=mm?mm.sp:WALK[C.boss]&&!(opt&&opt.noStop)?stopAt(gs,C.map,units):null,mq=mm?mm.face:0;
-  {const mo=!mm&&sp&&units.find(u=>u.n==='莫菲丝');if(mo&&gs.length)for(const q of[0,1,3,2]){const g=ghosts(units,C.boss,C.map,opt&&opt.tur,q),s=stopAt(g,C.map,units);if(s&&pointReach(mo,s.p,q).t){gs=g;sp=s;mq=q;break}}}   // 影子出在哪跟她的朝向走：找一个朝过去能打到首领的方向
+  {const mo=!mm&&sp&&units.find(u=>u.n==='莫菲丝');if(mo&&gs.length)for(const q of DQ(mo,[0,1,3,2])){const g=ghosts(units,C.boss,C.map,opt&&opt.tur,q),s=stopAt(g,C.map,units);if(s&&pointReach(mo,s.p,q).t){gs=g;sp=s;mq=q;break}}}   // 影子出在哪跟她的朝向走：找一个朝过去能打到首领的方向
   const crash=!(opt&&opt.noCrash)&&gs.some(k=>sp?nearP(k,sp.p):!WALK[C.boss]&&nearBoss(k,C.boss));
   const cf=u=>!crash?0:mm?mm.f.get(u):1;   // 这个莫菲丝有多少时间有影子可撞
   const rch=units.map(u=>opt&&opt.noReach?2:reachOf(u,C.boss,C.map,sp));const walk=WALK[C.boss]&&!(opt&&opt.noReach);

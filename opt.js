@@ -2,7 +2,8 @@
 const val=(units,inp,detail)=>evalTeam(units,ctx(units,inp.L,inp.boss,inp.map),detail,inp);
 function optimize(inp,ms,seed){
   let s=seed||7;const rnd=()=>((s=Math.imul(s^s>>>15,1|s),s^=s+Math.imul(s^s>>>7,61|s),(s^s>>>14)>>>0)/4294967296);
-  const RI={...inp,reach:1};const U0=inp.units.map(u=>({...u,eq:u.eq.map(e=>[...e])}));const n=U0.length;if(!n)return null;
+  const RI={...inp,reach:1};const U0=inp.units.map(({dir,...u})=>({...u,eq:u.eq.map(e=>[...e])}));   // 推荐的摆法不沿用手动朝向，一律自动
+  const n=U0.length;if(!n)return null;
   const slots=[],fixed=U0.map(u=>inp.lockEq?u.eq.filter(e=>e[0]):[]);
   U0.forEach((u,i)=>{const mv=inp.lockEq?[]:u.eq.filter(e=>e[0]);for(let k=0;k<2-fixed[i].length;k++)slots.push([i,mv[k]||null])});
   inp.bag.forEach(e=>slots.push([-1,e]));

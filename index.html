@@ -110,8 +110,8 @@ main[data-p=fill] #res,main[data-p=res] #fill{display:none}
 <p><b>几个莫菲丝：</b>没核对过，按保守的算。游戏数据里，影子各出各的、上限各算各的，自己的影子倒下，撞击算自己的。别人的溅射能不能打倒这只影子、几个人的撞击同时打首领叠不叠，都没查到。所以首领旁边一格影子位按大家轮流用算，互相帮忙打影子的好处不算。同名的人只给盟约算 1 名。</p>
 <p><b>首领体型：</b>胄、管、械、茧是大体型，约 5 格宽 3 格高。同一套摆法各模拟一局，工具比模拟：胄高 11%，械低 11%，管低 17%，茧低 24%。铳、鳍是小体型，会走动。</p>
 <p><b>朝向：</b>能打到首领的人朝首领，医疗朝能罩住最多队友的一边，其余朝右。共享装备和朝向无关。</p>
-<p><b>铳和鳍：</b>站在它们路线上的人都算能挡，近战远程都行，高台不行；莫菲丝的影子也能挡。被谁先挡住，就停在谁旁边。鳍没被挡住时有护盾，按只吃 3 成伤害算；平时够不着鳍的人开不出技能，装备也共享不了。铳有 3 辆小车连着，只吃 2 成左右伤害；打小车的伤害几乎都传给另一只铳，不算进来。铳冲锋推不开挡它的人。右半场那只不算。</p>
-<p>各对过 3 局本地战斗模拟，每秒（工具 / 模拟）：鳍 61 / 79、14 / 23、14 / 13 万，铳 15 / 12、6 / 7、6 / 4 万。工具推荐的摆法在模拟里也明显更高，具体数字差得较多。模拟里塞雷娅挡鳍时中途放开过，鳍又往前走了一格；挡的人会不会死也没算。</p>
+<p><b>铳和鳍：</b>站在它们路线上的人都算能挡，近战远程都行，高台不行；莫菲丝的影子也能挡。被谁先挡住，就停在谁旁边。鳍没被挡住时有护盾，物理和法术伤害按只吃 3 成算；它从出生点走过来，停下之前基本打不到。平时够不着鳍的人开不出技能，装备也共享不了。铳有 3 辆小车连着，物理和法术伤害只吃 2 成。真实伤害和元素伤害两边都不减，所以维娜、烛煌、塔露拉这类打铳相对划算。打小车的伤害几乎都传给另一只铳，不算进来。塔露拉一次三个火球，打铳、鳍按只中一个算，这条没核对过。铳冲锋推不开挡它的人。右半场那只不算。</p>
+<p>各对过 3 局本地战斗模拟，每秒（工具 / 模拟）：鳍 57 / 79、14 / 23、14 / 13 万，铳 15 / 12、7 / 7、7 / 4 万。工具推荐的摆法在模拟里也明显更高，具体数字差得较多，鳍多半算低了，主要差在莫菲丝。算法就是照这几局改的，没有另外的局检验。模拟里塞雷娅挡鳍时中途放开过，鳍又往前走了一格；挡的人会不会死也没算。</p>
 <p><b>特殊地面：</b>沼泽约 10 秒后攻速减半，在本地战斗模拟里核对过。蓝箭头攻速 +25，红地板攻击 +20%、攻速 +20，没核对过。都算进总数了。红地板每秒掉 70 血，会不会因此死人没算。</p>
 <p><b>没算的：</b>会不会被打死。</p>
 <p><b>地图图片：</b>7 张是游戏截图，版权归鹰角网络；标“示意图”的 3 张是按游戏关卡的格子拼的。</p>
@@ -120,7 +120,7 @@ main[data-p=fill] #res,main[data-p=res] #fill{display:none}
 </main>
 <div id="dock"><button data-pg="fill">填阵容</button><button data-pg="res">看结果</button><button class="pri" data-go>算出最优分法</button></div>
 <dialog id="dlg" aria-labelledby="dt"><div class="sh"><div class="row"><h2 id="dt"></h2><button id="dx">完成</button></div><div id="dh"></div></div><div class="sb" id="db"></div></dialog>
-<script src="data.js?v=9509cf31"></script><script src="core.js?v=9509cf31"></script>
+<script src="data.js?v=66518138"></script><script src="core.js?v=66518138"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),KEYS='luoluo-tool-1',cp=o=>JSON.parse(JSON.stringify(o));
 const SH={涤火杰西卡:'涤火','维娜·维多利亚':'维娜',隐德来希:'隐德'},sn=n=>SH[n]||n.replace(/^.*[·.]/,'').slice(0,3);
@@ -161,7 +161,7 @@ const free=n=>{const u=new Set(S.units.map(x=>x.cell)),a=all().filter(c=>!u.has(
 function save(){try{localStorage.setItem(KEYS,JSON.stringify(S))}catch(e){}}
 function edit(f){hist.push(cp(S));if(hist.length>50)hist.shift();f();changed()}
 function changed(){rid++;R={};NX={};view='now';sel=null;save();draw();clearTimeout(timer);timer=setTimeout(()=>ask('now'),120)}
-function spawn(){try{W=new Worker('worker.js?v=9509cf31')}catch(e){err='这个浏览器跑不了计算，换 Chrome 或 Safari 再试。';return}
+function spawn(){try{W=new Worker('worker.js?v=66518138')}catch(e){err='这个浏览器跑不了计算，换 Chrome 或 Safari 再试。';return}
   W.onmessage=e=>{const m=e.data;if(m.id!==rid)return;if(m.err){err='计算出错：'+m.err;busy=false}
     for(const k of['now','keep','all'])if(m[k])R[k]=m[k];if(m.next)NX[m.nx]=m.next;
     if(m.keep&&view==='now')view='keep';if(m.end)busy=false;$('pg').hidden=!busy;draw(true)};
@@ -179,7 +179,7 @@ function draw(light){
   $('tabs').innerHTML=[['now','现在的摆法'],['keep','穿上的不动'],['all','装备全部重分']].map(([k,t])=>`<button data-v="${k}" aria-pressed="${view===k}" ${k!=='now'&&!R[k]?'disabled':''}>${t}<b>${R[k]?wan(R[k].tot):'—'}</b><small>${k==='now'?'每秒':R[k]&&b?'×'+(R[k].tot/b).toFixed(2):'未算'}</small></button>`).join('');
   const c=cur(),us=c.units,out=c.out||[];
   const m=[];if(err)m.push(err);else if(!us.length)m.push('还没有干员。先在填写区上传截图，或手动加。');else if(c.vic!==undefined&&!c.share)m.push(`只有 ${c.vic} 名维多利亚，满 6 名才${S.share?'会共享装备':'有每件装备加攻击力的效果'}。`);if(!S.share&&us.length)m.push('没选洛洛时结果比较粗。');
-  if(WALK[S.boss])m.push((c.sp?`${S.boss}按被${c.sp.by==='影子'?'莫菲丝的影子':c.sp.by.replace('维娜·维多利亚','维娜')}挡在${rc(c.sp.k)}旁边算。${c.sp.by==='影子'?'橙色虚线格留空，影子要出在那里才挡得住，和实战可能有出入。':''}`:`没人挡${S.boss}，它会来回走${S.boss==='鳍'?'，还带护盾，只吃 3 成伤害':''}。放一个人到红虚线格上就能挡住。`)+(S.boss==='铳'?'小车还在时，铳只吃 2 成左右的伤害。':'')+(us.some(u=>u.n==='白铁')?`${S.boss}会走动，炮台放哪没核对过，就不标了。`:''));
+  if(WALK[S.boss])m.push((c.sp?`${S.boss}按被${c.sp.by==='影子'?'莫菲丝的影子':c.sp.by.replace('维娜·维多利亚','维娜')}挡在${rc(c.sp.k)}旁边算。${c.sp.by==='影子'?'橙色虚线格留空，影子要出在那里才挡得住，和实战可能有出入。':''}`:`没人挡${S.boss}，它会来回走${S.boss==='鳍'?'，还带护盾，物理和法术伤害只吃 3 成':''}。放一个人到红虚线格上就能挡住。`)+(S.boss==='铳'?'小车还在时，铳受到的物理和法术伤害只剩 2 成。':'')+(us.some(u=>u.n==='白铁')?`${S.boss}会走动，炮台放哪没核对过，就不标了。`:''));
   else if(!c.cf&&us.some(u=>u.n==='莫菲丝')&&c.gs&&S.crash)m.push(c.crash?'橙色虚线格留空，别站人也别放炮台。莫菲丝的影子出在那里会反复撞首领，这部分和实战可能有出入。':'莫菲丝的影子出不到首领旁边，她的伤害大约只有一半。');
   if(c.cf){const n=us.filter(u=>u.n==='莫菲丝').length,s=c.cf.reduce((a,b)=>a+b,0),g=(c.gs||[]).filter(k=>c.sp?nearP(k,c.sp.p):!WALK[S.boss]&&nearBoss(k,S.boss)).length;
     m.push((g&&!(c.sp&&c.sp.by==='影子')?'橙色虚线格留空给影子。':'')+`${n} 个莫菲丝没核对过：影子各出各的，`+(!s?'现在都撞不到首领，伤害偏低。':s<n-.01?`首领旁边只有 ${g} 格能出影子，按轮流用算，撞击只够 ${+s.toFixed(1)} 个人的量。`:'每人都有影子能撞首领。'))}

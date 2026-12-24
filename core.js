@@ -50,6 +50,9 @@ function table(u,on,L,el5,bosses){            // 一名干员在这套盟约下�
     DPS.bone(1);T.bone=mk().map((r,i)=>r.map((v,j)=>v-T.base[i][j]));DPS.bone(0);
     if(mag||on.arc){DPS.resCut(20);T.burn=mk({burst:1});if(T.bone){DPS.bone(1);T.bburn=mk({burst:1}).map((r,i)=>r.map((v,j)=>v-T.burn[i][j]));DPS.bone(0)}DPS.resCut(0)}
   }
+  if(bosses.length===1&&WALK[bosses[0][0]]&&!T.zero){   // 真实伤害和元素伤害占几成：把防御法抗拉满，物理法术只剩保底 5%，多出来的就是
+    const f=x=>{const r=(def,res)=>DPS.run({name:DN[u.n]||u.n,elite:u.el,on,L,sx:{atk:1.2,aspd:60},g:{j2:false,j5:el5},sw:on.swift?1:0,x,eq:[],bosses:[{def,res}]})||0,v=r(bosses[0][1],bosses[0][2]);return v>0?Math.min(1,Math.max(0,(r(1e9,1e3)-.05*r(0,0))/.95/v)):0};
+    T.tr=f();if(T.burn){DPS.resCut(20);T.trb=f({burst:1});DPS.resCut(0)}}
   tabCache.set(key,T);return T}
 const look=(t,a,s)=>{const[i,x]=seg(GA,a),[j,y]=seg(GS,s);const p=t[i],q=t[i+1];return(p[j]*(1-y)+p[j+1]*y)*(1-x)+(q[j]*(1-y)+q[j+1]*y)*x};
 /* st = {units:[{n,el,cell,eq:[[名,进阶]],conv}], L:{盟约:层}, map, boss} → 环境（与站位、装备分配无关的部分按需重算） */
@@ -126,8 +129,18 @@ function multiMo(units,M,boss,map,tur,noGhost,noStop){const P=DATA.path[map||'m0
   const own=M.map((u,i)=>{face.set(u,pick[i]);return G[i][pick[i]]||[]}),near=k=>sp?nearP(k,sp.p):!walk&&nearBoss(k,boss),hit=M.map(u=>walk?!!sp&&pointReach(u,sp.p,face.get(u)).t>0:boxReach(u,boss).t>0);
   const f=new Map(M.map((u,i)=>[u,hit[i]?Math.min(1,own[i].filter(near).reduce((a,k)=>a+1/own.filter((o,j)=>hit[j]&&o.includes(k)).length,0)):0]));
   return{gs:[...new Set(own.flat())],sp,face,f}}
-/* 减伤：鳍没被挡住时有护盾，只吃 3 成伤害（游戏数据），挡住就没了。铳有小车连着时只吃 2 成；打小车的伤害差不多全传给另一只铳，不算在挡住的这只上。模拟 3 局合起来约 .25 */
-const CUT=(boss,sp)=>boss==='铳'?.25:boss==='鳍'&&!sp?.3:1;
+/* 减伤：鳍没被挡住时有护盾，只吃 3 成伤害（游戏数据），挡住就没了。铳有小车连着时只吃 2 成；打小车的伤害差不多全传给另一只铳，不算在挡住的这只上。*/
+/* 两种减伤都只减物理和法术，真实伤害、元素伤害照吃（游戏效果数据）。tr 是这个人真实、元素伤害占几成。元素伤害要靠灼燃爆发，爆发靠伤害攒，铳只吃 2 成，按少一半算（3 局里烛煌反推） */
+const CUT=(boss,sp,tr)=>{const c=boss==='铳'?.2:boss==='鳍'&&!sp?.3:1;return c+(1-c)*(tr||0)};
+/* 塔露拉的簇火一波并排 3 个，大体型首领 3 个全中（1 个全额、2 个 15%）；铳、鳍是一个点，按只中 1 个算（推断，没核对） */
+const SMALL={塔露拉:1/1.3};
+/* 走到停的地方要花时间：模拟逐秒坐标里，鳍 4.2 秒起步、每秒 0.4 格，铳 2.7 秒起步、每秒 0.2 格。
+   返回 [停下后占整场几成, 路上打得到的时间占几成]（鳍没停下时只吃 3 成） */
+const WK={鳍:[4.2,.4,.3],铳:[2.7,.2,1]};
+function walkIn(u,boss,map,sp){const[t0,v,c]=WK[boss];let q=[2,8],t=t0,w=0;for(const p of DATA.path[map||'m09']){const end=(4-p[0])*7+p[1]-1===sp.k,d=Math.hypot(p[0]-q[0],p[1]-q[1])/(end?2:1)/v,r=pointReach(u,[(q[0]+p[0])/2,(q[1]+p[1])/2]).t;
+    t+=d;w+=d*c*(r===2?1:r?R1[boss]:0);if(end)break;q=p}return[Math.max(0,120-t)/117,w/117]}   // 不动的首领也是约 3 秒才出场，所以除以 117
+/* 停下后只有开技能才够得着的人能打几成：鳍 1 成（模拟里烛煌一次没开出来）；铳旁边有小车给人打，开得出几次，3 局平均 35% */
+const R1={鳍:.1,铳:.35};
 const PR={};
 function pointReach(u,p,only){const el=u.el?1:0,k=u.n+el+u.cell+p+'/'+only;if(PR[k])return PR[k];const b=rgOf(u.n,el,0),s=rgOf(u.n,el,1),r=4-(u.cell/7|0),c=u.cell%7+1;if(!b)return PR[k]={t:2,q:0};
   const f=g=>{for(const q of only===undefined?[0,1,3,2]:[only])if(g.some(([x,y])=>{for(let i=0;i<q;i++)[x,y]=[-y,x];return Math.hypot(Math.max(0,Math.abs(c+x-p[1])-.5),Math.max(0,Math.abs(r+y-p[0])-.5))<=.1}))return q;return-1};
@@ -148,7 +161,12 @@ function faces(units,boss,map,sp,mq){return units.map(u=>{const el=u.el?1:0;
 const TRG=[[0,0],[1,0],[2,0],[3,0],[1,1],[2,1],[1,-1],[2,-1]];
 function turFace(k,boss,sp){const r=4-(k/7|0),c=k%7+1,B=WALK[boss]?sp?[sp.p[0]-.1,sp.p[0]+.1,sp.p[1]-.1,sp.p[1]+.1]:null:(BODY[boss]||BODY.械).box;if(!B)return-1;
   for(const q of[0,1,3,2])if(TRG.some(([x,y])=>{for(let i=0;i<q;i++)[x,y]=[-y,x];return c+x+.5>B[2]&&c+x-.5<B[3]&&r+y+.5>B[0]&&r+y-.5<B[1]}))return q;return-1}
-function evalTeam(units,C,detail,opt){
+/* 没选首领时算六个平均：四个不动的合着算，铳、鳍各按自己的走动、体型和减伤单独算 */
+const BIG=BOSS.filter(b=>!WALK[b[0]]);
+function evalTeam(units,C,detail,opt){if(C.boss)return evalOne(units,C,detail,opt);
+  const r=[evalOne(units,{...C,bosses:BIG},detail,opt),...Object.keys(WALK).map(b=>evalOne(units,{...C,boss:b,bosses:BOSS.filter(x=>x[0]===b)},detail,opt))],mean=a=>(a[0]*4+a[1]+a[2])/6;
+  if(!detail)return mean(r);r[0].out.forEach((o,i)=>o.v=mean(r.map(x=>x.out[i].v)));return{...r[0],tot:mean(r.map(x=>x.tot))}}
+function evalOne(units,C,detail,opt){
   const noLuo=!!(opt&&opt.noLuo);   // 洛洛换掉了：不共享，6 名维多利亚恢复原效果（自己每件装备攻击 +40%，进阶 +80%）
   const n=units.length,ham=new Set();units.forEach(u=>u.eq.forEach(e=>HAMS.includes(e[0])&&ham.add(e[0])));
   const E=units.map(u=>fx(u,C,ham)),cov=units.map(covOf),isV=cov.map(c=>c.includes(VIC));
@@ -201,7 +219,7 @@ function evalTeam(units,C,detail,opt){
     if(C.boss==='械'&&bad)v=(1-bad)*at(S)+bad*at(Math.max(-80,S-((opt&&opt.slow)??40)));
     else if(C.boss==='茧')v=(.58*at(S)+.42*at(Math.max(-80,S-50)))*(1-bad*.5);
     else v=at(S)*(1-bad);
-    v*=r.M*(walk&&!sp?walkOf(u,C.map).f:[0,sp?.1:.7,1][rch[i]])*CUT(C.boss,sp);if(!(opt&&opt.raw)){const k=(noLuo&&CAL_NL[u.n])||CAL[u.n];v*=k===undefined?1:k}if(r.re&&t.cyc.T>8)v*=1+Math.min(.15,.5*r.re*.4);
+    v*=r.M*(walk?sp?((w,f)=>f*w[0]+w[1])(walkIn(u,C.boss,C.map,sp),[0,R1[C.boss],1][rch[i]]):walkOf(u,C.map).f:[0,.7,1][rch[i]])*(walk?CUT(C.boss,sp,burn&&t.burn?t.tr*(1-burn)+t.trb*burn*(C.boss==='铳'?.5:1):t.tr)*(SMALL[u.n]||1):1);if(!(opt&&opt.raw)){const k=(noLuo&&CAL_NL[u.n])||CAL[u.n];v*=k===undefined?1:k}if(r.re&&t.cyc.T>8)v*=1+Math.min(.15,.5*r.re*.4);
     if(tmpV&&isV[i]&&E[i].n&&C.vicOn)v*=(1.25+.008*(Lv+tmpV))/(1.25+.008*Lv);
     if(opt&&opt.reach){const x=u.cell%7;if(!walk)v*=1-.005*(4-Math.min(x,4))}   // 只在找最优时用：同样好就站得离首领近一点
     tot+=v;if(detail)out.push({v,r,A,S,burn,up:up[i],bad,ling:!!ling,reach:rch[i]})});

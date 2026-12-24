@@ -125,10 +125,10 @@ const MEDIC=new Set(["风絮", "莎草", "哈洛德", "乌啾", "瑰盐", "流�
 function faces(units,boss,map,sp,mq){return units.map(u=>{const el=u.el?1:0;
   if(MEDIC.has(u.n)){const g=rgOf(u.n,el,0)||[],r=4-(u.cell/7|0),c=u.cell%7+1;let b=[-1,0];for(const q of[0,1,3,2]){const S=new Set(g.map(([x,y])=>{for(let i=0;i<q;i++)[x,y]=[-y,x];return(4-r-y)*7+c+x-1+(c+x<1||c+x>7?1000:0)}));const n=units.filter(z=>z!==u&&S.has(z.cell)).length;if(n>b[0])b=[n,q]}return b[1]}
   if(sp&&u.n==='莫菲丝')return mq;return reachOf(u,boss,map,sp)?faceOf(u,boss,map,sp):0})}
-/* 白铁的炮台：前方 3 格的范围（3-13），朝能罩住首领的一边 */
+/* 白铁的炮台：前方 3 格的范围（3-13），朝能罩住首领的一边；哪边都罩不住返回 -1 */
 const TRG=[[0,0],[1,0],[2,0],[3,0],[1,1],[2,1],[1,-1],[2,-1]];
-function turFace(k,boss,sp){const r=4-(k/7|0),c=k%7+1,B=WALK[boss]?sp?[sp.p[0]-.1,sp.p[0]+.1,sp.p[1]-.1,sp.p[1]+.1]:null:(BODY[boss]||BODY.械).box;if(!B)return 0;
-  for(const q of[0,1,3,2])if(TRG.some(([x,y])=>{for(let i=0;i<q;i++)[x,y]=[-y,x];return c+x+.5>B[2]&&c+x-.5<B[3]&&r+y+.5>B[0]&&r+y-.5<B[1]}))return q;return 0}
+function turFace(k,boss,sp){const r=4-(k/7|0),c=k%7+1,B=WALK[boss]?sp?[sp.p[0]-.1,sp.p[0]+.1,sp.p[1]-.1,sp.p[1]+.1]:null:(BODY[boss]||BODY.械).box;if(!B)return-1;
+  for(const q of[0,1,3,2])if(TRG.some(([x,y])=>{for(let i=0;i<q;i++)[x,y]=[-y,x];return c+x+.5>B[2]&&c+x-.5<B[3]&&r+y+.5>B[0]&&r+y-.5<B[1]}))return q;return-1}
 function evalTeam(units,C,detail,opt){
   const noLuo=!!(opt&&opt.noLuo);   // 洛洛换掉了：不共享，6 名维多利亚恢复原效果（自己每件装备攻击 +40%，进阶 +80%）
   const n=units.length,ham=new Set();units.forEach(u=>u.eq.forEach(e=>HAMS.includes(e[0])&&ham.add(e[0])));

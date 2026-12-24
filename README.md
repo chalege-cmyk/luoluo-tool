@@ -4,7 +4,7 @@
 
 **https://chalege-cmyk.github.io/luoluo-tool/**
 
-![界面截图](docs/screenshot.png)
+<img src="docs/screenshot.png" alt="结果页截图：站位图上标出莫菲丝、炮台和留空给影子的格" width="360">
 
 ## 能做什么
 

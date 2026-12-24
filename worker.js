@@ -1,4 +1,4 @@
-importScripts('data.js?v=956979f4','engine.js?v=956979f4','core.js?v=956979f4','opt.js?v=956979f4');
+importScripts('data.js?v=2b7014c5','engine.js?v=2b7014c5','core.js?v=2b7014c5','opt.js?v=2b7014c5');
 const pack=(units,inp)=>{const d=val(units,inp,true);const C=ctx(units,inp.L,inp.boss,inp.map);
   return{units,tot:d.tot,burn:d.burn,vic:C.cnt[VIC]||0,share:C.share,cnt:C.cnt,gs:d.gs,crash:d.crash,sp:d.sp,face:d.face,out:d.out.map(o=>({v:o.v,up:o.up||0,from:o.r.from,A:o.A||0,S:o.S||0,bad:o.bad||0,reach:o.reach,ling:!!o.ling}))}};
 const next=(units,inp)=>({add:nextItems(units,inp).slice(0,8),swap:swapItems(units,inp).slice(0,8),conv:convList(units,inp)});

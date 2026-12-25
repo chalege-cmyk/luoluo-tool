@@ -173,6 +173,11 @@ function turFace(k,boss,sp,qs){const r=4-(k/7|0),c=k%7+1,B=WALK[boss]?sp?[sp.p[0
   for(const q of qs||[0,1,3,2])if(TRG.some(([x,y])=>{for(let i=0;i<q;i++)[x,y]=[-y,x];return c+x+.5>B[2]&&c+x-.5<B[3]&&r+y+.5>B[0]&&r+y-.5<B[1]}))return q;return-1}
 /* 没选首领时算六个平均：四个不动的合着算，铳、鳍各按自己的走动、体型和减伤单独算 */
 const BIG=BOSS.filter(b=>!WALK[b[0]]);
+/* 鳍：干员挡它约 16 秒就会放开（本地模拟 6 局，多半是神经损伤让人晕住），它接着往下一个能挡的人走；莫菲丝的影子不会放开。
+   没被挡的时间护盾回来，物理和法术只吃 3 成。被挡占比：路线上头两个里有影子 1，两人以上 .85，只有一人 .35 */
+function holdOf(gs,map,units){const P=DATA.path[map||'m09'],b=[];for(const p of P){const k=(4-p[0])*7+p[1]-1,u=units.find(x=>x.cell===k&&!NOBLK[x.n]);if(u)b.push(1);else if(gs.includes(k))b.push(2)}return b.slice(0,2).includes(2)?1:b.length>1?.85:.35}
+/* 校准用的多半是打械的局，械有一段时间伤害减半；鳍没有这个机制，补回来 */
+const HK=1.3;
 function evalTeam(units,C,detail,opt){if(C.boss)return evalOne(units,C,detail,opt);
   const r=[evalOne(units,{...C,bosses:BIG},detail,opt),...Object.keys(WALK).map(b=>evalOne(units,{...C,boss:b,bosses:BOSS.filter(x=>x[0]===b)},detail,opt))],mean=a=>(a[0]*4+a[1]+a[2])/6;
   if(!detail)return mean(r);r[0].out.forEach((o,i)=>o.v=mean(r.map(x=>x.out[i].v)));return{...r[0],tot:mean(r.map(x=>x.tot))}}
@@ -214,6 +219,7 @@ function evalOne(units,C,detail,opt){
   // 多功能补剂：带着它（或被共享到）的人每次造成伤害，给自己的盟约加临时层数，每人封顶 12/24。层数是全队共用的，所以几个人吃到就叠几份
 
   let tmpV=0,tmpL=0;if(!(opt&&opt.tmp0))R.forEach((r,i)=>{if(!r.tmp||T[i].zero||!rch[i])return;if(isV[i])tmpV+=r.tmp;if(cov[i].includes(LING))tmpL+=r.tmp});
+  const hold=C.boss==='鳍'&&sp?holdOf(gs,C.map,units):1;
   let tot=0;const out=[];
   units.forEach((u,i)=>{const r=R[i],t=T[i];if(t.zero){if(detail)out.push({v:0,r,up:up[i],reach:rch[i]});return}
     let ling=cov[i].includes(LING)?C.ling:0;if(!ling&&C.ling)for(let j=0;j<n;j++)if(j!==i&&cov[j].includes(LING)&&(C.lingR===2?cheb(u.cell,units[j].cell)<=1:manh(u.cell,units[j].cell)<=1)){ling=C.ling;break}
@@ -229,7 +235,7 @@ function evalOne(units,C,detail,opt){
     if(C.boss==='械'&&bad)v=(1-bad)*at(S)+bad*at(Math.max(-80,S-((opt&&opt.slow)??40)));
     else if(C.boss==='茧')v=(.58*at(S)+.42*at(Math.max(-80,S-50)))*(1-bad*.5);
     else v=at(S)*(1-bad);
-    v*=r.M*(walk?sp?((w,f)=>f*w[0]+w[1])(walkIn(u,C.boss,C.map,sp),[0,R1[C.boss],1][rch[i]]):walkOf(u,C.map).f:[0,.7,1][rch[i]])*(walk?CUT(C.boss,sp,burn&&t.burn?t.tr*(1-burn)+t.trb*burn*(C.boss==='铳'?.5:1):t.tr)*(SMALL[u.n]||1):1);if(!(opt&&opt.raw)){const k=(noLuo&&CAL_NL[u.n])||CAL[u.n];v*=k===undefined?1:k}if(r.re&&t.cyc.T>8)v*=1+Math.min(.15,.5*r.re*.4);
+    v*=r.M*(walk?sp?((w,f)=>f*w[0]+w[1])(walkIn(u,C.boss,C.map,sp),[0,R1[C.boss],1][rch[i]]):walkOf(u,C.map).f:[0,.7,1][rch[i]])*(walk?CUT(C.boss,sp,burn&&t.burn?t.tr*(1-burn)+t.trb*burn*(C.boss==='铳'?.5:1):t.tr)*(SMALL[u.n]||1)*(C.boss==='鳍'&&sp?HK*(hold+(1-hold)*(.3+.7*(t.tr||0))):1):1);if(!(opt&&opt.raw)){const k=(noLuo&&CAL_NL[u.n])||CAL[u.n];v*=k===undefined?1:k}if(r.re&&t.cyc.T>8)v*=1+Math.min(.15,.5*r.re*.4);
     if(tmpV&&isV[i]&&E[i].n&&C.vicOn)v*=(1.25+.008*(Lv+tmpV))/(1.25+.008*Lv);
     if(opt&&opt.reach){const x=u.cell%7;if(!walk)v*=1-.005*(4-Math.min(x,4))}   // 只在找最优时用：同样好就站得离首领近一点
     const cl=C.boss==='铳'?1:capLeft(u.n,A,r.M*r.bot.reduce((p,x)=>p*(1+x[0]*x[1]),1)*(isV[i]&&E[i].n&&C.vicOn?1.25+.008*(Lv+tmpV):1),r.bone+(C.act('奥术')&&cov[i].includes('奥术')?(.2+.004*(C.L['奥术']||0))/.25:0));v*=cl;   // 铳连着小车只吃 2 成，每段都小，不算上限

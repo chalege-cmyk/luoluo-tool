@@ -250,7 +250,7 @@ const OPS = [
     extras: [{ id: 'kaz6', label: '6 卡西米尔（攻击附带 65% 真伤）' }, { id: 'sira6', label: '6 叙拉古（异常每秒真伤 800+10×层）' }, { id: 'vic6', label: '6 维多利亚（每件装备 +40% 攻）' }],
     compute(s, d) {
       const atk = (VER['贝洛内'] ? VER['贝洛内'][s._ver ? 'elite' : 'init'].atk : 616) * (1 + (TRN && !s._ver ? 0.01 : 0.02) * Math.floor((s.sira + s.assault) / (V311 ? 2 : 3)) + d.atkBonus);
-      const aspd = 10;
+      const aspd = s._ver ? 10 : 0;
       const si = interval20(0.78, d.aspd + aspd + SV(40, 60), 3);
       const ni = interval20(0.78, d.aspd + aspd, 3);
       const hits = Math.floor(18 / si);
@@ -641,7 +641,7 @@ const WEB_OPS = [
 
       const _r = { normalDPS: 0, skillDPS: ((applyDef(atk * SV(1.25, 1.50) * d.dmgMult)) + tr + arcExtra(2, atk)) * hits / 26,
         initSP: tri ? 20 : 15, costSP: tri ? 45 : 50, dur: 26, atk, nh: hits };
-      if (R12 && kz > 0) {
+      if (R12) {
 
         const _cm = byId('j5').checked ? 0.7 : 1, _c = _r.costSP * _cm, _t0 = Math.max(0, _c - _r.initSP - 6), _T = 26 + _c, _w = (base - Math.floor(kz / 5) * (tri ? 20 : 10)) / base; let _eff = 0;
         for (let t = _t0; t < 120; t += _T) { const _e = Math.min(t + 26, 120), _g = Math.max(0, Math.min(_e, 102) - t); _eff += _g + (_e - t - _g) * _w; }

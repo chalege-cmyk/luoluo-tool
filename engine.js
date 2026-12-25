@@ -1,5 +1,5 @@
 // 伤害引擎，由构建脚本生成；干员面板和技能数据来自游戏，归上海鹰角网络所有。
-const DPS=(function(){const __dirname='';const process={env:{"WS_VER": "311", "WS_HWEB": "3", "WS_MPOST": "1", "WS_TRAITN": "1", "WS_AYA": "1", "WS_LAPP": "1", "WS_BEL": "1", "WS_R12": "1", "WS_STEP2": "1"}};const require=()=>({readFileSync:()=>GEN_TXT});const GEN_TXT="拜松|重装|p|0|100|1|334.5|1.2|388.7|1.2|a1:c40i5t40:c35i10t40;a1:c57i13t40s1:c54i16t40s1\n矩|狙击|p|0|100|1|969|2.4|1117|2.4|a0:c9I210x1:c8I225x1;a1:c47i21t30A62:c44i22t30A75\n风絮|医疗|p|1|100|1|404.8|2.85|480.4|2.85|a1:c63i30t43M0.2m0.45:c60i30t45M0.2m0.5;a1:c45i20t22A80:c40i20t25A105\n乌有|特种|p|0|100|1|705|1|807|1|a0:c9t5s1:c8t5s1;a1:c7A30S20p1:c5A40S25p1\n余|重装|p|0|100|1|602.8|1.6|763.2|1.6|h1:c22t30:c19t30;a1:c32i12t20A170y1:c29i14t20A200y1;a1:c55i24t41A50:c55i33t42A80\n黍|重装|p|1|100|1|458.7|1.2|555.1|1.2|a0:c5:c5;a1:c35i15t25A60s1:c30i20t25A90s1;a1:c55i25t30A37S15:c50i30t30A54S20\n老鲤|特种|p|0|100|1|752.4|1|911.3|1|a0:c11A25p1:c10A40p1;a1:c11y1S15I430:c10y1S20I635;a0:c11A31p1:c10A37p1\n夕|术师|a|0|100|1|885.5|2.9|1080.7|2.9|a0:c7y1I180x1:c6y1I210x1;a1:c47i15t17A29S29y1:c44i15t18A40S40y1;a1:c107i50t60A70M1.4:c104i55t60A100M1.4\n艾丝黛尔|近卫|p|0|100|1|563.6|1.2|741.3|1.2|a1:c37t25A35:c37i5t25A50;h1:c24i10t15A100:c23i10t15A115\n泡泡|重装|p|0|100|1|345.4|1.2|393.6|1.2|a1:c40i5t35:c38i5t35;a1:c50t25s1:c49t25s1\n莎草|医疗|p|1|100|1|371.4|2.85|495.2|2.85|a0:c9:c9;a1:c37i15t15A20v-1.1:c34i15t15A35v-1.1\n卡涅利安|术师|a|0|100|1|837.1|2|996.5|2|a1:c18t16A25n1:c18i1t17A40n1;a1:c25i4t25v-0.6n1:c25i7t25v-0.8n1;a1:c28t21A73n1:c28i1t21A105n1\n至简|术师|a|0|100|1|294.8|1.3|359.5|1.3|a1:c42i5t35A27S25:c39i10t35A34S35;a0:c7i1y1I130:c6i2y1I160\n森蚺|重装|p|0|100|1|918.5|1.6|1131.9|1.6|p0:A14:A18;a1:c35i11t16A100v0.4:c32i12t17A130v0.4;a1:c52i21t31A140Z5:c49i22t32A170Z5\n异客|术师|a|0|100|1|663.3|2.3|820.8|2.3|a0:c6I180x1:c6I210x1;a1:c47i13t28A15M0.7:c44i16t31A20M0.6;a1:c35I115k8:c34I130k8\n慕斯|近卫|a|0|100|1|584|1.25|717.9|1.25|t0:c5I100A45x1:c5I100A60x1;a1:c80i25t40A36:c80i30t40A45\nMiss.Christine|术师|a|0|100|1|515.8|1.6|639|1.6|a1:c43i5t25A15y1:c37i10t25A20y1;a1:c42i5t20F1m0.75y1:c39i10t20F1m0.85y1\n哈洛德|医疗|p|1|100|1|324.9|2.85|418.7|2.85|a1:c35i20t30A55:c32i20t30A70;a1:c37i13t25S55:c35i15t25S80\n水灯心|狙击|w|0|100|1|569.8|1|689.8|1|t0:c4I110x1:c3I115x1;t1:c31i10t25A20h5:c28i15t25A35h5\n凯瑟琳|辅助|p|0|100|1|501.6|1.5|600.8|1.5|p0:A8:A11;a1:c35i15t30s1:c32i15t30s1\n涤火杰西卡|重装|p|0|100|1|507.1|1.2|627|1.2|a0:c100A40p1:c90A55p1;a1:c35i15t15A45v-0.9:c35i20t15A60v-0.9;a1:c50i20B20A240v0.6:c45i25B20A270v0.6\n白铁|辅助|p|0|100|1|568.7|1.5|669.9|1.5|a1:c50i15t16m1.4:c45i20t17m1.7;a1:c60i20t30A25:c55i20t30A40;a1:c45i15t30A25S25:c40i20t30A40S40\n酒神|辅助|a|0|100|1|477.4|1.6|581.2|1.6|t0:c3y1I105k2x1:c3y1I120k2x1;a0:c33S20y1p1:c30S25y1p1;a1:c40i9t30A75:c40i18t30A95\n角峰|重装|p|0|100|1|343.8|1.2|394.3|1.2|a1:c42i5t27:c39i5t27;a1:c47t27:c44i5t27\n极光|重装|p|0|100|1|821.7|1.6|1014.2|1.6|a1:c26i10t30:c22i10t30;a1:c24i9A45:c20i10A60\n耶拉|术师|a|0|100|1|270.6|1.3|329.8|1.3|a1:c37i5t30A45:c35i10t30A60;a1:c47i15t25A29:c44i20t25A40\n初雪|辅助|a|0|100|1|391.6|1.6|452.4|1.6|a1:c40i15t13:c40i20t16;a1:c40i13t14:c40i16t18\n灵知|辅助|a|0|100|1|451|1.6|524.4|1.6|a0:c5y1I135k2x1:c4y1I150k2x1;a1:c8y1I130:c7y1I160;a1:c47i25t9S120y1:c44i25t10S122y1\n凛御银灰|先锋|p|0|100|1|557.7|1.2|682.6|1.2|a0:c35i14:c32i15;a1:c17i7I260:c17i8I320;a1:c55i39t48m1.4:c55i42t48m1.7\n锏|近卫|p|0|100|2|569.8|1.3|726.9|1.3|t0:c6:c5;t1:c15i2:c12i5;a1:c35i10:c33i15\n幽灵鲨|近卫|p|0|100|1|601.4|1.2|791.9|1.2|a1:c37i5t30A45:c35i10t30A60;a1:c45i25t11A70Z10:c43i30t12A100Z10\n安哲拉|狙击|p|0|100|1|969.6|2.7|1219.8|2.7|a1:c37i5t30A45:c35i10t30A60;a1:c37i11t30A160h0.5:c34i12t30A190h0.5\n深巡|重装|p|0|100|1|400.4|1.2|503.8|1.2|a1:c37i5t30A32:c35i10t30A39;a1:c39i21t15A30S25:c36i22t15A40S30\n斯卡蒂|近卫|p|0|100|1|962.5|1.5|1149.2|1.5|a1:c42i5t35A27S25:c39i10t35A34S35;p0:t20A100:t25A120;a1:c90i55t38A85:c90i60t41A100\n归溟幽灵鲨|特种|p|0|100|1|700.7|1.2|852.7|1.2|a1:c40i10t25A90:c40i15t25A120;a1:c40i20t15A70S22Z20z40:c35i25t17A100S34Z20z40;a1:c45i20t25A170v1e50E3:c40i20t25A200v1e60E3\n水月|特种|p|0|100|1|796.4|3.5|988.6|3.5|a0:c9I200x1:c8I230x1;a1:c22i5t17A15v-0.7:c19i5t19A20v-1.2;a1:c75i25t30A90:c70i30t30A105\n歌蕾蒂娅|特种|p|0|100|1|704|1.8|870.9|1.8|a0:c6I150x1:c5I180x1;a1:c32i15t20m1.35M1.5:c29i20t20m1.5M1.5;a1:c51i31y1I85k6:c48i33y1I100k6\n乌尔比安|近卫|p|0|100|1|1498.2|2.5|1774.4|2.5|a0:c6I185:c5I210;a0:c84A115p1:c78A130p1;a1:c29i10t25A200O135:c28i15t25A230O140\n浊心斯卡蒂|辅助|p|0|100|1|365.2|1.3|449.6|1.3|a1:c57i30t30:c54i30t30;a0:c66p1:c64p1;a1:c39i15t20:c38i15t20\n克莱门莎|近卫|p|0|100|1|877.8|1.2|992.3|1.2|t0:c3I205x1:c3I225x1;a1:c22i9t16S100m2.2:c20i12t16S100m2.3;a1:c58i27:c45i28\n拉普兰德|近卫|p|0|100|1|606.3|1.3|748.3|1.3|t0:c37A43p1:c33A55p1;t0:c27t15A75y1:c24t17A90y1\n复奏|术师|a|0|100|1|737|2.9|915.3|2.9|a0:c9y1I150x1:c8y1I180x1;a1:c15y1I130D15w6:c13y1I160D30w6\n奥斯塔|狙击|p|0|100|1|645.7|2.3|788.6|2.3|a1:c42i5t35A27S25:c39i10t35A34S35;a1:c57i15t21A35M1.5:c54i19t22A50M1.5\n忍冬|先锋|p|0|100|1|533.5|1.05|646.4|1.05|a0:c6i4y1I215:c5i4y1I245;a1:c22i16y1I200:c21i17y1I245;a1:c21i6t10A65S80:c20i7t10A80S85\n伺夜|先锋|w|0|100|1|415.8|1|499.1|1|a0:c27i1:c24i2;a0:c7I155x1:c6i1I170x1;a1:c42i6t15h3e20E1:c39i7t15h3e30E1\n斥罪|重装|p|0|100|1|782.1|1.6|961.3|1.6|a0:c5y1I160x1:c4y1I180x1;a1:c37i12t20F1m0.9y1:c34i14t20F1m1.1y1;h1:c27t30A260v0.9:c24t30A320v0.9\n安洁莉娜|辅助|a|0|100|1|521.4|1.9|627.7|1.9|t0:c10t25A60:c10t30A80;a1:c20i3t23M0.15m0.35y1n1:c20i6t26M0.15m0.4y1n1;a1:c25i3t14A90n1:c25i6t18A105n1\n铃兰|辅助|a|0|100|1|502.7|1.9|567.6|1.9|a0:c20t23A45S10:c20t26A60S15;a0:c101A20p1:c92A30p1;a1:c70i43t27s1:c70i46t29s1\n野鬃|先锋|p|0|100|1|486.8|1|620.2|1|p0:t20S80:t25S100;a1:c40i20t20A45:c40i25t20A60\n砾|特种|p|0|100|1|387.2|0.93|473.3|0.93|p0::;p0::\n瑕光|重装|p|1|100|1|470.8|1.2|574.2|1.2|a0:c5I200x1:c5I220x1;h1:c18t10A55:c16t10A70;h1:c29i15t23A65e60E1:c28i15t26A80e70E1\n历阵锐枪芬|先锋|p|0|100|1|553.3|1|672.9|1|a0:c6h2I135k2x1:c5h2I150k2x1;p0:t14A85:t18A95\n远牙|狙击|p|0|100|1|1122|2.7|1356.5|2.7|a1:c42i5t35A27S25:c39i10t35A34S35;a1:c40i18t28S75:c40i21t31S90;a1:c27i6t16A80:c24i7t17A100\n薇薇安娜|近卫|a|0|100|1|606.1|1.25|728.8|1.25|a0:c5I155k2x1:c4I170k2x1;a1:c32i9t28A20:c30i12t30A30;a1:c32i9t15A55v0.5:c30i12t15A75v0.5\n焰尾|先锋|p|0|100|1|501.6|1.05|609.4|1.05|a0:c21i3:c19i6;a1:c40i23I180k2:c40i26I210k2;a1:c21i2t8A45M0.7:c19i3t8A60M0.7\n耀骑士临光|近卫|p|0|100|1|1009.8|1.5|1257.3|1.5|a0:c65A40S26p1:c60A55S38p1;a1:c55i15t25A70y2O90:c50i20t25A100y2O100\n折桠|重装|p|0|100|1|701|1.6|871.7|1.6|h1:c20i4t12:c20i6t12;a1:c24t15A100:c22i3t15A120\n烈夏|近卫|p|0|100|1|603.2|1.3|766.3|1.3|a1:c42i5t35A27S38:c39i10t35A34S59;a1:c43i9t25A50S13:c35i12t25A80S24\n真理|辅助|a|0|100|1|480|1.9|564.1|1.9|a1:c47i20t23v-0.9:c44i20t26v-1;a1:c50i10t22A25:c50i20t25A30\n乌啾|医疗|p|1|100|1|413.6|2.85|527.7|2.85|a1:c35i20t25S40:c32i20t25S55;a1:c42i30:c39i30\n赫拉格|近卫|p|0|100|1|723.8|1.2|879.1|1.2|t0:c3I125k2x1:c3I145k2x1;a1:c32i5t11A35h2:c29i10t12A50h2;a1:c43i15t13A55:c41i15t14A70\n怒潮凛冬|近卫|p|0|100|1|1210|1.8|1426.6|1.8|a1:c37i5t30A32S35:c34i10t30A39S40;a0:c57i20t16A60p1:c53i24t16A75p1;a1:c34i12A65I190:c32i15A80I210\n冻河|辅助|p|0|100|1|774.4|2.1|874.3|2.1|a0:c18i6:c15i8;a0:c8S25:c6S35;a1:c27i10t20A28S60m1.75:c25i10t20A36S70m1.9\n深靛|术师|a|0|100|1|1013.5|3|1248.8|3|a1:c22i5t4M0.2m0.35y1:c19i5t4M0.2m0.4y1;a1:c47i10t20M0.7y1:c44i15t20M0.65y1\n瑰盐|医疗|p|0|100|1|279.4|2.85|367.5|2.85|a0:c10I150:c10I165;a1:c43i19t27v-1.05y1:c40i21t27v-1.35y1\n海沫|近卫|p|0|100|1|625.9|1.3|708.9|1.3|t0:c3I120k2x1:c3I135k2x1;a1:c37i12t20A40:c34i14t20A50\n旅骨|特种|p|0|100|1|410.3|1.5|504.6|1.5|a1:c19i4y1I40k8:c17.1i5y1I60k9;a1:c57i26y1I67k62:c50.8i29y1I83.5k64\n温蒂|特种|p|0|100|1|602.8|1.2|751.9|1.2|a0:c6I120x1:c6I135x1;a0:c84A140M3.2p1:c78A170M3.2p1;a1:c40i13y1I290:c37i16y1I320\n流明|医疗|p|1|100|1|475.2|2.85|587|2.85|a0:c12:c11;a1:c19i5I160:c16i5I200;a1:c61A30S20:c57A40S20\n艾丽妮|近卫|p|0|100|2|557.7|1.3|712.6|1.3|t0:c6I130k2x1:c5I160k2x1;t1:c11I310:c10I340;t1:c32i8:c30i16\n棘刺|近卫|p|0|100|1|661.1|1.3|803.2|1.3|a1:c37i5t30A45:c35i10t30A60;a1:c32i10t33A30s1:c29i10t36A40s1;t1:c15t30A33S14p1:c15t30A40S16p1\n引星棘刺|特种|p|0|100|1|445.5|1.5|570.5|1.5|a0:c7i1I11:c6i2I14;a1:c27i12y1I120k16W16:c24i13y1I140k20W20;a1:c67i36y1I237.391k23W23:c64i40y1I272.4k25W25\n地灵|辅助|a|0|100|1|451.6|1.9|525|1.9|a1:c37t25A35:c37i5t25A50;a1:c54i5t25s1:c48i10t25s1\n折光|术师|a|0|100|1|545.5|1.6|669.4|1.6|a1:c36i5t20A60y1:c33i15t20A80y1;a1:c40i10t30S55:c37i15t35S75\n车尔尼|重装|p|0|100|1|550|1.6|652.7|1.6|a1:c46i6t27A35y1:c42i12t29A50y1;a1:c37i3t20y1O170:c34i6t20y1O190\n纯烬艾雅法拉|医疗|p|1|100|1|398.2|2.85|487.7|2.85|a0:c74A20p1:c68A30p1;a1:c27I500:c24I650;a1:c75i30t50h5:c70i40t50h5\n灰喉|狙击|p|0|100|1|456|1|577.2|1|a0:c5I110k2x1:c5I125k2x1;t1:c37i11t16A15h3:c34i12t17A20h3\n承曦格雷伊|狙击|p|0|100|1|603.6|2.1|714.9|2.1|a1:c42i5t35A27S25:c39i10t35A34S35;a1:c30y1I95k5:c29y1I110k6\n霍尔海雅|术师|a|0|100|1|607.2|1.6|730|1.6|a0:c8y1I200x1:c8y1I240x1;a1:c36i21t16m0.27h9:c32i22t16m0.35h9;a1:c67i41t45v1.4y1:c64i42t45v1.4y1\n迷迭香|狙击|p|0|100|1|677.6|2.1|813.9|2.1|t0:c4y1e100E1I100x1:c3y1e120E1I120x1;a1:c37i20t33A20:c34i20t36A30;a1:c77i35t26A25:c74i35t27A40\n蕾缪安|狙击|p|0|100|1|1133|2.7|1423.2|2.7|t0:c11B6m1.65:c10B7m1.8;a1:c37i8A40S50:c34i12A50S65;a1:c45i26s1I360:c42i29s1I390\n陨星|狙击|p|0|100|1|747.6|2.8|950.9|2.8|t0:c4I150x1:c4I170x1;a1:c24I210:c23I240\n波登可|辅助|a|0|100|1|471.9|1.9|571.7|1.9|a1:c32i3t21A20s1:c29i6t22A30s1;a1:c32i10y1I50k5:c29i10y1I60k5\n青枳|先锋|p|0|100|1|400.4|1.05|475.2|1.05|a0:c41i12:c38i14;a1:c47i25A10:c44i25A20\nW|狙击|p|0|100|1|820.6|2.8|1026.6|2.8|a1:c22I270x1:c19I310x1;a0:c11I220x1:c10I250x1;a1:c42i14I250x1:c39i17I280x1\n妮芙|术师|a|0|100|1|634.7|1.6|799.3|1.6|a1:c36i5t20A60y1:c33i15t20A80y1;a1:c17i3y1I270:c14i6y1I300;a1:c55i19t27A140S30:c55i27t29A170S45\n霜叶|近卫|p|0|100|1|574.9|1.3|723.2|1.45|a0:c4I120x1:c4I135x1;a1:c57t25S20:c54t25S35\n云迹|特种|p|0|100|1|628.1|1.5|753.8|1.5|p0:t30A45m1.07:t35A60m1.12;a1:c19i5t30A45m1.07:c17i5t30A60m1.12\n华法琳|医疗|p|1|100|1|474.1|2.85|590.1|2.85|t0:c4:c4;a1:c60i40A45:c60i45A60\n隐德来希|近卫|p|0|100|1|672.1|1.3|813.9|1.3|t0:c3I125k2x1:c3I145k2x1;a1:c25i8t12F0.5m1.35:c20i12t12F0.5m1.7;a1:c36i20t20A80S100:c35i20t20A110S100\n帕拉斯|近卫|p|0|100|1|662.2|1.05|833.7|1.05|t0:c3I125k2x1:c3I145k2x1;a1:c32i5t20A35:c29i10t22A50;a1:c55i25t30A55:c50i30t30A70\n摆渡人|近卫|p|0|100|1|598.6|1.2|812.4|1.2|t0:c5I110k3x1:c4I120k3x1;a1:c52i25t30m1.55:c48i25t30m1.75\n蛇屠箱|重装|p|0|100|1|341|1.2|388.3|1.2|a1:c40i5t35:c38i5t35;a1:c40t30s1:c40t30s1\n罗比菈塔|辅助|p|0|100|1|488.4|1.5|574|1.5|a1:c35i10t30A22:c30i15t30A35;a1:c40i5t25s1:c35i10t25s1\n塞雷娅|重装|p|1|100|1|426.8|1.2|552.5|1.2|a0:c5:c5;a0:c9:c8;a1:c80i50t16s1:c80i55t22s1\n机械师|重装|p|0|100|1|467.5|1.2|641.7|1.2|t0:c11v1.3B3m0.95h5:c9v1.3B3m1.10h5;a1:c60i30A90y1I200:c55i33A120y1I200;a1:c43i20t40A160v2.3m2.2y1:c41i22t40A220v2.3m2.4y1\n夏栎|辅助|a|0|100|1|402.1|1.6|492.8|1.6|a1:c32i11t13S36s1:c28i13t15S45s1\n星源|术师|a|0|100|1|586.7|2.3|735.7|2.3|a0:c8I107x1:c8I110x1;a1:c50i13t25A18:c40i16t25A25\n淬羽赫默|辅助|a|0|100|1|425.7|1.6|533.5|1.6|a1:c35i10t25s1:c30i10t25s1;a1:c33i4t12s1:c30i8t12s1;a1:c46i20t60s1:c42i20t60s1\n渡桥|先锋|p|0|100|1|429.9|1|540.7|1|a1:c26i5I320:c23i6I355;a1:c47i15t15A45:c44i17t15A60\n寒檀|术师|a|0|100|1|745.8|2.9|891.7|2.9|a1:c42i5t35A27S25:c39i10t35A34S35;a1:c47i20t15v-2.4m0.65y1:c44i20t15v-2.4m0.75y1\n星极|近卫|a|0|100|1|567.8|1.25|709.6|1.25|a1:c37i3t30A30:c34i6t30A40;a1:c27i3t11A45:c24i6t12A60\n吉星|狙击|p|0|100|1|705.1|2.3|841.9|2.3|a1:c55i30t33A50v0.5:c50i30t36A68v0.5;a1:c47i19t27A45v0.7:c44i22t30A60v0.7\n阿米娅|医疗|a|0|100|1|491.7|1.6|607.1|1.6|a1:c70i25t50S45:c70i30t50S60;a1:c28i5t32:c25i10t32\n遥|辅助|a|0|100|1|465.3|1.6|582.3|1.6|a1:c25i7t19S30:c25i10t20S45;a1:c21t22A20y1p1:c20t23A25y1p1;a1:c60i43t40A25v-0.4y1:c60i46t40A40v-0.6y1\n锡人|特种|p|0|100|1|402.4|1.5|506.6|1.5|t0:c7y1I45k8:c6y1I73.2k8;a1:c30i12y1I65k11:c23.8i14y1I97.6k12\n山|近卫|w|0|100|1|548.9|0.78|669.1|0.78|t0:c4I170x1:c4I200x1;a0:c9A35p1:c8A50p1;a1:c47i25t26A55h2M1.7:c44i25t27A70h2M1.7\n可露希尔|先锋|p|0|100|1|459.8|1|545.2|1|a0:c14t8:c11t8;a1:c47i28t30A40:c44i31t30A55;a1:c39i15t30v-0.5m1.5:c36i18t30v-0.5m1.9\n杰克|近卫|p|0|100|1|483.9|0.78|594.8|0.78|t0:c4I180x1:c3I210x1;a1:c38i10t10s1:c35i15t15s1\n铸铁|近卫|a|0|100|1|533.7|1.25|668.4|1.25|a1:c27i8:c24i9;a1:c37i10t26A60:c34i10t27A80\n伊桑|特种|p|0|100|1|661.1|3.5|832.2|3.5|p0::;a1:c25t22A35:c25t24A50\n赫德雷|近卫|p|0|100|1|1504.8|2.5|1790.5|2.5|t0:c3I180x1:c3I200x1;p1:A16:A28;a1:c70i40t70A60:c60i40t70A90\n史尔特尔|近卫|a|0|100|1|629.2|1.25|788.5|1.25|t0:c3I220x1:c3I240x1;a1:c25i8t16A65m1.4:c22i9t17A80m1.5;a1:c9A210p1:c8A240p1\n宴|近卫|p|0|100|1|657.8|1.2|808.9|1.2|a1:c15i3t8s1:c15i6t8s1;p0:A65y1:A80y1\n风丸|特种|p|0|100|1|653.4|1.2|805.6|1.2|t0:c3I235x1:c3I275x1;a1:c25i5t20A70:c20i10t20A90\n魔王|辅助|p|0|100|1|336.6|1.3|412.2|1.3|a0:c80p1:c75p1;a1:c35i5t35:c35i10t35;a1:c80i35t30:c70i35t30\n夜莺|医疗|p|0|100|1|308|2.85|403|2.85|a1:c35i20t30A55:c32i20t30A70;a0:c10y1I50:c10y1I60;a1:c120i105t60A40:c120i110t60A50\nMon3tr|医疗|p|1|100|1|491.7|2.85|613|2.85|t0:c5I135:c3I170;t1:c15i7t30:c15i8t30;t1:c15i5t25A250v-1.5y2:c15i7t25A280v-1.5y2\n缪尔赛思|先锋|p|0|100|1|475.2|1|568.3|1|a1:c35i4t15A22S22:c32i8t15A35S35;a1:c42i10t15A22:c39i15t15A35;a1:c42i10t15A22:c39i15t15A35\n褐果|医疗|p|1|100|1|350.4|2.85|436|2.85|a1:c17i4:c14i6;a1:c82i25t30S90:c74i30t35S100\n卡达|术师|a|0|100|1|284.9|1.3|346.7|1.3|a1:c37t25A35:c37i5t25A50;a1:c45i5t23A49:c45i10t26A58\n溯光星源|辅助|a|0|100|1|486.2|1.9|591.1|1.9|a1:c40i13t15A45:c36i15t18A60;t0:c4y1I115x1:c4y1I130x1;a1:c45i18t25A35v-0.7y1:c40i21t25A50v-0.7y1\n截云|狙击|p|0|100|1|695.2|2.8|895.1|2.8|a1:c30i5t30A40S20:c30i10t30A55S20;t1:c15t15F1m1:c12t15F1m1.2\n诗怀雅|近卫|p|0|100|1|634.7|1.05|776|1.05|a1:c55i20t21s1:c50i20t27s1;t1:c55i20t18A40:c50i20t21A50\n镜匠|重装|p|0|100|1|522.6|1.6|659.8|1.6|h0:c7I220x1:c6I250x1;a1:c58i33t35A70:c55i35t35A90\n";
+const DPS=(function(){const __dirname='';const process={env:{"WS_VER": "311", "WS_HWEB": "3", "WS_MPOST": "1", "WS_TRAITN": "1", "WS_AYA": "1", "WS_LAPP": "1", "WS_BEL": "1", "WS_R12": "1", "WS_STEP2": "1"}};const require=()=>({readFileSync:()=>GEN_TXT});const GEN_TXT="拜松|重装|p|0|100|1|334.5|1.2|388.7|1.2|a1:c40i5t40:c35i10t40;a1:c57i13t40s1:c54i16t40s1\n矩|狙击|p|0|100|1|969|2.4|1117|2.4|a0:c9I210x1:c8I225x1;a1:c47i21t30A62:c44i22t30A75\n风絮|医疗|p|1|100|1|404.8|2.85|480.4|2.85|a1:c63i30t43M0.2m0.45:c60i30t45M0.2m0.5;a1:c45i20t22A80:c40i20t25A105\n乌有|特种|p|0|100|1|705|1|807|1|a0:c9t5s1:c8t5s1;a1:c7A30S20p1:c5A40S25p1\n余|重装|p|0|100|1|602.8|1.6|763.2|1.6|h1:c22t30:c19t30;a1:c32i12t20A170y1:c29i14t20A200y1;a1:c55i24t41A50:c55i33t42A80\n黍|重装|p|1|100|1|458.7|1.2|555.1|1.2|a0:c5:c5;a1:c35i15t25A60s1:c30i20t25A90s1;a1:c55i25t30A37S15:c50i30t30A54S20\n老鲤|特种|p|0|100|1|752.4|1|911.3|1|a0:c11A25p1:c10A40p1;a1:c11y1S15I430:c10y1S20I635;a0:c11A31p1:c10A37p1\n夕|术师|a|0|100|1|885.5|2.9|1080.7|2.9|a0:c7y1I180x1:c6y1I210x1;a1:c47i15t17A29S29y1:c44i15t18A40S40y1;a1:c107i50t60A70M1.4:c104i55t60A100M1.4\n艾丝黛尔|近卫|p|0|100|1|563.6|1.2|741.3|1.2|a1:c37t25A35:c37i5t25A50;h1:c24i10t15A100:c23i10t15A115\n泡泡|重装|p|0|100|1|345.4|1.2|393.6|1.2|a1:c40i5t35:c38i5t35;a1:c50t25s1:c49t25s1\n莎草|医疗|p|1|100|1|371.4|2.85|495.2|2.85|a0:c9:c9;a1:c37i15t15A20v-1.1:c34i15t15A35v-1.1\n卡涅利安|术师|a|0|100|1|837.1|2|996.5|2|a1:c18t16A25n1:c18i1t17A40n1;a1:c25i4t25v-0.6n1:c25i7t25v-0.8n1;a1:c28t21A73n1:c28i1t21A105n1\n至简|术师|a|0|100|1|294.8|1.3|359.5|1.3|a1:c42i5t35A27S25:c39i10t35A34S35;a0:c7i1y1I130:c6i2y1I160\n森蚺|重装|p|0|100|1|918.5|1.6|1131.9|1.6|p0:A14:A18;a1:c35i11t16A100v0.4:c32i12t17A130v0.4;a1:c52i21t31A140Z5:c49i22t32A170Z5\n异客|术师|a|0|100|1|663.3|2.3|820.8|2.3|a0:c6I180x1:c6I210x1;a1:c47i13t28A15M0.7:c44i16t31A20M0.6;a1:c35I115k8:c34I130k8\n慕斯|近卫|a|0|100|1|584|1.25|717.9|1.25|t0:c5I100A45x1:c5I100A60x1;a1:c80i25t40A36:c80i30t40A45\nMiss.Christine|术师|a|0|100|1|515.8|1.6|639|1.6|a1:c43i5t25A15y1:c37i10t25A20y1;a1:c42i5t20F1m0.75y1:c39i10t20F1m0.85y1\n哈洛德|医疗|p|1|100|1|324.9|2.85|418.7|2.85|a1:c35i20t30A55:c32i20t30A70;a1:c37i13t25S55:c35i15t25S80\n水灯心|狙击|w|0|100|1|569.8|1|689.8|1|t0:c4I110x1:c3I115x1;t1:c31i10t25A20h5:c28i15t25A35h5\n凯瑟琳|辅助|p|0|100|1|501.6|1.5|600.8|1.5|p0:A8:A11;a1:c35i15t30s1:c32i15t30s1\n涤火杰西卡|重装|p|0|100|1|507.1|1.2|627|1.2|a0:c100A40p1:c90A55p1;a1:c35i15t15A45v-0.9:c35i20t15A60v-0.9;a1:c50i20B20A240v0.6:c45i25B20A270v0.6\n白铁|辅助|p|0|100|1|568.7|1.5|669.9|1.5|a1:c50i15t16m1.4:c45i20t17m1.7;a1:c60i20t30A25:c55i20t30A40;a1:c45i15t30A25S25:c40i20t30A40S40\n酒神|辅助|a|0|100|1|477.4|1.6|581.2|1.6|t0:c3y1I105k2x1:c3y1I120k2x1;a0:c33S20y1p1:c30S25y1p1;a1:c40i9t30A75:c40i18t30A95\n角峰|重装|p|0|100|1|343.8|1.2|394.3|1.2|a1:c42i5t27:c39i5t27;a1:c47t27:c44i5t27\n极光|重装|p|0|100|1|821.7|1.6|1014.2|1.6|a1:c26i10t30:c22i10t30;a1:c24i9A45:c20i10A60\n耶拉|术师|a|0|100|1|270.6|1.3|329.8|1.3|a1:c37i5t30A45:c35i10t30A60;a1:c47i15t25A29:c44i20t25A40\n初雪|辅助|a|0|100|1|391.6|1.6|452.4|1.6|a1:c40i15t13:c40i20t16;a1:c40i13t14:c40i16t18\n灵知|辅助|a|0|100|1|451|1.6|524.4|1.6|a0:c5y1I135k2x1:c4y1I150k2x1;a1:c8y1I130:c7y1I160;a1:c47i25t9S120y1:c44i25t10S122y1\n凛御银灰|先锋|p|0|100|1|557.7|1.2|682.6|1.2|a0:c35i14:c32i15;a1:c17i7I260:c17i8I320;a1:c55i39t48m1.4:c55i42t48m1.7\n锏|近卫|p|0|100|2|569.8|1.3|726.9|1.3|t0:c6:c5;t1:c15i2:c12i5;a1:c35i10:c33i15\n幽灵鲨|近卫|p|0|100|1|601.4|1.2|791.9|1.2|a1:c37i5t30A45:c35i10t30A60;a1:c45i25t11A70Z10:c43i30t12A100Z10\n安哲拉|狙击|p|0|100|1|969.6|2.7|1219.8|2.7|a1:c37i5t30A45:c35i10t30A60;a1:c37i11t30A160h0.5:c34i12t30A190h0.5\n深巡|重装|p|0|100|1|400.4|1.2|503.8|1.2|a1:c37i5t30A32:c35i10t30A39;a1:c39i21t15A30S25:c36i22t15A40S30\n斯卡蒂|近卫|p|0|100|1|962.5|1.5|1149.2|1.5|a1:c42i5t35A27S25:c39i10t35A34S35;p0:t20A100:t25A120;a1:c90i55t38A85:c90i60t41A100\n归溟幽灵鲨|特种|p|0|100|1|700.7|1.2|852.7|1.2|a1:c40i10t25A90:c40i15t25A120;a1:c40i20t15A70S22Z20z40:c35i25t17A100S34Z20z40;a1:c45i20t25A170v1e50E3:c40i20t25A200v1e60E3\n水月|特种|p|0|100|1|796.4|3.5|988.6|3.5|a0:c9I200x1:c8I230x1;a1:c22i5t17A15v-0.7:c19i5t19A20v-1.2;a1:c75i25t30A90:c70i30t30A105\n歌蕾蒂娅|特种|p|0|100|1|704|1.8|870.9|1.8|a0:c6I150x1:c5I180x1;a1:c32i15t20m1.35M1.5:c29i20t20m1.5M1.5;a1:c51i31y1I85k6:c48i33y1I100k6\n乌尔比安|近卫|p|0|100|1|1498.2|2.5|1774.4|2.5|a0:c6I185:c5I210;a0:c84A115p1:c78A130p1;a1:c29i10t25A200O135:c28i15t25A230O140\n浊心斯卡蒂|辅助|p|0|100|1|365.2|1.3|449.6|1.3|a1:c57i30t30:c54i30t30;a0:c66p1:c64p1;a1:c39i15t20:c38i15t20\n克莱门莎|近卫|p|0|100|1|877.8|1.2|992.3|1.2|t0:c3I205x1:c3I225x1;a1:c22i9t16S100m2.2:c20i12t16S100m2.3;a1:c58i27:c45i28\n拉普兰德|近卫|p|0|100|1|606.3|1.3|748.3|1.3|t0:c37A43p1:c33A55p1;t0:c27t15A75y1:c24t17A90y1\n复奏|术师|a|0|100|1|737|2.9|915.3|2.9|a0:c9y1I150x1:c8y1I180x1;a1:c15y1I130D15w6:c13y1I160D30w6\n奥斯塔|狙击|p|0|100|1|645.7|2.3|788.6|2.3|a1:c42i5t35A27S25:c39i10t35A34S35;a1:c57i15t21A35M1.5:c54i19t22A50M1.5\n忍冬|先锋|p|0|100|1|533.5|1.05|646.4|1.05|a0:c6i4y1I215:c5i4y1I245;a1:c22i16y1I200:c21i17y1I245;a1:c21i6t10A65S80:c20i7t10A80S85\n伺夜|先锋|w|0|100|1|415.8|1|499.1|1|a0:c27i1:c24i2;a0:c7:c6i1;a1:c42i6t15h3e20E1:c39i7t15h3e30E1\n斥罪|重装|p|0|100|1|782.1|1.6|961.3|1.6|a0:c5y1I160x1:c4y1I180x1;a1:c37i12t20F1m0.9y1:c34i14t20F1m1.1y1;h1:c27t30A260v0.9:c24t30A320v0.9\n安洁莉娜|辅助|a|0|100|1|521.4|1.9|627.7|1.9|t0:c10t25A60:c10t30A80;a1:c20i3t23M0.15m0.35y1n1:c20i6t26M0.15m0.4y1n1;a1:c25i3t14A90n1:c25i6t18A105n1\n铃兰|辅助|a|0|100|1|502.7|1.9|567.6|1.9|a0:c20t23A45S10:c20t26A60S15;a0:c101A20p1:c92A30p1;a1:c70i43t27s1:c70i46t29s1\n野鬃|先锋|p|0|100|1|486.8|1|620.2|1|p0:t20S80:t25S100;a1:c40i20t20A45:c40i25t20A60\n砾|特种|p|0|100|1|387.2|0.93|473.3|0.93|p0::;p0::\n瑕光|重装|p|1|100|1|470.8|1.2|574.2|1.2|a0:c5I200x1:c5I220x1;h1:c18t10A55:c16t10A70;h1:c29i15t23A65e60E1:c28i15t26A80e70E1\n历阵锐枪芬|先锋|p|0|100|1|553.3|1|672.9|1|a0:c6h2I135k2x1:c5h2I150k2x1;p0:t14A85:t18A95\n远牙|狙击|p|0|100|1|1122|2.7|1356.5|2.7|a1:c42i5t35A27S25:c39i10t35A34S35;a1:c40i18t28S75:c40i21t31S90;a1:c27i6t16A80:c24i7t17A100\n薇薇安娜|近卫|a|0|100|1|606.1|1.25|728.8|1.25|a0:c5I155k2x1:c4I170k2x1;a1:c32i9t28A20:c30i12t30A30;a1:c32i9t15A55v0.5:c30i12t15A75v0.5\n焰尾|先锋|p|0|100|1|501.6|1.05|609.4|1.05|a0:c21i3:c19i6;a1:c40i23I180k2:c40i26I210k2;a1:c21i2t8A45M0.7:c19i3t8A60M0.7\n耀骑士临光|近卫|p|0|100|1|1009.8|1.5|1257.3|1.5|a0:c65A40S26p1:c60A55S38p1;a1:c55i15t25A70y2O90:c50i20t25A100y2O100\n折桠|重装|p|0|100|1|701|1.6|871.7|1.6|h1:c20i4t12:c20i6t12;a1:c24t15A100:c22i3t15A120\n烈夏|近卫|p|0|100|1|603.2|1.3|766.3|1.3|a1:c42i5t35A27S38:c39i10t35A34S59;a1:c43i9t25A50S13:c35i12t25A80S24\n真理|辅助|a|0|100|1|480|1.9|564.1|1.9|a1:c47i20t23v-0.9:c44i20t26v-1;a1:c50i10t22A25:c50i20t25A30\n乌啾|医疗|p|1|100|1|413.6|2.85|527.7|2.85|a1:c35i20t25S40:c32i20t25S55;a1:c42i30:c39i30\n赫拉格|近卫|p|0|100|1|723.8|1.2|879.1|1.2|t0:c3I125k2x1:c3I145k2x1;a1:c32i5t11A35h2:c29i10t12A50h2;a1:c43i15t13A55:c41i15t14A70\n怒潮凛冬|近卫|p|0|100|1|1210|1.8|1426.6|1.8|a1:c37i5t30A32S35:c34i10t30A39S40;a0:c57i20t16A60p1:c53i24t16A75p1;a1:c34i12A65I190:c32i15A80I210\n冻河|辅助|p|0|100|1|774.4|2.1|874.3|2.1|a0:c18i6:c15i8;a0:c8S25:c6S35;a1:c27i10t20A28S60m1.75:c25i10t20A36S70m1.9\n深靛|术师|a|0|100|1|1013.5|3|1248.8|3|a1:c22i5t4M0.2m0.35y1:c19i5t4M0.2m0.4y1;a1:c47i10t20M0.7y1:c44i15t20M0.65y1\n瑰盐|医疗|p|0|100|1|279.4|2.85|367.5|2.85|a0:c10I150:c10I165;a1:c43i19t27v-1.05y1:c40i21t27v-1.35y1\n海沫|近卫|p|0|100|1|625.9|1.3|708.9|1.3|t0:c3I120k2x1:c3I135k2x1;a1:c37i12t20A40:c34i14t20A50\n旅骨|特种|p|0|100|1|410.3|1.5|504.6|1.5|a1:c19i4y1I40k8:c17.1i5y1I60k9;a1:c57i26y1I67k62:c50.8i29y1I83.5k64\n温蒂|特种|p|0|100|1|602.8|1.2|751.9|1.2|a0:c6I120x1:c6I135x1;a0:c84A140M3.2p1:c78A170M3.2p1;a1:c40i13y1I290:c37i16y1I320\n流明|医疗|p|1|100|1|475.2|2.85|587|2.85|a0:c12:c11;a1:c19i5I160:c16i5I200;a1:c61A30S20:c57A40S20\n艾丽妮|近卫|p|0|100|2|557.7|1.3|712.6|1.3|t0:c6I130k2x1:c5I160k2x1;t1:c11I310:c10I340;t1:c32i8:c30i16\n棘刺|近卫|p|0|100|1|661.1|1.3|803.2|1.3|a1:c37i5t30A45:c35i10t30A60;a1:c32i10t33A30s1:c29i10t36A40s1;t1:c15t30A33S14p1:c15t30A40S16p1\n引星棘刺|特种|p|0|100|1|445.5|1.5|570.5|1.5|a0:c7i1I11:c6i2I14;a1:c27i12y1I120k16W16:c24i13y1I140k20W20;a1:c67i36y1I237.391k23W23:c64i40y1I272.4k25W25\n地灵|辅助|a|0|100|1|451.6|1.9|525|1.9|a1:c37t25A35:c37i5t25A50;a1:c54i5t25s1:c48i10t25s1\n折光|术师|a|0|100|1|545.5|1.6|669.4|1.6|a1:c36i5t20A60y1:c33i15t20A80y1;a1:c40i10t30S55:c37i15t35S75\n车尔尼|重装|p|0|100|1|550|1.6|652.7|1.6|a1:c46i6t27A35y1:c42i12t29A50y1;a1:c37i3t20y1O170:c34i6t20y1O190\n纯烬艾雅法拉|医疗|p|1|100|1|398.2|2.85|487.7|2.85|a0:c74A20p1:c68A30p1;a1:c27I500:c24I650;a1:c75i30t50h5:c70i40t50h5\n灰喉|狙击|p|0|100|1|456|1|577.2|1|a0:c5I110k2x1:c5I125k2x1;t1:c37i11t16A15h3:c34i12t17A20h3\n承曦格雷伊|狙击|p|0|100|1|603.6|2.1|714.9|2.1|a1:c42i5t35A27S25:c39i10t35A34S35;a1:c30y1I95k5:c29y1I110k6\n霍尔海雅|术师|a|0|100|1|607.2|1.6|730|1.6|a0:c8y1I200x1:c8y1I240x1;a1:c36i21t16m0.27h9:c32i22t16m0.35h9;a1:c67i41t45v1.4y1:c64i42t45v1.4y1\n迷迭香|狙击|p|0|100|1|677.6|2.1|813.9|2.1|t0:c4y1e100E1I100x1:c3y1e120E1I120x1;a1:c37i20t33A20:c34i20t36A30;a1:c77i35t26A25:c74i35t27A40\n蕾缪安|狙击|p|0|100|1|1133|2.7|1423.2|2.7|t0:c11B6m1.65:c10B7m1.8;a1:c37i8A40S50:c34i12A50S65;a1:c45i26s1I360:c42i29s1I390\n陨星|狙击|p|0|100|1|747.6|2.8|950.9|2.8|t0:c4I150x1:c4I170x1;a1:c24I210:c23I240\n波登可|辅助|a|0|100|1|471.9|1.9|571.7|1.9|a1:c32i3t21A20s1:c29i6t22A30s1;a1:c32i10y1I50k5:c29i10y1I60k5\n青枳|先锋|p|0|100|1|400.4|1.05|475.2|1.05|a0:c41i12:c38i14;a1:c47i25A10:c44i25A20\nW|狙击|p|0|100|1|820.6|2.8|1026.6|2.8|a1:c22I270x1:c19I310x1;a0:c11I220x1:c10I250x1;a1:c42i14I250x1:c39i17I280x1\n妮芙|术师|a|0|100|1|634.7|1.6|799.3|1.6|a1:c36i5t20A60y1:c33i15t20A80y1;a1:c17i3y1I270:c14i6y1I300;a1:c55i19t27A140S30:c55i27t29A170S45\n霜叶|近卫|p|0|100|1|574.9|1.3|723.2|1.45|a0:c4I120x1:c4I135x1;a1:c57t25S20:c54t25S35\n云迹|特种|p|0|100|1|628.1|1.5|753.8|1.5|p0:t30A45m1.07:t35A60m1.12;a1:c19i5t30A45m1.07:c17i5t30A60m1.12\n华法琳|医疗|p|1|100|1|474.1|2.85|590.1|2.85|t0:c4:c4;a1:c60i40A45:c60i45A60\n隐德来希|近卫|p|0|100|1|672.1|1.3|813.9|1.3|t0:c3I125k2x1:c3I145k2x1;a1:c25i8t12F0.5m1.35:c20i12t12F0.5m1.7;a1:c36i20t20A80S100:c35i20t20A110S100\n帕拉斯|近卫|p|0|100|1|662.2|1.05|833.7|1.05|t0:c3I125k2x1:c3I145k2x1;a1:c32i5t20A35:c29i10t22A50;a1:c55i25t30A55:c50i30t30A70\n摆渡人|近卫|p|0|100|1|598.6|1.2|812.4|1.2|t0:c5I110k3x1:c4I120k3x1;a1:c52i25t30m1.55:c48i25t30m1.75\n蛇屠箱|重装|p|0|100|1|341|1.2|388.3|1.2|a1:c40i5t35:c38i5t35;a1:c40t30s1:c40t30s1\n罗比菈塔|辅助|p|0|100|1|488.4|1.5|574|1.5|a1:c35i10t30A22:c30i15t30A35;a1:c40i5t25s1:c35i10t25s1\n塞雷娅|重装|p|1|100|1|426.8|1.2|552.5|1.2|a0:c5:c5;a0:c9:c8;a1:c80i50t16s1:c80i55t22s1\n机械师|重装|p|0|100|1|467.5|1.2|641.7|1.2|t0:c11v1.3B3m0.95h5:c9v1.3B3m1.10h5;a1:c60i30A90y1I200:c55i33A120y1I200;a1:c43i20t40A160v2.3m2.2y1:c41i22t40A220v2.3m2.4y1\n夏栎|辅助|a|0|100|1|402.1|1.6|492.8|1.6|a1:c32i11t13S36s1:c28i13t15S45s1\n星源|术师|a|0|100|1|586.7|2.3|735.7|2.3|a0:c8I107x1:c8I110x1;a1:c50i13t25A18:c40i16t25A25\n淬羽赫默|辅助|a|0|100|1|425.7|1.6|533.5|1.6|a1:c35i10t25s1:c30i10t25s1;a1:c33i4t12s1:c30i8t12s1;a1:c46i20t60s1:c42i20t60s1\n渡桥|先锋|p|0|100|1|429.9|1|540.7|1|a1:c26i5I320:c23i6I355;a1:c47i15t15A45:c44i17t15A60\n寒檀|术师|a|0|100|1|745.8|2.9|891.7|2.9|a1:c42i5t35A27S25:c39i10t35A34S35;a1:c47i20t15v-2.4m0.65y1:c44i20t15v-2.4m0.75y1\n星极|近卫|a|0|100|1|567.8|1.25|709.6|1.25|a1:c37i3t30A30:c34i6t30A40;a1:c27i3t11A45:c24i6t12A60\n吉星|狙击|p|0|100|1|705.1|2.3|841.9|2.3|a1:c55i30t33A50v0.5:c50i30t36A68v0.5;a1:c47i19t27A45v0.7:c44i22t30A60v0.7\n阿米娅|医疗|a|0|100|1|491.7|1.6|607.1|1.6|a1:c70i25t50S45:c70i30t50S60;a1:c28i5t32:c25i10t32\n遥|辅助|a|0|100|1|465.3|1.6|582.3|1.6|a1:c25i7t19S30:c25i10t20S45;a1:c21t22A20y1p1:c20t23A25y1p1;a1:c60i43t40A25v-0.4y1:c60i46t40A40v-0.6y1\n锡人|特种|p|0|100|1|402.4|1.5|506.6|1.5|t0:c7y1I45k8:c6y1I73.2k8;a1:c30i12y1I65k11:c23.8i14y1I97.6k12\n山|近卫|w|0|100|1|548.9|0.78|669.1|0.78|t0:c4I170x1:c4I200x1;a0:c9A35p1:c8A50p1;a1:c47i25t26A55h2M1.7:c44i25t27A70h2M1.7\n可露希尔|先锋|p|0|100|1|459.8|1|545.2|1|a0:c14t8:c11t8;a1:c47i28t30A40:c44i31t30A55;a1:c39i15t30v-0.5m1.5:c36i18t30v-0.5m1.9\n杰克|近卫|p|0|100|1|483.9|0.78|594.8|0.78|t0:c4I180x1:c3I210x1;a1:c38i10t10s1:c35i15t15s1\n铸铁|近卫|a|0|100|1|533.7|1.25|668.4|1.25|a1:c27i8:c24i9;a1:c37i10t26A60:c34i10t27A80\n伊桑|特种|p|0|100|1|661.1|3.5|832.2|3.5|p0::;a1:c25t22A35:c25t24A50\n赫德雷|近卫|p|0|100|1|1504.8|2.5|1790.5|2.5|t0:c3I180x1:c3I200x1;p1:A16:A28;a1:c70i40t70A60:c60i40t70A90\n史尔特尔|近卫|a|0|100|1|629.2|1.25|788.5|1.25|t0:c3I220x1:c3I240x1;a1:c25i8t16A65m1.4:c22i9t17A80m1.5;a1:c9A210p1:c8A240p1\n宴|近卫|p|0|100|1|657.8|1.2|808.9|1.2|a1:c15i3t8s1:c15i6t8s1;p0:A65y1:A80y1\n风丸|特种|p|0|100|1|653.4|1.2|805.6|1.2|t0:c3I235x1:c3I275x1;a1:c25i5t20A70:c20i10t20A90\n魔王|辅助|p|0|100|1|336.6|1.3|412.2|1.3|a0:c80p1:c75p1;a1:c35i5t35:c35i10t35;a1:c80i35t30:c70i35t30\n夜莺|医疗|p|0|100|1|308|2.85|403|2.85|a1:c35i20t30A55:c32i20t30A70;a0:c10y1I50:c10y1I60;a1:c120i105t60A40:c120i110t60A50\nMon3tr|医疗|p|1|100|1|491.7|2.85|613|2.85|t0:c5I135:c3I170;t1:c15i7t30:c15i8t30;t1:c15i5t25A250v-1.5y2:c15i7t25A280v-1.5y2\n缪尔赛思|先锋|p|0|100|1|475.2|1|568.3|1|a1:c35i4t15A22S22:c32i8t15A35S35;a1:c42i10t15A22:c39i15t15A35;a1:c42i10t15A22:c39i15t15A35\n褐果|医疗|p|1|100|1|350.4|2.85|436|2.85|a1:c17i4:c14i6;a1:c82i25t30S90:c74i30t35S100\n卡达|术师|a|0|100|1|284.9|1.3|346.7|1.3|a1:c37t25A35:c37i5t25A50;a1:c45i5t23A49:c45i10t26A58\n溯光星源|辅助|a|0|100|1|486.2|1.9|591.1|1.9|a1:c40i13t15A45:c36i15t18A60;t0:c4y1I115x1:c4y1I130x1;a1:c45i18t25A35v-0.7y1:c40i21t25A50v-0.7y1\n截云|狙击|p|0|100|1|695.2|2.8|895.1|2.8|a1:c30i5t30A40S20:c30i10t30A55S20;t1:c15t15F1m1:c12t15F1m1.2\n诗怀雅|近卫|p|0|100|1|634.7|1.05|776|1.05|a1:c55i20t21s1:c50i20t27s1;t1:c55i20t18A40:c50i20t21A50\n镜匠|重装|p|0|100|1|522.6|1.6|659.8|1.6|h0:c7I220x1:c6I250x1;a1:c58i33t35A70:c55i35t35A90\n";
 
 const _els = {};
 const document = { getElementById: (id) => (_els[id] = _els[id] || { value: 0, checked: false }) };
@@ -32,7 +32,11 @@ function applyDef0(dmg) {
   if (MPOST && _dmgM > 0 && _dmgM !== 1) { const raw = dmg / _dmgM; return Math.max(raw - def, raw * 0.05) * _dmgM; }
   return Math.max(dmg - def, dmg * 0.05);
 }
-function applyRes0(dmg) {
+const MAGADD = Number(_E.WS_MAGADD || 0);
+let _magAdd = 0;
+function applyRes0(dmg, noAdd) {
+
+  if (dmg > 0 && !noAdd) dmg += (_magAdd + MAGADD + (_X.ma || 0)) * _dmgM;
   let res = Math.max(Number(byId('enemy-res').value) || 0, 0);
   if (byId('p3').checked) res *= 0.7;
   res = res * _resMul * (_X.rm || 1) - (_X.rs || 0);
@@ -73,7 +77,7 @@ let _arcR = 0;
 let _arcL = 0;
 let NO_ARC = 0;
 function setArcR(st) { _arcR = st.on.arc && !NO_ARC ? (0.20 + 0.004 * st.L.arc) : 0; _arcL = st.L.arc; }
-function arcOnly(segs, atk) { if (CAP) return _arcR > 0 && segs > 0 ? segs * capHit(applyRes0(atk * _arcR * _arcMul * _dmgM)) : 0; return _arcR > 0 && segs > 0 ? applyRes(atk * segs * _arcR * _dmgM) : 0; }
+function arcOnly(segs, atk) { if (CAP) return _arcR > 0 && segs > 0 ? segs * capHit(applyRes0(atk * _arcR * _arcMul * _dmgM)) : 0; return _arcR > 0 && segs > 0 ? segs * applyRes(atk * _arcR * _arcMul * _dmgM) : 0; }
 function arcExtra(segs, atk) {
   if (!(segs > 0)) return 0;
   if (CAPATT && _mainCut) { _mainCut = false; return 0; }
@@ -119,7 +123,7 @@ function interval20(baseSec, aspd, minF, mode) {
   return Math.max(minF || 3, Math.round(baseSec * 20 / s)) / 20;
 }
 
-function aya3(aspd) { const x = 1000 / Math.max(10, Math.min(600, Math.round(100 + aspd))), n = Math.floor(x + 1e-9); return x - n < 1 / 3 - 1e-9 ? n + 1 : n + 2; }
+function aya3(aspd) { const x = 1000 / Math.max(20, Math.min(600, Math.round(100 + aspd))), n = Math.floor(x + 1e-9); return x - n < 1 / 3 - 1e-9 ? n + 1 : n + 2; }
 const MIN_CYCLE = 2.2;
 function cycle120(nDPS, sDPS, initSP, costSP, dur, regen, refund, extra, overlap, minCyc) {
   const r = regen > 0 ? regen : 1;
@@ -654,7 +658,10 @@ const WEB_OPS = [
 
       const el = !!s._ver, kz = (s._on && s._on.kaz) ? s.kaz : 0;
       const lay = Math.floor(kz / 5) * (el ? 20 : 10), base = SV(VER['玛恩纳'].init.atk, VER['玛恩纳'].elite.atk) + lay;
-      const atk = base * (1 + d.atkBonus + 4.0);
+
+      const _C = c5(SV(50, 45)), _rf = Math.min(Math.max(0, _C - 1), swRet(state['m'])), _rx = 1 + RE_X, _t0 = Math.max(0, _C - SV(15, 20) - (_X.isp || 0)) / _rx, _g = (_C - _rf) / _rx; let _sa = 0, _sw = 0;
+      for (let t = _t0, l = Math.min(40, SV(0, 20) + _t0); t < 120; t += 26 + _g, l = Math.min(40, _g)) { const w = Math.min(26, 120 - t); _sa += w * l / 40 * 4; _sw += w; }
+      const atk = base * (1 + d.atkBonus + _sa / _sw);
       const si = interval20(1.2, d.aspd + (el ? 5 : 0), 3, 'S3'), hits = Math.floor(26 / si);
       const tr = capHit(atk * SV(0.10, 0.11) * d.dmgMult);
       const _r = { normalDPS: 0, skillDPS: (applyDef(atk * SV(1.25, 1.50) * 1.13 * d.dmgMult) + arcExtra(1, atk) + tr + arcExtra(1, atk)) * hits / 26,
@@ -729,10 +736,10 @@ const WEB_OPS = [
     compute(s, d) {
 
       const arcL = (s._on && s._on.arc) ? s.arc : 0, visL = (s._on && s._on.vis) ? s.vis : 0, A0 = SV(VER['逻各斯'].init.atk, VER['逻各斯'].elite.atk);
-      const atk = A0 * (1 + d.atkBonus), sAtk = atk + A0 * SV(1.6, 2.2), P = SV(0.4, 0.68), k = SV(0.65, 0.70);
+      const atk = A0 * (1 + d.atkBonus), sAtk = atk + A0 * SV(1.6, 2.2), P = 0.4 * SV(1, 2), k = SV(0.65, 0.70);
       const si = interval20(1.6, d.aspd + SV(1, 2) * Math.floor((visL + arcL) / 3), 3, 'S3'), hits = Math.floor(30 / si);
-      _resCut += 10;
-      const one = a => applyRes((a + 165) * d.dmgMult) + arcExtra(1, a) + P * (applyRes((k * a + 165) * d.dmgMult) + arcExtra(1, a));
+      _resCut += 10; _magAdd += 165;
+      const one = a => applyRes(a * d.dmgMult) + arcExtra(1, a) + P * (applyRes(k * a * d.dmgMult) + arcExtra(1, a));
       return { normalDPS: one(atk) / si, skillDPS: one(sAtk) * hits / 30, initSP: SV(9, 18), costSP: 45, dur: 30, atk, regen: 1 + (s._ver ? 1 / si : 0), ni: si, nh: hits };
     }, },
   { id: 'zh', name: '烛煌', color: '#ff9f43', ownBreak: s => !!s._x.burst,
@@ -805,8 +812,8 @@ const WEB_OPS = [
 
       const el = !!s._ver, sk2 = s._alt === 1, A0 = SV(VER['真言'].init.atk, VER['真言'].elite.atk), own = SV(0.01, 0.02) * Math.floor(s.sargon / 5);
       const atkN = A0 * (1 + own + d.nb), atk = A0 * (1 + own + d.atkBonus), ni = interval20(1.6, d.aspd, 3), si = interval20(1.6 - SV(0.6, 0.7), d.aspd, 3);
-      const swp = swRet(state.zy), cost = c5(sk2 ? SV(33, 30) : 3), mt = el ? 1.1 : 1, rg = 1 + (derive.eqRegen || 0), T = 240;
-      let t = 0, sp = sk2 ? SV(16, 17) : 0, end = -1, ep = 0, br = -1, D = 0, n = 0, t0 = 120;
+      const swp = swRet(state.zy), cost = c5(sk2 ? SV(33, 30) : 3), mt = el ? 1.1 : 1, rg = 1 + (derive.eqRegen || 0) + RE_X, T = 240;
+      let t = 0, sp = (sk2 ? SV(16, 17) : 0) + (_X.isp || 0), end = -1, ep = 0, br = -1, D = 0, n = 0, t0 = 120;
       while (t < T) {
         const inB = t < br, m = inB ? mt : 1; let iv = ni;
         const ev = (a, x, r) => { const v = applyRes(a * x * d.dmgMult) * m; D += v + arcExtra(1, a); if (!inB) { ep += v * r; if (ep >= 2000) { ep = 0; br = t + 10; D += 6000; } } };
@@ -815,7 +822,7 @@ const WEB_OPS = [
           if (end < 0 && sp >= cost) { end = t + 25; if (!n++) t0 = t; }
           if (end > 0) { ev(atk, SV(1.7, 2.1), SV(0.13, 0.15)); if (inB) D += atk * SV(0.18, 0.20) * m + arcExtra(1, atk); iv = si; } else { ev(atkN, 1, 0); sp += ni * rg; }
         } else if (sp >= cost - 1e-9) { sp = Math.min(swp, cost); if (!n++) t0 = t; ev(atk, SV(2.3, 2.75), SV(0.15, 0.20)); if (inB) D += atk * SV(1.5, 1.6) * m + arcExtra(1, atk); }
-        else { ev(atkN, 1, 0); sp += 1; }
+        else { ev(atkN, 1, 0); sp += 1 + ni * RE_X; }
         t += iv;
       }
       return { normalDPS: D / t, skillDPS: D / t, initSP: 0, costSP: 0, dur: 0, atk, ni, win: { t0, T: n > 1 ? (T - t0) / n : 120 } };
@@ -896,7 +903,7 @@ const WEB_OPS = [
       const drones = (s3 ? 3 : 4) + 1;
       const bonus = s3 ? SV(0.45, 0.60) : SV(0.60, 0.80);
       const sAtk = atk + (VER['荒芜拉普兰德'] ? VER['荒芜拉普兰德'][s._ver ? 'elite' : 'init'].atk : 392) * bonus;
-      const dphS = (CAP ? drones * capHit(applyRes0(sAtk * cap * d.dmgMult)) : applyRes(sAtk * cap * drones * d.dmgMult)) + arcExtra(drones, sAtk);
+      const dphS = drones * capHit(applyRes0(sAtk * cap * d.dmgMult)) + arcExtra(drones, sAtk);
       let skillDPS = dphS / ni;
       if (s3) skillDPS += applyRes(atk * 1.00 * d.dmgMult);
       const s6 = 0;
@@ -906,8 +913,9 @@ const WEB_OPS = [
         const bodyF = a => Math.round(interval20(1.3, a, 1) * 20), backF = b => b * Math.ceil(11 / b), unitF = a => Math.max(1, Math.floor(1.2999999523 * 20 / (Math.max(20, Math.min(600, 100 + a)) / 100)));
         const memo = {}, hitL = (on, m) => { const k = (on ? 's' : 'n') + m; if (memo[k] === undefined) { const x = on ? sAtkL : atkNL; memo[k] = applyRes(x * m * d.dmgMult) + arcExtra(1, x); } return memo[k]; };
         const b1 = bodyF(d.aspd + am), D = SV(15, 18);
-        if (!(state.ll.on.swift || state.ll.swift)) {
-          const F = 2400, t0 = Math.max(0, c5(28) - SV(6, 12) - 6) * 20, T = (c5(28) + D) * 20, st = [0, 0, 0, 0, 0]; let v = 0;
+        {
+          const rgL = 1 + (derive.eqRegen || 0) + RE_X, cL = c5(28), rfL = Math.min(cL - 1, swRet(state.ll));
+          const F = 2400, t0 = Math.max(0, cL - SV(6, 12) - 6 - (_X.isp || 0)) / rgL * 20, T = ((cL - rfL) / rgL + D) * 20, st = [0, 0, 0, 0, 0]; let v = 0;
           const unit = (on, i, t) => { st[i]++; v += hitL(on, Math.min(t >= 320 ? 1.21 : 1.1, 0.2 + 0.15 * st[i])); };
           const seg = (on, a, b, first) => {
             const bf = first ? bodyF(d.aspd) : b1, uf = on ? unitF(d.aspd + am) : backF(bf), two = a >= 960;
@@ -917,10 +925,6 @@ const WEB_OPS = [
           let t = 0; for (let q = t0, first = true; t < F; q += T, first = false) { if (q > t) seg(false, t, Math.min(F, q), first); if (q >= F) break; seg(true, q, Math.min(F, q + D * 20), false); t = q + D * 20; }
           v /= 120; return { normalDPS: v, skillDPS: v, initSP: 0, costSP: 0, dur: 0, atk: sAtkL, atkN: atkNL, ni, win: { t0: t0 / 20, T: T / 20 } };
         }
-
-        const am2 = (on) => (hitL(on, 1.1) * 16 + hitL(on, 1.21) * 104) / 120;
-        const nL = 20 * (hitL(false, 1) / b1 + am2(false) * (48 + 72 * 2) / 120 / backF(b1)), kL = 20 * (hitL(true, 1) / b1 + am2(true) * (48 * 4 + 72 * 5) / 120 / unitF(d.aspd + am));
-        return { normalDPS: nL, skillDPS: kL, initSP: SV(6, 12) + 6, costSP: 28, dur: D, atk: sAtkL, atkN: atkNL, ni, dphS };
       }
       return { normalDPS: normalDPS + s6, skillDPS: skillDPS + s6,
         initSP: s3 ? 38 : SV(6, 12), costSP: s3 ? SV(69, 63) : 28, dur: s3 ? 40 : SV(15, 18), atk, ni, dphS };
@@ -960,11 +964,11 @@ const WEB_OPS = [
     extras: [{ id: 'kaz6', label: '6 卡西米尔（攻击附带 55% 真伤）' }, { id: 'sira6', label: '6 叙拉古（异常每秒真伤 1400+12×层；隐匿期攻击 3% 概率 5000+50×层 真伤）' }, { id: 'vic6', label: '6 维多利亚（每件装备 +40% 攻）' }],
     compute(s, d) {
 
-      const b0 = SV(VER['维娜·维多利亚'].init.atk, VER['维娜·维多利亚'].elite.atk), atk = b0 * (1 + d.atkBonus + 0.06 * 3), ni = interval20(1.25, d.aspd, 3);
+      const b0 = SV(VER['维娜·维多利亚'].init.atk, VER['维娜·维多利亚'].elite.atk), atk = b0 * (1 + d.atkBonus + 0.06 * 3), ni = interval20(1.25, d.aspd + SV(0, 8), 3);
       const arts = a => applyRes(a * d.dmgMult) + arcExtra(1, a), real = (a, m) => capHit(a * m * d.dmgMult) + arcExtra(1, a), normalDPS = arts(atk) / ni;
       if (s._alt === 1) return { normalDPS, skillDPS: normalDPS, extra: real(atk, SV(0.9, 1.2)), initSP: 0, costSP: SV(7, 5), dur: 0, atk, ni, regen: 1, full: true, minCyc: ni, au: ni, auto: true };
       if (s._alt === 2) { const a = atk + b0 * SV(1.35, 1.50); return { normalDPS, skillDPS: arts(a) / ni, initSP: 0, costSP: SV(80, 70), dur: 0, once: true, regen: 1 + SV(0.3, 0.5), atk: a, atkN: atk, ni, auto: true }; }
-      const sAtk = atk + b0 * SV(1.45, 1.60), si = interval20(1.00, d.aspd, 3), hits = Math.floor(25 / si);
+      const sAtk = atk + b0 * SV(1.45, 1.60), si = interval20(1.00, d.aspd + SV(0, 8), 3), hits = Math.floor(25 / si);
       return { normalDPS, skillDPS: real(sAtk, 1) * hits / 25, initSP: SV(25, 30), costSP: SV(65, 60), dur: 25, atk: sAtk, atkN: atk, ni, nh: hits };
     }, },
   { id: 'oj', name: '奥尔佳', color: '#d4a017', use: ['us', 'ling', ...GEN, 'arc'],
@@ -1181,11 +1185,11 @@ function iberiaDot(op, d, r, atk) {
   const iv = (HWEB && r.ni) ? r.ni : interval20(BASE_IV[op.id] || 1, d.aspd, 3);
   const stacks = Math.max(1, Math.min(10, Math.floor(10 / iv + 1e-9)));
   const i6 = (st.x && st.x.i6) ? 2 : 1;
-  return applyRes(stacks * (0.11 + 0.0006 * st.L.iberia) * atk * i6);
+  return capHit(applyRes0(stacks * (0.11 + 0.0006 * st.L.iberia) * atk * i6, true));
 }
 
 function resetOp(op, s) {
-  _resCut = 0; _defSub = 0; _defMul = 1; _resMul = 1; _arcMul = 1; _mainCut = false;
+  _resCut = 0; _magAdd = 0; _defSub = 0; _defMul = 1; _resMul = 1; _arcMul = 1; _mainCut = false;
 }
 function calc1(op) {
   const st = state[op.id], d = derive(op);
@@ -1213,7 +1217,8 @@ function calc1(op) {
   if (NO_N) r.normalDPS = 0;
   _boneM = 0; _truM = 0; _s6 = 0;
   const cy = cycleOf(op, r);
-  if (_X.isp && !r.win && r.costSP > 0 && r.normalDPS < cy.cyc) cy.cyc += Math.min(_X.isp, Math.max(0, c5(r.costSP) - (r.initSP || 0))) / (r.regen || 1) * (cy.cyc - r.normalDPS) / 120;
+  if (_X.isp && !r.win && r.costSP > 0 && r.normalDPS < cy.cyc) cy.cyc += Math.min(_X.isp, Math.max(0, c5(r.costSP) - (op.gen ? Math.max(0, r.initSP - _X.isp) : r.initSP || 0))) / (r.regen || 1) * (cy.cyc - r.normalDPS) / 120;
+  if (op.name === '矩' && op._sk === 0 && r.normalDPS > 0 && cy.cyc > 0) cy.cyc = 2 / (1 / r.normalDPS + 1 / cy.cyc);
   return Object.assign({ r }, cy);
 }
 function kazCover(w) {
@@ -1247,10 +1252,13 @@ const SPEC = {
   '浊心斯卡蒂': o => { const v = o.seg0(o.AN, 1, 'p') / o.ni * 0.001; return Object.assign({}, o.flat, { normalDPS: v, skillDPS: v }); },
   '至简': o => drone(o, 1), '耶拉': o => drone(o, 2), '卡达': o => drone(o, 3),
   '锏': o => {
-    const { el, AN, AT, k, L, seg0, base, eqG } = o, cs = el ? 1.75 : 1.65, mm = el ? 1.1 : 1; let ni = o.ni; if (100 + o.asp >= 600) ni = Math.max(ni, 0.30);
-    _defMul = /铳|鳍/.test(_bossName) ? 1 : 0.7;
+    const { el, AN, AT, k, L, seg0, base, eqG } = o, cs = el ? 1.75 : 1.65, mm = el ? 1.1 : 1; let ni = o.ni;
+
+    const imm = /铳|鳍/.test(_bossName), z0 = 1 - Math.pow(0.9, 2 * Math.floor(5 / ni + 1e-9)), dm = z => { _defMul = imm ? 1 : 1 - 0.3 * z; }, aft = k === 1 ? Math.min(1, 5 / Math.max(MIN_CYCLE, c5(L.c) * ni)) : k === 2 ? Math.min(1, 5 / Math.max(1, c5(L.c))) : 0;
+    dm(aft + (1 - aft) * z0);
     const E1 = (a, m) => 0.9 * seg0(a, m, 'p') + 0.1 * seg0(a, m * cs, 'p'), nHit = 2 * E1(AN, 1), N = nHit / ni, z = o => base(Object.assign({ normalDPS: N, skillDPS: N, ni }, o)), at = AT();
     if (k === 0) return z({ extra: 2 * E1(at, (el ? 1.9 : 1.75) * mm) - nHit, costSP: L.c, regen: 1 / ni, full: true, minCyc: ni, plus: ni, atk: at });
+    if (k === 1 || k === 2) dm(1);
     if (k === 1) return z({ extra: 2 * seg0(at, (el ? 2.8 : 2.5) * cs * mm, 'p') - nHit, initSP: L.i, costSP: L.c, regen: 1 / ni, full: true, minCyc: Math.max(MIN_CYCLE, ni), plus: ni, atk: at });
     if (k === 2) return z({ skillDPS: (10 * seg0(at, (el ? 2 : 1.8) * cs * mm, 'p') + seg0(at, 3 * cs * mm, 'p')) / 3.5, costSP: L.c, initSP: L.i, dur: 3.5, regen: 1, atk: at });
     return z({});
@@ -1266,8 +1274,8 @@ const SPEC = {
     return done((pre * Math.min(t0, T) + (t0 < T ? seg(AT(), el ? 1.70 : 1.55, 'a') : 0) + mid * tm + post * tp) / T, { t0, T });
   },
   '魔王': o => {
-    const { el, AT, seg } = o, T = 120, t0 = el ? 25 : 30, a = AT(); let on = 0; for (let t = t0; t < T; t += 70) on += Math.min(35, T - t);
-    return Object.assign(o.done(seg(a, el ? 2.6 : 2.2, 't') / 1.1 * on / T, { t0, T: 70 }), { atk: a });
+    const { el, AT, seg } = o, T = 120, rx = 1 + RE_X, t0 = Math.max(0, 35 - (el ? 10 : 5) - (_X.isp || 0)) / rx, a = AT(); let on = 0; for (let t = t0; t < T; t += 35 + 35 / rx) on += Math.min(35, T - t);
+    return Object.assign(o.done(seg(a, el ? 2.6 : 2.2, 't') * (3 + 3) / 6 * on / T, { t0, T: 35 + 35 / rx }), { atk: a });
   },
   '薇薇安娜': o => {
     const { el, k, L, AN, AT, seg, ni, base, done, nHit, normal, asp, iv0, cm, swp, eqG } = o; if (!L) return null;
@@ -1286,7 +1294,7 @@ const SPEC = {
   },
   '赫德雷': o => {
     const { L, k, AT, hit, ni, base } = o; if (k !== 2) return null;
-    const a = AT(L.A / 100); return base({ skillDPS: hit(a, 1, 'p') / ni + 200, initSP: L.i, costSP: L.c, dur: L.t, atk: a, regen: 1 });
+    const a = AT(L.A / 100); return base({ skillDPS: hit(a, 1, 'p') / ni + 200 * _dmgM, initSP: L.i, costSP: L.c, dur: L.t, atk: a, regen: 1 });
   },
   '怒潮凛冬': o => {
     const { s, el, k, L, AT, seg, ni, asp, iv0, base, done, normal, cm, swp, eqG } = o; if (!L) return null;
@@ -1296,7 +1304,9 @@ const SPEC = {
       const c = c5(L.c), r2 = rg + eqG, t1 = Math.max(0, c - L.i) / r2, t2 = t1 + 16, t3 = t2 + Math.max(0, c - swp) / r2, T = 120, sg = (p, q) => Math.max(0, Math.min(q, T) - Math.min(p, T)), u = L.A / 100;
       return done((normal * (sg(0, t1) + sg(t2, t3)) + seg(AT(u + cT), 1, 'p') / ni * sg(t1, t2) + seg(AT(2 * u + cT), 1, 'p') / ni * sg(t3, T)) / T, { t0: t1, T: t3 - t1 });
     }
-    const a = AT((el ? 0.80 : 0.65) + cT); return base({ extra: seg(a, el ? 2.1 : 1.9, 'p'), initSP: L.i, costSP: L.c, atk: a, regen: rg, full: true, minCyc: MIN_CYCLE });
+
+    const u3 = (el ? 0.80 : 0.65) + cT; let h5 = 0; for (let i = 0; i < 5; i++) h5 += seg(AT(u3 + 0.30 * i), el ? 2.1 : 1.9, 'p');
+    return base({ skillDPS: h5 / 9.2, dur: 9.2, initSP: L.i, costSP: L.c, atk: AT(u3 + 0.60), nh: 5, regen: rg });
   },
   '极光': o => {
     const { el, k, L, AT, seg, ni, asp, iv0, done, normal, cm, swp, eqG } = o; if (!L) return done(0.5 * normal);
@@ -1353,9 +1363,10 @@ const PAS = {
   '蕾缪安': { A: [0.10 * 100 / 120, 0.18 * 105 / 120], M: [1.18, 1.18], all: 1 },
   '摆渡人': { M: [1.09, 1.12] }, '森蚺': { M: [1.17, 1.17], G: [0.2, 0.2] }, '幽灵鲨': { M: [1, 1.1] }, '赫德雷': { M: [1.1, 1.1] }, '克莱门莎': { c: [[0.25, 1.5], [0.25, 1.5]] }, '至简': { c: [[0.30, 1.5], [0.30, 1.5]] },
   '陨星': { u: [[0.15, 0.6], [0.30, 0.6]], F: [0, 100] }, '迷迭香': { F: [175, 175], T: [[1, 0.5, 'p'], [2, 0.5, 'p']] }, '承曦格雷伊': { T: [[1, 0.5, 'p'], [2, 0.5, 'p']] }, '水月': { T: [[1, 0.5, 'a'], [1, 0.5, 'a']] },
-  '耀骑士临光': { R: [0.23, 0.31] }, '史尔特尔': { r: [22, 22] }, '霍尔海雅': { r: [0, 10] }, '隐德来希': { D: [250, 250] }, '深巡': { D: [90, 90] }, '余': { Q: [0.4, 0.4] }, '慕斯': { H: [1.13, 1.23] },
+  '耀骑士临光': { R: [0.23, 0.31] }, '史尔特尔': { r: [22, 22] }, '霍尔海雅': { r: [0, 10] }, '隐德来希': { D: [250, 250] }, '深巡': { D: [90, 90] }, '余': { Q: [0.4, 0.4] }, '慕斯': { H: [1.13, 1.23], S: [0, 8] },
+
   '薇薇安娜': { M: [1.18, 1.18], all: 1 },
-  'Mon3tr': { A: [0.09, 0.09], S: [9.9, 9.9] },
+  'Mon3tr': { A: [0.20, 0.20], S: [22, 22] },
 };
 const VV_IV = a => interval20(1.25, a, 3, 'S2');
 const GEN_OPS = [];
@@ -1367,7 +1378,7 @@ require('fs').readFileSync(__dirname + '/gen_ops.txt', 'utf8').split('\n').filte
   const op = { id, name: nm, gen: g, use: KEYS.slice(), extras: [{ id: 'kaz6' }, { id: 'sira6' }, { id: 'vic6' }], _sk: -1, selfNb: true,
     compute(s, d) {
       const el = s._ver ? 1 : 0, A = el ? g.Ae : g.An, iv0 = el ? g.ive : g.ivn, p = (key, z) => P[key] ? P[key][el] : z;
-      const sk = g.sk[op._sk], L = sk ? Object.assign({}, el ? (sk.l7 || sk.l4) : (sk.l4 || sk.l7)) : null;
+      const sk = g.sk[op._sk], L = sk ? Object.assign({}, el ? (sk.l7 || sk.l4) : (sk.l4 || sk.l7)) : null; if (L && _X.isp) L.i = Math.min(L.c, L.i + _X.isp);
       const asp = d.aspd + p('S', 0) + (L && L.I > 0 && L.S ? L.S : 0);
       const own = TRAIT311(nm, s, el) + p('A', 0), AN = A * (1 + d.nb + own), AT = x => A * (1 + d.atkBonus + own + (x || 0));
       const M = p('M', 1), X = p('X', 0), T = p('T', null), H = p('H', 1);
@@ -1383,7 +1394,7 @@ require('fs').readFileSync(__dirname + '/gen_ops.txt', 'utf8').split('\n').filte
       const dps0 = at => { const dd = nm === '棘刺' ? (/鳍/.test(_bossName) ? 140 : 280) : p('D', 0), q = p('Q', 0); return (dd ? applyRes(dd * _dmgM) : 0) + (q ? applyRes(at * q * _dmgM) : 0); };
       const noAtk = nm === '浊心斯卡蒂' || nm === '卡涅利安' || nm === '魔王' || g.heal;
       const nHit = noAtk ? 0 : hit(AN, 1, g.typ), normal = noAtk ? 0 : nHit / ni + dps0(AN);
-      const eqG = derive.eqRegen || 0, swp = swRet(state[id]);
+      const eqG = (derive.eqRegen || 0) + RE_X, swp = swRet(state[id]);
       const flat = { normalDPS: normal, skillDPS: normal, initSP: 0, costSP: 0, dur: 0, atk: AN, atkN: AN, ni };
       const done = (v, win) => Object.assign({}, flat, { normalDPS: v, skillDPS: v, win: win || null });
       const base = o => Object.assign({}, flat, o);
@@ -1396,11 +1407,12 @@ require('fs').readFileSync(__dirname + '/gen_ops.txt', 'utf8').split('\n').filte
       if (L.I > 0 && !L.t && !L.p) {
         if (!regen || !L.c) return flat;
         const ity = GEN_TY[L.y] || g.typ; if (g.heal && !L.y) return flat;
-        const auto = !sk.man, ta = auto && sk.rec === 'a' ? TIME_NEXT[nm + '|' + (op._sk + 1)] || 0 : 0, plus = (sk.rec === 't' && auto) || ta > 1 ? ni : 0;
+        const auto = !sk.man, ta = auto && sk.rec === 'a' ? [].concat(TIME_NEXT[nm + '|' + (op._sk + 1)] || 0).slice(-2)[el] || [].concat(TIME_NEXT[nm + '|' + (op._sk + 1)] || 0)[0] : 0, plus = (sk.rec === 't' && auto) || ta > 1 ? ni : 0;
         if (nm === '斥罪' && op._sk === 0) {
 
           const extN = seg0(sat, L.I / 100, 'a'), extE = seg0(sat, 1.8 * L.I / 100, 'a') + seg0(sat, 1.8, 'p') - nHit;
-          return base({ extra: Math.max(0, extN), extraE: Math.max(0, extE), niChain: 100 + asp >= 600 ? 0.275 : ni, costSP: L.c, atk: sat, regen, full: true, minCyc: ni, au: ni });
+          return base({ extra: Math.max(0, extN), extraE: Math.max(0, extE), niChain: iv0 * 100 / Math.max(10, Math.min(600, 100 + asp)),
+             costSP: L.c, atk: sat, regen, full: true, minCyc: ni, au: ni });
         }
         const w = ity === g.typ ? g.typ : ity;
         let ext = L.k * seg(sat, L.I / 100, w) + (L.x ? tail(sat, nm === '水月' ? (el ? 2.3 : 2) : 1) : 0);
@@ -1408,7 +1420,8 @@ require('fs').readFileSync(__dirname + '/gen_ops.txt', 'utf8').split('\n').filte
         if (L.x) ext -= nHit;
         return base({ extra: Math.max(0, ext), initSP: L.i, costSP: L.c, atk: sat, regen, full: true, minCyc: Math.max(sk.man ? Math.max(ni, MIN_CYCLE) : ni, L.W), plus, au: ta === 1 || (nm === '忍冬' && sk.rec === 'a') ? ni : 0, dotps: L.D ? genDmg(sat * L.D / 100, 'a') : 0, dotw: L.w });
       }
-      const siv = L.V ? interval20(L.V, asp + L.S, 3, 'S' + (op._sk + 1)) : interval20(Math.max(0.1, (iv0 + L.v) * L.M), asp + L.S, 3, 'S' + (op._sk + 1));
+      let siv = L.V ? interval20(L.V, asp + L.S, 3, 'S' + (op._sk + 1)) : interval20(Math.max(0.1, (iv0 + L.v) * L.M), asp + L.S, 3, 'S' + (op._sk + 1));
+      if (nm === '乌有' && op._sk === 1) siv = 3 / (1 / siv + 2 / interval20(iv0, asp, 3, 'S2'));
       const sty = GEN_TY[L.y] || g.typ;
       let sd = 0;
       if (!L.s && !(g.heal && !L.y)) {
@@ -1425,7 +1438,7 @@ require('fs').readFileSync(__dirname + '/gen_ops.txt', 'utf8').split('\n').filte
         const on = Math.min(T120, L.t); return done((sd * on + normal * (T120 - on)) / T120);
       }
       if (L.p && L.c) {
-        const rg = regen + (sk.rec === 'a' ? eqG : 0), t0 = Math.min(T120, Math.max(0, c5(L.c) - L.i) / (rg || 1));
+        const rg = regen + (sk.rec === 'a' ? eqG : RE_X), t0 = Math.min(T120, Math.max(0, c5(L.c) - L.i) / (rg || 1));
         const on = nm === '史尔特尔' ? Math.min(T120 - t0, el ? 34.5 : 33.5) : T120 - t0;
         return done((sd * on + normal * t0) / T120, { t0, T: T120 });
       }
@@ -1438,7 +1451,7 @@ require('fs').readFileSync(__dirname + '/gen_ops.txt', 'utf8').split('\n').filte
   OPS.push(op); GEN_OPS.push(op);
   state[id] = { x: { kaz6: false, sira6: false, vic6: false }, on: {}, swift: false, L: {} }; KEYS.forEach(kk => { state[id].on[kk] = false; state[id].L[kk] = 0; });
 });
-const TIME_NEXT = { '矩|1': 2, '夕|1': 2, '异客|1': 1, '水月|1': 2, '歌蕾蒂娅|1': 2, '复奏|1': 2, '瑕光|1': 2, '历阵锐枪芬|1': 2, '薇薇安娜|1': 2, '瑰盐|1': 1, '灰喉|1': 2, '霍尔海雅|1': 2, 'W|2': 1, '霜叶|1': 1, '星源|1': 2, '温蒂|1': 1 };
+const TIME_NEXT = { '灵知|1': 1, '矩|1': 2, '夕|1': 2, '异客|1': 1, '水月|1': 2, '歌蕾蒂娅|1': 2, '复奏|1': [1, 2], '瑕光|1': [1, 2], '历阵锐枪芬|1': [1, 2], '薇薇安娜|1': 2, '瑰盐|1': 1, '灰喉|1': [1, 2], '霍尔海雅|1': [1, 2], 'W|2': 1, '霜叶|1': 1, '星源|1': [1, 2], '温蒂|1': 1 };
 const GEN_FORCE = { '霍尔海雅': 0, '薇薇安娜': 1, '夏栎': 0 };
 const ALTS = {"x": 2, "qb": 2, "zy": 2, "sn": 2, "tl": 2, "vn": 3, "hj": 2, "hx": 2, "mf": 2};
 OPS.forEach(o => { if (!o.gen) { o.extras = (o.extras || []); if (o.id === 'zy') o.selfNb = true; } if (!(o.extras || []).some(e => e.id === 'i6')) o.extras = (o.extras || []).concat([{ id: 'i6', label: '6 伊比利亚（持续伤害 ×2）' }]); });
@@ -1458,4 +1471,4 @@ runCase = function (c) {
 };
 
 OPS.find(o=>o.id==="zh").extras.push({id:"burst"});
-return{run:c=>runCase(c),last:()=>runCase.lastCyc,brig:v=>{BRX=v},noArc:v=>{NO_ARC=v},xs:v=>{_X=v||{}},iv:(b,a,n)=>{const o=_ivN;_ivN=n;const v=interval20(b,a,3);_ivN=o;return v},resCut:v=>{RESCUT=v},cap:v=>{CAP=v},sk:v=>{if(v===null||v===undefined)delete _E.SK;else _E.SK=String(v)},lastSk:()=>runCase.lastSkill,seg:v=>{SEG_K=v},noN:v=>{NO_N=v},re:v=>{RE_X=v},hit:()=>{const v=HIT_M;HIT_M=0;return v},bone:n=>{BONE_X=n*.25},names:()=>OPS.map(o=>o.name)};})();
+return{run:c=>runCase(c),last:()=>runCase.lastCyc,brig:v=>{BRX=v},noArc:v=>{NO_ARC=v},xs:v=>{_X=v||{}},iv:(b,a,n)=>{const o=_ivN;_ivN=n;const v=interval20(b,a,3);_ivN=o;return v},resCut:v=>{RESCUT=v},cap:v=>{CAP=v},sk:v=>{if(v===null||v===undefined)delete _E.SK;else _E.SK=String(v)},lastSk:()=>runCase.lastSkill,seg:v=>{SEG_K=v},noN:v=>{NO_N=v},re:v=>{RE_X=v},hit:()=>{const v=HIT_M;HIT_M=0;return v},bone:n=>{BONE_X=n*.25},names:()=>OPS.map(o=>o.name),gen:()=>OPS.filter(o=>o.gen).map(o=>o.name)};})();

@@ -235,8 +235,19 @@ function turFace(k,boss,sp,qs){const r=4-(k/7|0),c=k%7+1,B=WALK[boss]?sp?[sp.p[0
 /* 没选首领时六个各算一遍再平均 */
 function evalTeam(units,C,detail,opt){if(C.boss)return evalOne(units,C,detail,opt);
   const r=BOSS.map(x=>evalOne(units,{...C,boss:x[0],bosses:[x]},detail,opt)),mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
-  if(!detail)return mean(r);r[0].out.forEach((o,i)=>{const z=r.map(x=>x.out[i]);o.v=mean(z.map(x=>x.v));if(o.reach===undefined)return;o.miss=BOSS.filter((b,j)=>!z[j].reach).map(b=>b[0]);o.reach=Math.max(...z.map(x=>x.reach||0));o.cl=mean(z.map(x=>x.cl===undefined?1:x.cl));o.bad=mean(z.map(x=>x.bad||0));o.avg=1});return{...r[0],tot:mean(r.map(x=>x.tot))}}
+  if(!detail)return mean(r);r[0].out.forEach((o,i)=>{const z=r.map(x=>x.out[i]);o.v=mean(z.map(x=>x.v));if(o.reach===undefined)return;o.miss=BOSS.filter((b,j)=>!z[j].reach).map(b=>b[0]);o.reach=Math.max(...z.map(x=>x.reach||0));o.cl=mean(z.map(x=>x.cl===undefined?1:x.cl));o.bad=mean(z.map(x=>x.bad||0));o.avg=1});return{...r[0],mech:mean(r.map(x=>x.mech||0)),tot:mean(r.map(x=>x.tot))}}
+/* 技能连够不够得着一起挑：引擎只按伤害挑，挑中的技能平时范围打不到首领时，把他别的技能也各算一遍，留他自己伤害最高的。平时范围就打得到的人，换技能不影响够不够得着，不用再试 */
+let EI=null;const SKF=new Set(['霍尔海雅','薇薇安娜','夏栎']);   // 固定用一个技能的人，和引擎里的一致
+const altSk=(u,C,no)=>{const m=u.sk!==undefined||u.n==='阿米娅'||SKF.has(u.n)?0:SKM[u.n]?SKM[u.n].length:(OPSG=OPSG||new Set(DPS.gen())).has(u.n)?(DATA.rs[u.n]||[]).length:0,o=[],key=u.n+(u.el?1:0),old=SKU[key],{wk,sp}=EI;
+  const pat=k=>{SKU[key]=skNo(u.n,k);const e=(t,p)=>t===2||t===1&&canOpen(u,1,C.boss,p)?t:0;return wk?wk.map(g=>e(pointReach(u,g.p).t,g.p)):[e(reachOf(u,C.boss,C.map,sp))]};
+  if(m>1){const p0=pat(no);if(p0.some(t=>t<2))for(let k=0;k<m;k++)if(k!==no&&pat(k).some((t,j)=>t>p0[j]))o.push(k)}   // 挑中的已经是伤害最高的，别的技能要更够得着才有得比
+  SKU[key]=old;return o};
 function evalOne(units,C,detail,opt){
+  let best=eval1(units,C,detail,opt);if(opt&&(opt.noReach||opt._sk))return best;
+  let I=EI;const same=i=>units.map((z,j)=>j).filter(j=>units[j].n===units[i].n&&!units[j].el===!units[i].el),todo=units.map((u,i)=>i).filter(i=>I.ks[i]>=0&&(I.wr?I.wr[i].some(t=>t<2):I.rch[i]<2)&&same(i)[0]===i);
+  for(const i of todo){const u=units[i],g=same(i),own=e=>g.reduce((a,j)=>a+(e.v[j]||0),0);EI=I;const ks=altSk(u,C,I.ks[i]);let bu=units,bv=own(I),bi=I;for(const k of ks){const us=units.map((z,j)=>g.includes(j)?{...z,sk:k}:z),v=eval1(us,C,detail,opt),w=own(EI);if(w>bv*(1+1e-9)){best=v;bu=us;bv=w;bi=EI}}units=bu;I=bi}
+  return best}
+function eval1(units,C,detail,opt){
   const noLuo=!!(opt&&opt.noLuo);   // 洛洛换掉了：不共享，6 名维多利亚恢复原效果（自己每件装备攻击 +40%，进阶 +80%）
   const n=units.length,ham=new Set();units.forEach(u=>u.eq.forEach(e=>HAMS.includes(e[0])&&ham.add(e[0])));
   const E=units.map(u=>fx(u,C,ham)),cov=units.map(covOf),isV=cov.map(c=>c.includes(VIC));
@@ -317,7 +328,8 @@ function evalOne(units,C,detail,opt){
     if(C.act('谢拉格')&&(C.cnt['谢拉格']||0)>=6)put(1,spans(25,25,20+.1*Ls+LAG));return no.map(x=>1-x)})();
   // 实际攻击力、攻速下用的技能和开头假设的不同（范围或开技能条件也不同），或鳍身上有寒冷：带着新值重算一遍
   if(!(opt&&opt._sk)){const ks=units.map((u,i)=>T[i].zero?skOf(u.n,u.el):skNo(u.n,T[i].base.h(near(GA,R[i].A),near(GS,R[i].S)))),cd=C.boss==='鳍'&&coldT?mean(coldT):0;
-    if(cd>.02||units.some((u,i)=>!skSame(u.n,ks[i],skOf(u.n,u.el))))return evalOne(units,C,detail,{...(opt||{}),_sk:ks,_cold:cd})}
+    if(cd>.02||units.some((u,i)=>!skSame(u.n,ks[i],skOf(u.n,u.el))))return eval1(units,C,detail,{...(opt||{}),_sk:ks,_cold:cd})}
+  EI={wk,rch,wr,sp,ks:units.map((u,i)=>T[i].zero?-1:T[i].base.h(near(GA,R[i].A),near(GS,R[i].S)))};
   let cold=1;if(C.act('谢拉格'))cold=(1.25+mean(coldT)*(.1+.01*Ls))/(1.35+.01*Ls);   // 引擎按全程寒冷算，这里折回来
   // 脆弱：凛御银灰 3 技能期间 20%（精锐 25%，不给自己）、铃兰停顿到的时候 23%（3 技能翻到 1.4/1.7 倍）、溯光星源 16%（前 7 秒 12%，满潜能各多 2%）、灵知 27%（首领寒冷时）。同一时刻取最高的
   const vul=[];units.forEach((u,i)=>{if(!rch[i])return;const w=winOf(u,C.j5),op=open[i]!==null;
@@ -358,10 +370,11 @@ function evalOne(units,C,detail,opt){
     const cm=xm*r.M*(isV[i]&&E[i].n&&C.vicOn&&tmpV?(1.25+.008*L9(Lv+tmpV))/(1.25+.008*Lv):1)*(C.boss==='铳'?.2:1),cb=burn&&t.burn?1:0,cs=Math.min(500,S),bm=r.bot.reduce((p,x)=>p*(1+x[0]*x[1]),1);
     const cq=q=>(cb?burn:0)*capLeft(t,A,cs,cm*q*bm,r.bone,cb)+(1-(cb?burn:0))*capLeft(t,A,cs,cm*q,r.bone,0),hw=C.boss==='械'&&u.cell%7+1<=ARM.col?ARM.half*.5/(1-ARM.half*.5):0;
     const cl=hw?cq(1)*(1-hw)+cq(.5)*hw:cq(1);v*=cl;   // 械减半的那段时间，单段也只有一半
-    const tr=burn&&t.burn?t.tr*(1-burn)+t.trb*burn:t.tr||0,ex=Math.min(1-tr,(t.ex||0)*(1-bx)+bx);tot+=v;pend.push({o:out.length,v,v0:mf>0?v/mf:v,tr,ex,bel:u.n==='贝洛内'});if(detail)out.push({sk:skNo(u.n,t.base.h(near(GA,A),near(GS,S))),mf,cl,v,r,A,S,burn,up:up[i],bad,ling:!!ling,reach:rch[i]})});
+    const tr=burn&&t.burn?t.tr*(1-burn)+t.trb*burn:t.tr||0,ex=Math.min(1-tr,(t.ex||0)*(1-bx)+bx);tot+=v;pend.push({i,o:out.length,v,v0:mf>0?v/mf:v,tr,ex,bel:u.n==='贝洛内'});if(detail)out.push({sk:skNo(u.n,t.base.h(near(GA,A),near(GS,S))),mf,cl,v,r,A,S,burn,up:up[i],bad,ling:!!ling,reach:rch[i]})});
   if(!(opt&&opt.noHp)&&C.boss&&tot>0){   // 跟着首领血量变的：胄剩 20% 以下物理法术减半；管剩一半以下闪避 10%；茧掉到 75%、50%、25% 时各闪避 80% 15 秒（还在闪避时又掉一条线，不延长）；贝洛内的天赋。附加伤害跟着主伤害一起被闪，自己还要再闪一次
     const H=HP[C.boss]*(opt&&opt.hpx||1),a=[0,0,0],z=[0,0,0];for(const p of pend){const q=p.bel?z:a;q[0]+=p.v*p.tr;q[1]+=p.v*(1-p.tr-p.ex);q[2]+=p.v*p.ex}
     let h=1,q=1,end=-1,ln=[.75,.5,.25],w=0,s1=0,s2=0,b0=0,b1=0,b2=0;for(let t=0;t<117&&(h>0||opt&&opt.lock);t+=.25){if(C.boss==='胄')q=h<=.2?.5:1;else if(C.boss==='管')q=h<=.5?.9:1;else if(C.boss==='茧'){if(t>=end)q=1;while(ln.length&&h<=ln[0]){ln.shift();if(q===1){q=.2;end=t+15}}}
       const q2=C.boss==='胄'?q:q*q,m=1+.36*Math.min(1,(1-Math.max(0,h))/.8);w++;s1+=q;s2+=q2;b0+=m;b1+=m*q;b2+=m*q2;h-=.25*(a[0]+a[1]*q+a[2]*q2+m*(z[0]+z[1]*q+z[2]*q2))/H}
     tot=0;for(const p of pend){if(p.bel)p.bz=b0/w;p.v*=p.bel?(p.tr*b0+(1-p.tr-p.ex)*b1+p.ex*b2)/w:p.tr+((1-p.tr-p.ex)*s1+p.ex*s2)/w;tot+=p.v;if(detail)out[p.o].v=p.v}}
+  EI.v=[];for(const p of pend)EI.v[p.i]=p.v;
   return detail?{tot,mech:pend.length&&C.boss&&!walk?1-tot/pend.reduce((a,p)=>a+p.v0*(p.bz||1),0):0,out,burn,core,gs,crash,sp,face:faces(units,C.boss,C.map,sp,mq),...(mm?{cf:units.map(u=>u.n==='莫菲丝'?cf(u):0)}:{})}:tot}

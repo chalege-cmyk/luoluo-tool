@@ -133,8 +133,8 @@ const nearP=(k,[r,c])=>Math.hypot(4-(k/7|0)-r,k%7+1-c)<=1.75,nearBoss=(k,boss)=>
 const NOBLK={水月:1,伊桑:1};
 function stopAt(gs,map,units){const P=DATA.path[map||'m09'];let q=[2,8];for(const p of P){const k=(4-p[0])*7+p[1]-1,u=units.find(x=>x.cell===k&&!NOBLK[x.n]),g=!u&&gs.includes(k);if(u||g)return{k,by:u?u.n:'影子',p:[(q[0]+p[0])/2,(q[1]+p[1])/2]};q=p}return null}
 /* 场上不止一个莫菲丝。游戏效果数据：影子各出各的、上限各算各的；自己的影子倒下，撞击算自己的；自己打倒的必定重生，别人打倒的 68% 重生。
-   没有数据、也没模拟过：别的莫菲丝的溅射打不打得到这只影子、几个人的撞击同时打首领叠不叠。
-   所以保守算：一格影子位同时只有一只影子，几个人都能出到这格就平分；不算互相打倒对方影子的好处；分不到的那部分时间没有撞击。
+   本地战斗模拟 3 局（两个莫菲丝，打管、械）：每人只打自己的影子，打不到对方的；撞击各算各的，不打折；排在前面的先上场、先开技能，把他够得着的影子格全占了，后面的人只能用剩下的格。
+   所以按名单先后占格：前面的人占掉首领旁边他能出影子的格，后面的人没有剩格就没有撞击。
    返回 gs 影子格、sp 会走的首领停在哪、face 每个莫菲丝的朝向、f 每个莫菲丝有撞击的时间占比 */
 function multiMo(units,M,boss,map,tur,noGhost,noStop){const P=DATA.path[map||'m09'],walk=WALK[boss],face=new Map(M.map(u=>[u,u.dir||0]));let sp=null;
   const G=M.map(u=>noGhost?[[],[],[],[]]:walk?[0,1,2,3].map(q=>ghosts(units,boss,map,tur,q,u)):Array(4).fill(ghosts(units,boss,map,tur,0,u)));
@@ -149,7 +149,7 @@ function multiMo(units,M,boss,map,tur,noGhost,noStop){const P=DATA.path[map||'m0
       if(by||c.some(x=>x.c)){const v=c.reduce((a,x)=>a+x.r,0);if(v>best){best=v;sp=s;pick=c.map(x=>x.q)}}
       if(by)break;seen.push(k)}}
   const own=M.map((u,i)=>{face.set(u,pick[i]);return G[i][pick[i]]||[]}),near=k=>sp?nearP(k,sp.p):!walk&&nearBoss(k,boss),hit=M.map(u=>walk?!!sp&&pointReach(u,sp.p,face.get(u)).t>0:boxReach(u,boss).t>0);
-  const f=new Map(M.map((u,i)=>[u,hit[i]?Math.min(1,own[i].filter(near).reduce((a,k)=>a+1/own.filter((o,j)=>hit[j]&&o.includes(k)).length,0)):0]));
+  const took=new Set(),f=new Map(M.map((u,i)=>{const mine=hit[i]?own[i].filter(k=>near(k)&&!took.has(k)):[];mine.forEach(k=>took.add(k));return[u,mine.length?1:0]}));
   return{gs:[...new Set(own.flat())],sp,face,f}}
 /* 减伤：鳍没被挡住时有护盾，只吃 3 成伤害（游戏数据），挡住就没了。铳有小车连着时只吃 2 成；打小车的伤害差不多全传给另一只铳，不算在挡住的这只上。*/
 /* 两种减伤都只减物理和法术，真实伤害、元素伤害照吃（游戏效果数据）。tr 是这个人真实、元素伤害占几成。元素伤害要靠灼燃爆发，爆发靠伤害攒，铳只吃 2 成，按少一半算（3 局里烛煌反推） */

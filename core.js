@@ -244,7 +244,7 @@ const altSk=(u,C)=>{const gen=!SKM[u.n]&&(OPSG=OPSG||new Set(DPS.gen())).has(u.n
   SKU[key]=old;return o};
 function evalOne(units,C,detail,opt){
   // 找最优要算几万次：同一个人同一格同样装备，挑过一次就记住，不再重挑；最后显示的结果照样全部重挑
-  const mem=opt&&opt.reach?opt.skm=opt.skm||new Map():null,mk=u=>C.boss+u.n+(u.el?1:0)+'/'+u.cell+u.eq.map(e=>e[0]+(e[1]?1:0)).sort(),old=mem&&units.map(u=>mem.get(mk(u)));
+  const mem=opt&&opt.skm||null,mk=u=>C.boss+u.n+(u.el?1:0)+'/'+u.cell+u.eq.map(e=>e[0]+(e[1]?1:0)).sort(),old=mem&&units.map(u=>mem.get(mk(u)));
   if(mem)units=units.map((u,i)=>old[i]>-9&&old[i]!==null?{...u,sk:old[i]}:u);
   let best=eval1(units,C,detail,opt);if(opt&&(opt.noReach||opt._sk))return best;
   let I=EI;const same=i=>units.map((z,j)=>j).filter(j=>units[j].n===units[i].n&&!units[j].el===!units[i].el),todo=units.map((u,i)=>i).filter(i=>I.ks[i]!==null&&!(old&&old[i]!==undefined)&&same(i)[0]===i);

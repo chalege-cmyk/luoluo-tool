@@ -2,7 +2,7 @@
 const val=(units,inp,detail)=>evalTeam(units,ctx(units,inp.L,inp.boss,inp.map),detail,inp);
 function optimize(inp,ms,seed){
   let s=seed||7;const rnd=()=>((s=Math.imul(s^s>>>15,1|s),s^=s+Math.imul(s^s>>>7,61|s),(s^s>>>14)>>>0)/4294967296);
-  const RI={...inp,reach:1};const U0=inp.units.map(({dir,...u})=>({...u,eq:u.eq.map(e=>[...e])}));   // 推荐的摆法不沿用手动朝向，一律自动
+  const RI={...inp,reach:1,skm:new Map()};const U0=inp.units.map(({dir,...u})=>({...u,eq:u.eq.map(e=>[...e])}));   // 推荐的摆法不沿用手动朝向，一律自动
   const n=U0.length;if(!n)return null;
   const slots=[],fixed=U0.map(u=>inp.lockEq?u.eq.filter(e=>e[0]):[]);
   U0.forEach((u,i)=>{const mv=inp.lockEq?[]:u.eq.filter(e=>e[0]);for(let k=0;k<2-fixed[i].length;k++)slots.push([i,mv[k]||null])});
@@ -36,17 +36,19 @@ function optimize(inp,ms,seed){
   const left=[];slots.forEach((x,k)=>{if(x[0]<0&&bi[k])left.push(bi[k])});
   return{units,bag:left,ev}}
 /* 再来一件装备：给谁、涨多少（位置和已有装备不动）。返回按涨幅排序 */
-function nextItems(units,inp){const b=val(units,inp),r=[];
+/* 先粗排（每人记住挑过的技能），再把前 10 名重算准 */
+const fine=(r,units,inp,b,put)=>r.sort((x,y)=>y.g-x.g).slice(0,10).map(m=>({...m,g:val(units.map((x,j)=>j===m.to?{...x,eq:put(x.eq,m)}:x),inp)-b})).filter(m=>m.g>b*.001).sort((x,y)=>y.g-x.g);
+function nextItems(units,inp0){const b=val(units,inp0),r=[],inp={...inp0,skm:new Map()};
   for(const n in EQ){if(n==='其他装备'||EQ[n][0].tf)continue;const adv=!!EQ[n][1];let m=null;
     units.forEach((u,i)=>{if(u.eq.length>=2)return;const t=units.map((x,j)=>j===i?{...x,eq:[...x.eq,[n,adv]]}:x);const g=val(t,inp)-b;if(!m||g>m.g)m={n,adv,g,to:i}});
     if(m&&m.g>b*.001)r.push(m)}
-  return r.sort((a,b)=>b.g-a.g)}
+  return fine(r,units,inp0,b,(eq,m)=>[...eq,[m.n,m.adv]])}
 /* 满格时：把哪件换掉最赚 */
-function swapItems(units,inp){const b=val(units,inp),r=[];
+function swapItems(units,inp0){const b=val(units,inp0),r=[],inp={...inp0,skm:new Map()};
   for(const n in EQ){if(n==='其他装备'||EQ[n][0].tf)continue;const adv=!!EQ[n][1];let m=null;
-    units.forEach((u,i)=>u.eq.forEach((e,k)=>{if(e[0]==='变形同构体'||(e[0]===n&&!!e[1]===adv))return;const t=units.map((x,j)=>j===i?{...x,eq:x.eq.map((y,q)=>q===k?[n,adv]:y)}:x);const g=val(t,inp)-b;if(!m||g>m.g)m={n,adv,g,to:i,out:e}}));
+    units.forEach((u,i)=>u.eq.forEach((e,k)=>{if(e[0]==='变形同构体'||(e[0]===n&&!!e[1]===adv))return;const t=units.map((x,j)=>j===i?{...x,eq:x.eq.map((y,q)=>q===k?[n,adv]:y)}:x);const g=val(t,inp)-b;if(!m||g>m.g)m={n,adv,g,to:i,out:e,k}}));
     if(m&&m.g>b*.001)r.push(m)}
-  return r.sort((a,b)=>b.g-a.g)}
+  return fine(r,units,inp0,b,(eq,m)=>eq.map((y,q)=>q===m.k?[m.n,m.adv]:y))}
 
 /* 转职给谁：场上还不是维多利亚的人，换成 同构体 + 一把维式重锤 后全队涨多少。已有锤子就留着用 */
 function convList(units,inp){const b=val(units,inp),r=[];

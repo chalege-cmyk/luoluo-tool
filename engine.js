@@ -250,7 +250,7 @@ const OPS = [
     extras: [{ id: 'kaz6', label: '6 卡西米尔（攻击附带 65% 真伤）' }, { id: 'sira6', label: '6 叙拉古（异常每秒真伤 800+10×层）' }, { id: 'vic6', label: '6 维多利亚（每件装备 +40% 攻）' }],
     compute(s, d) {
       const atk = (VER['贝洛内'] ? VER['贝洛内'][s._ver ? 'elite' : 'init'].atk : 616) * (1 + (TRN && !s._ver ? 0.01 : 0.02) * Math.floor((s.sira + s.assault) / (V311 ? 2 : 3)) + d.atkBonus);
-      const aspd = 10 + (25 + 0.8 * s.sira);
+      const aspd = 10;
       const si = interval20(0.78, d.aspd + aspd + SV(40, 60), 3);
       const ni = interval20(0.78, d.aspd + aspd, 3);
       const hits = Math.floor(18 / si);

@@ -1414,4 +1414,4 @@ runCase = function (c) {
 };
 
 OPS.find(o=>o.id==="zh").extras.push({id:"burst"});
-return{run:c=>runCase(c),last:()=>runCase.lastCyc,resCut:v=>{RESCUT=v},bone:n=>{BONE_X=n*.25},names:()=>OPS.map(o=>o.name)};})();
+return{run:c=>runCase(c),last:()=>runCase.lastCyc,lastSk:()=>runCase.lastSkill,resCut:v=>{RESCUT=v},bone:n=>{BONE_X=n*.25},names:()=>OPS.map(o=>o.name)};})();

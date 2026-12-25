@@ -642,9 +642,10 @@ const WEB_OPS = [
       const _r = { normalDPS: 0, skillDPS: ((applyDef(atk * SV(1.25, 1.50) * d.dmgMult)) + tr + arcExtra(2, atk)) * hits / 26,
         initSP: tri ? 20 : 15, costSP: tri ? 45 : 50, dur: 26, atk, nh: hits };
       if (R12 && kz > 0) {
-        const _cm = byId('j5').checked ? 0.7 : 1, _c = _r.costSP * _cm, _t0 = Math.max(0, _c - _r.initSP), _T = 26 + _c; let _tot = 0, _late = 0;
-        for (let t = _t0; t < 120; t += _T) { _tot += Math.min(26, 120 - t); _late += Math.max(0, Math.min(t + 26, 120) - Math.max(t, 100)); }
-        if (_tot > 0 && _late > 0) _r.skillDPS *= 1 - _late / _tot * (1 - (base - Math.floor(kz / 5) * (tri ? 20 : 10)) / base);
+
+        const _cm = byId('j5').checked ? 0.7 : 1, _c = _r.costSP * _cm, _t0 = Math.max(0, _c - _r.initSP - 6), _T = 26 + _c, _w = (base - Math.floor(kz / 5) * (tri ? 20 : 10)) / base; let _eff = 0;
+        for (let t = _t0; t < 120; t += _T) { const _e = Math.min(t + 26, 120), _g = Math.max(0, Math.min(_e, 102) - t); _eff += _g + (_e - t - _g) * _w; }
+        _r.skillDPS *= (_eff / 120) / (26 / _T);
       }
       return _r;
     },

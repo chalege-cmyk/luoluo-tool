@@ -236,20 +236,18 @@ function turFace(k,boss,sp,qs){const r=4-(k/7|0),c=k%7+1,B=WALK[boss]?sp?[sp.p[0
 function evalTeam(units,C,detail,opt){if(C.boss)return evalOne(units,C,detail,opt);
   const r=BOSS.map(x=>evalOne(units,{...C,boss:x[0],bosses:[x]},detail,opt)),mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
   if(!detail)return mean(r);r[0].out.forEach((o,i)=>{const z=r.map(x=>x.out[i]);o.v=mean(z.map(x=>x.v));if(o.reach===undefined)return;o.miss=BOSS.filter((b,j)=>!z[j].reach).map(b=>b[0]);o.reach=Math.max(...z.map(x=>x.reach||0));o.cl=mean(z.map(x=>x.cl===undefined?1:x.cl));o.bad=mean(z.map(x=>x.bad||0));o.avg=1});return{...r[0],mech:mean(r.map(x=>x.mech||0)),tot:mean(r.map(x=>x.tot))}}
-/* 技能连够不够得着一起挑：引擎只按伤害挑，挑中的技能平时范围打不到首领时，把他别的技能也各算一遍，留他自己伤害最高的。平时范围就打得到的人，换技能不影响够不够得着，不用再试 */
+/* 每个人固定一个技能从头算到尾，留他自己伤害最高的。引擎的表是一格一格按当时的攻击攻速挑技能，减速的时候会换一个，混着用会比哪个技能都高；够不够得着也得跟着技能一起算 */
 let EI=null;const SKF=new Set(['霍尔海雅','薇薇安娜','夏栎']);   // 固定用一个技能的人，和引擎里的一致
-const altSk=(u,C,no)=>{const m=u.sk!==undefined||u.n==='阿米娅'||SKF.has(u.n)?0:SKM[u.n]?SKM[u.n].length:(OPSG=OPSG||new Set(DPS.gen())).has(u.n)?(DATA.rs[u.n]||[]).length:0,o=[],key=u.n+(u.el?1:0),old=SKU[key],{wk,sp}=EI;
-  const pat=k=>{SKU[key]=skNo(u.n,k);const e=(t,p)=>t===2||t===1&&canOpen(u,1,C.boss,p)?t:0;return wk?wk.map(g=>e(pointReach(u,g.p).t,g.p)):[e(reachOf(u,C.boss,C.map,sp))]};
-  // 挑中的平时范围全程够得着，换技能不会更高。有一段够不着：别的技能要更够得着才试。只有技能期够得着、或者是莫菲丝（影子跟着技能变）：每个技能都固定住重算一遍
-  if(m>1){const p0=pat(no),mo=u.n==='莫菲丝',one=p0.some(t=>t===1);if(mo||p0.some(t=>t<2))for(let k=0;k<m;k++){const p=pat(k);if(mo||one?p.some(t=>t>0):k!==no&&p.some((t,j)=>t>p0[j]))o.push(k)}o.all=mo||one}
+const altSk=(u,C)=>{const gen=!SKM[u.n]&&(OPSG=OPSG||new Set(DPS.gen())).has(u.n),m=u.sk!==undefined||u.n==='阿米娅'||SKF.has(u.n)?0:SKM[u.n]?SKM[u.n].length:gen?(DATA.rs[u.n]||[]).length:0,o=[],key=u.n+(u.el?1:0),old=SKU[key],{wk,sp}=EI;if(m<2)return o;
+  for(let k=gen?-1:0;k<m;k++){SKU[key]=skNo(u.n,k);if(wk?wk.some(g=>{const t=pointReach(u,g.p).t;return t===2||t===1&&k>=0&&canOpen(u,1,C.boss,g.p)}):(t=>t===2||t===1&&k>=0&&canOpen(u,1,C.boss))(reachOf(u,C.boss,C.map,sp)))o.push(k)}   // −1 = 不开技能，只普攻
   SKU[key]=old;return o};
 function evalOne(units,C,detail,opt){
   // 找最优要算几万次：同一个人同一格同样装备，挑过一次就记住，不再重挑；最后显示的结果照样全部重挑
   const mem=opt&&opt.reach?opt.skm=opt.skm||new Map():null,mk=u=>C.boss+u.n+(u.el?1:0)+'/'+u.cell+u.eq.map(e=>e[0]+(e[1]?1:0)).sort(),old=mem&&units.map(u=>mem.get(mk(u)));
-  if(mem)units=units.map((u,i)=>old[i]>=0?{...u,sk:old[i]}:u);
+  if(mem)units=units.map((u,i)=>old[i]>-9&&old[i]!==null?{...u,sk:old[i]}:u);
   let best=eval1(units,C,detail,opt);if(opt&&(opt.noReach||opt._sk))return best;
-  let I=EI;const same=i=>units.map((z,j)=>j).filter(j=>units[j].n===units[i].n&&!units[j].el===!units[i].el),todo=units.map((u,i)=>i).filter(i=>I.ks[i]>=0&&!(old&&old[i]!==undefined)&&(units[i].n==='莫菲丝'||(I.wr?I.wr[i].some(t=>t<2):I.rch[i]<2))&&same(i)[0]===i);
-  for(const i of todo){const u=units[i],g=same(i),own=e=>g.reduce((a,j)=>a+(e.v[j]||0),0);EI=I;const ks=altSk(u,C,I.ks[i]);let bu=units,bv=ks.all&&ks.length?-1:own(I),bi=I;for(const k of ks){const us=units.map((z,j)=>g.includes(j)?{...z,sk:k}:z),v=eval1(us,C,detail,opt),w=own(EI);if(w>bv*(1+1e-9)){best=v;bu=us;bv=w;bi=EI}}units=bu;I=bi;if(mem)for(const j of g)mem.set(mk(units[j]),units[j].sk===undefined?-1:units[j].sk)}
+  let I=EI;const same=i=>units.map((z,j)=>j).filter(j=>units[j].n===units[i].n&&!units[j].el===!units[i].el),todo=units.map((u,i)=>i).filter(i=>I.ks[i]!==null&&!(old&&old[i]!==undefined)&&same(i)[0]===i);
+  for(const i of todo){const u=units[i],g=same(i),own=e=>g.reduce((a,j)=>a+(e.v[j]||0),0);EI=I;const ks=altSk(u,C);let bu=units,bv=ks.length?-1:own(I),bi=I;for(const k of ks){const us=units.map((z,j)=>g.includes(j)?{...z,sk:k}:z),v=eval1(us,C,detail,opt),w=own(EI);if(w>bv*(1+1e-9)){best=v;bu=us;bv=w;bi=EI}}units=bu;I=bi;if(mem)for(const j of g)mem.set(mk(units[j]),units[j].sk===undefined?null:units[j].sk)}
   return best}
 function eval1(units,C,detail,opt){
   const noLuo=!!(opt&&opt.noLuo);   // 洛洛换掉了：不共享，6 名维多利亚恢复原效果（自己每件装备攻击 +40%，进阶 +80%）
@@ -333,7 +331,7 @@ function eval1(units,C,detail,opt){
   // 实际攻击力、攻速下用的技能和开头假设的不同（范围或开技能条件也不同），或鳍身上有寒冷：带着新值重算一遍
   if(!(opt&&opt._sk)){const ks=units.map((u,i)=>T[i].zero?skOf(u.n,u.el):skNo(u.n,T[i].base.h(near(GA,R[i].A),near(GS,R[i].S)))),cd=C.boss==='鳍'&&coldT?mean(coldT):0;
     if(cd>.02||units.some((u,i)=>!skSame(u.n,ks[i],skOf(u.n,u.el))))return eval1(units,C,detail,{...(opt||{}),_sk:ks,_cold:cd})}
-  EI={wk,rch,wr,sp,ks:units.map((u,i)=>T[i].zero?-1:T[i].base.h(near(GA,R[i].A),near(GS,R[i].S)))};
+  EI={wk,rch,wr,sp,ks:units.map((u,i)=>T[i].zero?null:T[i].base.h(near(GA,R[i].A),near(GS,R[i].S)))};
   let cold=1;if(C.act('谢拉格'))cold=(1.25+mean(coldT)*(.1+.01*Ls))/(1.35+.01*Ls);   // 引擎按全程寒冷算，这里折回来
   // 脆弱：凛御银灰 3 技能期间 20%（精锐 25%，不给自己）、铃兰停顿到的时候 23%（3 技能翻到 1.4/1.7 倍）、溯光星源 16%（前 7 秒 12%，满潜能各多 2%）、灵知 27%（首领寒冷时）。同一时刻取最高的
   const vul=[];units.forEach((u,i)=>{if(!rch[i])return;const w=winOf(u,C.j5),op=open[i]!==null;
@@ -364,7 +362,7 @@ function eval1(units,C,detail,opt){
     const vm0=v;if(C.boss==='械'){const h=col<=ARM.col?ARM.half:0;v=(1-bad-h)*v+h*.5*v+(bad?bad*at(Math.max(-100,S-100)):0)}
     else if(C.boss==='茧')v=(67*v+50*at(Math.max(-100,S-50)))/117;   // 酸雨：28–53 秒、83–108 秒攻速 −50
     const mf=vm0>0?v/vm0:1;
-    const only=p=>canOpen(u,1,C.boss,p)?t.ratio('n',A,Math.min(500,S),0,0):0;   // 平时够不着、技能范围够得着：开得出技能的人只算技能期的伤害
+    const only=p=>u.sk!==-1&&canOpen(u,1,C.boss,p)?t.ratio('n',A,Math.min(500,S),0,0):0;   // 平时够不着、技能范围够得着：开得出技能的人只算技能期的伤害
     if(walk){const tr=burn&&t.burn?t.tr*(1-burn)+t.trb*burn:t.tr;let w=0;wk.forEach((g,j)=>{const c=C.boss==='铳'?.2:g.b?1:.3,x=wr[i][j];w+=g.dt*(c+(1-c)*(tr||0))*(x===2?1:x===1?only(g.p):0)});v*=w/117}
     else if(rch[i]<2)v*=rch[i]?only():0;
     v*=r.M;if(r.re&&t.cyc.T>8)v*=t.ratio('r',A,Math.min(500,S),Math.round(r.re*20)/20,0);

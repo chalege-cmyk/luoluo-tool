@@ -104,7 +104,7 @@ main[data-p=fill] #res,main[data-p=res] #fill{display:none}
 <section><h2>盟约层数</h2><div class="L" id="Ls"></div></section>
 <section><h2>背包里没装的装备</h2><div class="row" id="bag"></div></section>
 <details><summary>怎么算的，准不准</summary>
-<p><b>准不准：</b>适合比较哪种摆法更好，别当实战秒伤。这一版只用游戏数据里的规则算，去掉了以前照模拟结果凑的所有系数，所以有些误差比上一版大。用本地战斗模拟核对：打“械”的 18 种洛洛摆法，总伤害平均差 16%，多数偏低，两种摆法谁高谁低 28 对排对 26 对；另外 28 套阵容各打六个首领，平均差是械 8%、管 3%、胄 3%、茧 5%、铳 13%、鳍 34%（鳍多数偏低，原因见下面“铳和鳍”）。本地战斗模拟不是官方工具，也不等于实战。每个干员按伤害最高的技能算，比如水灯心按 2 技能，你带别的技能会更低。攻击范围也按那个技能的算；那个技能够不着首领、别的技能够得着，就换成够得着的里面伤害最高的。点人能看到是第几个。治疗为主的干员和遥不算伤害；镜匠只算物理部分，他的元素损伤没算。</p>
+<p><b>准不准：</b>适合比较哪种摆法更好，别当实战秒伤。这一版只用游戏数据里的规则算，去掉了以前照模拟结果凑的所有系数，所以有些误差比上一版大。用本地战斗模拟核对：打“械”的 18 种洛洛摆法，总伤害平均差 17%，多数偏低，两种摆法谁高谁低 28 对排对 26 对；另外 28 套阵容各打六个首领，平均差是械 8%、管 3%、胄 3%、茧 5%、铳 13%、鳍 34%（鳍多数偏低，原因见下面“铳和鳍”）。本地战斗模拟不是官方工具，也不等于实战。每个干员按伤害最高的技能算，比如水灯心按 2 技能，你带别的技能会更低。攻击范围也按那个技能的算；那个技能够不着首领、别的技能够得着，就换成算下来伤害最高的。点人能看到是第几个。治疗为主的干员和遥不算伤害；镜匠只算物理部分，他的元素损伤没算。</p>
 <p><b>共享：</b>场上有 6 名不同的维多利亚时，带装备的维多利亚开技能后，周围 8 格的人都吃到他的装备。治疗技能要有人受伤才开得出，凯瑟琳的 1 技能是被动，这些人按给不出去算。</p>
 <p><b>手套：</b>挨打就失效，所以只有左边 3 列吃得到，第 4 列往右按没有算。近战不吃。</p>
 <p><b>转职：</b>变形同构体加另一件装备，多算一个盟约。维式重锤转维多利亚，算进 6 名，也会共享。</p>
@@ -127,7 +127,7 @@ main[data-p=fill] #res,main[data-p=res] #fill{display:none}
 </main>
 <div id="dock"><button data-pg="fill">填阵容</button><button data-pg="res">看结果</button><button class="pri" data-go>算出最优分法</button></div>
 <dialog id="dlg" aria-labelledby="dt"><div class="sh"><div class="row"><h2 id="dt"></h2><button id="dx">完成</button></div><div id="dh"></div></div><div class="sb" id="db"></div></dialog>
-<script src="data.js?v=a7fa8adc"></script><script src="core.js?v=a7fa8adc"></script>
+<script src="data.js?v=f44100bc"></script><script src="core.js?v=f44100bc"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),KEYS='luoluo-tool-1',cp=o=>JSON.parse(JSON.stringify(o));
 const SH={涤火杰西卡:'涤火','维娜·维多利亚':'维娜',隐德来希:'隐德'},sn=n=>SH[n]||n.replace(/^.*[·.]/,'').slice(0,3);
@@ -172,7 +172,7 @@ const free=n=>{const u=new Set([...S.units.map(x=>x.cell),...(S.tur||[]).map(t=>
 function save(){try{localStorage.setItem(KEYS,JSON.stringify(S))}catch(e){}}
 function edit(f){hist.push(cp(S));if(hist.length>50)hist.shift();note='';f();changed()}
 function changed(){rid++;R={};NX={};view='now';sel=tsel=null;if(S.tur)S.tur.forEach((t,j)=>{if(t&&(!turOk(t.c)||S.units.some(u=>u.cell===t.c)))setTur(j,null)});save();draw();clearTimeout(timer);timer=setTimeout(()=>ask('now'),120)}
-function spawn(){try{W=new Worker('worker.js?v=a7fa8adc')}catch(e){err='这个浏览器跑不了计算，换 Chrome 或 Safari 再试。';return}
+function spawn(){try{W=new Worker('worker.js?v=f44100bc')}catch(e){err='这个浏览器跑不了计算，换 Chrome 或 Safari 再试。';return}
   W.onmessage=e=>{const m=e.data;if(m.id!==rid)return;if(m.err){err='计算出错：'+m.err;busy=false}
     for(const k of['now','keep','all'])if(m[k])R[k]=m[k];if(m.next)NX[m.nx]=m.next;
     if(m.keep&&view==='now')view='keep';if(m.end)busy=false;$('pg').hidden=!busy;draw(true)};

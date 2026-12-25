@@ -240,12 +240,16 @@ function evalTeam(units,C,detail,opt){if(C.boss)return evalOne(units,C,detail,op
 let EI=null;const SKF=new Set(['霍尔海雅','薇薇安娜','夏栎']);   // 固定用一个技能的人，和引擎里的一致
 const altSk=(u,C,no)=>{const m=u.sk!==undefined||u.n==='阿米娅'||SKF.has(u.n)?0:SKM[u.n]?SKM[u.n].length:(OPSG=OPSG||new Set(DPS.gen())).has(u.n)?(DATA.rs[u.n]||[]).length:0,o=[],key=u.n+(u.el?1:0),old=SKU[key],{wk,sp}=EI;
   const pat=k=>{SKU[key]=skNo(u.n,k);const e=(t,p)=>t===2||t===1&&canOpen(u,1,C.boss,p)?t:0;return wk?wk.map(g=>e(pointReach(u,g.p).t,g.p)):[e(reachOf(u,C.boss,C.map,sp))]};
-  if(m>1){const p0=pat(no);if(p0.some(t=>t<2))for(let k=0;k<m;k++)if(k!==no&&pat(k).some((t,j)=>t>p0[j]))o.push(k)}   // 挑中的已经是伤害最高的，别的技能要更够得着才有得比
+  // 挑中的平时范围全程够得着，换技能不会更高。有一段够不着：别的技能要更够得着才试。只有技能期够得着、或者是莫菲丝（影子跟着技能变）：每个技能都固定住重算一遍
+  if(m>1){const p0=pat(no),mo=u.n==='莫菲丝',one=p0.some(t=>t===1);if(mo||p0.some(t=>t<2))for(let k=0;k<m;k++){const p=pat(k);if(mo||one?p.some(t=>t>0):k!==no&&p.some((t,j)=>t>p0[j]))o.push(k)}o.all=mo||one}
   SKU[key]=old;return o};
 function evalOne(units,C,detail,opt){
+  // 找最优要算几万次：同一个人同一格同样装备，挑过一次就记住，不再重挑；最后显示的结果照样全部重挑
+  const mem=opt&&opt.reach?opt.skm=opt.skm||new Map():null,mk=u=>C.boss+u.n+(u.el?1:0)+'/'+u.cell+u.eq.map(e=>e[0]+(e[1]?1:0)).sort(),old=mem&&units.map(u=>mem.get(mk(u)));
+  if(mem)units=units.map((u,i)=>old[i]>=0?{...u,sk:old[i]}:u);
   let best=eval1(units,C,detail,opt);if(opt&&(opt.noReach||opt._sk))return best;
-  let I=EI;const same=i=>units.map((z,j)=>j).filter(j=>units[j].n===units[i].n&&!units[j].el===!units[i].el),todo=units.map((u,i)=>i).filter(i=>I.ks[i]>=0&&(I.wr?I.wr[i].some(t=>t<2):I.rch[i]<2)&&same(i)[0]===i);
-  for(const i of todo){const u=units[i],g=same(i),own=e=>g.reduce((a,j)=>a+(e.v[j]||0),0);EI=I;const ks=altSk(u,C,I.ks[i]);let bu=units,bv=own(I),bi=I;for(const k of ks){const us=units.map((z,j)=>g.includes(j)?{...z,sk:k}:z),v=eval1(us,C,detail,opt),w=own(EI);if(w>bv*(1+1e-9)){best=v;bu=us;bv=w;bi=EI}}units=bu;I=bi}
+  let I=EI;const same=i=>units.map((z,j)=>j).filter(j=>units[j].n===units[i].n&&!units[j].el===!units[i].el),todo=units.map((u,i)=>i).filter(i=>I.ks[i]>=0&&!(old&&old[i]!==undefined)&&(units[i].n==='莫菲丝'||(I.wr?I.wr[i].some(t=>t<2):I.rch[i]<2))&&same(i)[0]===i);
+  for(const i of todo){const u=units[i],g=same(i),own=e=>g.reduce((a,j)=>a+(e.v[j]||0),0);EI=I;const ks=altSk(u,C,I.ks[i]);let bu=units,bv=ks.all&&ks.length?-1:own(I),bi=I;for(const k of ks){const us=units.map((z,j)=>g.includes(j)?{...z,sk:k}:z),v=eval1(us,C,detail,opt),w=own(EI);if(w>bv*(1+1e-9)){best=v;bu=us;bv=w;bi=EI}}units=bu;I=bi;if(mem)for(const j of g)mem.set(mk(units[j]),units[j].sk===undefined?-1:units[j].sk)}
   return best}
 function eval1(units,C,detail,opt){
   const noLuo=!!(opt&&opt.noLuo);   // 洛洛换掉了：不共享，6 名维多利亚恢复原效果（自己每件装备攻击 +40%，进阶 +80%）

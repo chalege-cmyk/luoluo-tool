@@ -32,26 +32,37 @@ function badOf(boss,map){if(!map||map==='m09')return BAD[boss];const k=boss+map;
   const col=[.42,.54,.54,.61,.61,.61,.61];
   for(let c=0;c<28;c++)o[c]=boss==='械'?(c<21?col[c%7]:0):boss==='鳍'?(c>=7?avg*21/15:0):avg;return o}
 const OPI={};DATA.ops.forEach(o=>OPI[o[0]]={t:o[1],cov:o[2],melee:!!o[3]});
-const GA=[0,.4,.8,1.2,1.8,2.6,3.6,5,7,10],GS=[-80,-40,0,30,60,100,150,200,260,330,400,500];
+const GA=[0,.4,.8,1.2,1.8,2.6,3.6,5,7,10],GS=[-80,-40,0,30,60,80,100,120,140,160,180,200,220,240,260,280,300,320,340,360,380,400,420,440,460,480,500];
 const seg=(g,x)=>{let i=0;while(i<g.length-2&&x>g[i+1])i++;return[i,Math.min(Math.max((x-g[i])/(g[i+1]-g[i]),0),i===g.length-2?3:1)]};
 /* 引擎里叫法不一样的人 */
 const DN={'“暴躁铁皮”':'暴躁铁皮',赤刃明霄陈:'火陈'};DATA.iv['赤刃明霄陈']=1.25;
+/* 整队增益（来自本地战斗模拟和游戏数据）。BASE：[普通白值, 精锐白值, 职业]，职业 0 术师 */
+const BASE={"拜松":[350,397,3],"截云":[664,842,1],"风絮":[454,530,4],"诗怀雅":[579,678,2],"余":[636,736,3],"仇白":[639,778,2],"黍":[486,550,3],"老鲤":[780,878,6],"烛煌":[612,779,0],"夕":[969,1076,0],"艾丝黛尔":[576,733,2],"泡泡":[345,398,3],"莎草":[453,526,4],"卡涅利安":[888,975,0],"至简":[339,382,0],"森蚺":[996,1121,3],"异客":[722,807,0],"佩佩":[1083,1307,2],"鸿雪":[741,977,1],"真言":[641,818,0],"慕斯":[605,726,2],"Miss.Christine":[603,679,0],"哈洛德":[377,441,4],"水灯心":[652,752,1],"凯瑟琳":[546,623,5],"涤火杰西卡":[542,607,3],"白铁":[585,659,5],"维娜·维多利亚":[601,726,2],"酒神":[496,553,5],"角峰":[350,404,3],"雪猎":[831,1013,1],"极光":[882,1009,3],"耶拉":[337,376,0],"初雪":[463,524,5],"灵知":[503,560,5],"圣聆初雪":[790,931,0],"凛御银灰":[596,678,7],"锏":[600,702,2],"幽灵鲨":[694,837,2],"安哲拉":[1009,1167,1],"深巡":[450,512,3],"斯卡蒂":[1014,1141,2],"归溟幽灵鲨":[752,849,6],"水月":[882,1009,6],"歌蕾蒂娅":[759,877,6],"乌尔比安":[1537,1720,2],"浊心斯卡蒂":[391,437,5],"克莱门莎":[960,1075,2],"拉普兰德":[692,800,2],"复奏":[824,927,0],"忍冬":[572,647,7],"奥斯塔":[710,801,1],"伺夜":[504,565,7],"斥罪":[795,936,3],"安洁莉娜":[576,645,5],"铃兰":[558,623,5],"贝洛内":[565,704,2],"荒芜拉普兰德":[316,392,0],"野鬃":[592,666,7],"砾":[387,482,6],"瑕光":[541,606,3],"历阵锐枪芬":[603,679,7],"远牙":[1188,1345,1],"玛恩纳":[331,390,2],"薇薇安娜":[685,776,2],"焰尾":[568,637,7],"耀骑士临光":[1065,1197,2],"折桠":[741,899,3],"烈夏":[649,756,2],"真理":[543,616,5],"乌啾":[448,520,4],"奥尔佳":[563,660,2],"赫拉格":[772,867,2],"维伊":[1142,1405,0],"怒潮凛冬":[1221,1368,2],"冻河":[785,886,5],"塔露拉":[817,914,2],"深靛":[1103,1304,0],"蓝毒":[460,576,1],"瑰盐":[323,377,4],"海沫":[670,752,2],"旅骨":[443,516,6],"温蒂":[652,747,6],"流明":[525,604,4],"艾丽妮":[620,721,2],"棘刺":[666,765,2],"引星棘刺":[490,560,6],"地灵":[493,570,5],"折光":[605,681,0],"车尔尼":[594,696,3],"黑键":[1247,1525,0],"艾雅法拉":[588,713,0],"纯烬艾雅法拉":[422,484,4],"灰喉":[545,620,1],"承曦格雷伊":[652,730,1],"空弦":[470,562,1],"霍尔海雅":[677,756,0],"迷迭香":[708,784,1],"蕾缪安":[1192,1351,1],"陨星":[835,992,1],"波登可":[504,583,5],"青枳":[422,497,7],"W":[892,1038,1],"妮芙":[704,781,0],"霜叶":[587,706,2],"云迹":[639,777,6],"华法琳":[527,609,4],"隐德来希":[694,781,2],"帕拉斯":[690,770,2],"摆渡人":[690,840,2],"蛇屠箱":[341,393,3],"罗比菈塔":[527,613,5],"塞雷娅":[482,552,3],"机械师":[534,597,3],"夏栎":[422,487,5],"星源":[657,746,0],"淬羽赫默":[486,545,5],"渡桥":[512,585,7],"寒檀":[810,912,0],"逻各斯":[641,791,0],"星极":[620,724,2],"吉星":[743,838,1],"阿米娅":[642,723,0],"遥":[498,558,5],"锡人":[450,524,6],"山":[572,653,2],"可露希尔":[498,562,7],"杰克":[537,631,2],"铸铁":[552,649,2],"伊桑":[661,794,6],"赫德雷":[1543,1728,2],"史尔特尔":[708,802,2],"宴":[666,777,2],"风丸":[712,814,6],"魔王":[370,416,5],"夜莺":[385,436,4],"Mon3tr":[497,574,4],"“暴躁铁皮”":[760,903,3],"缪尔赛思":[492,558,7],"褐果":[381,454,4],"卡达":[356,405,0],"溯光星源":[569,635,5],"赤刃明霄陈":[596,723,2],"维什戴尔":[641,819,1],"镜匠":[522,660,3],"莫菲丝":[624,747,0]};
+const CORE10=['炎','萨尔贡','维多利亚','谢拉格','阿戈尔','叙拉古','卡西米尔','乌萨斯','伊比利亚','莱塔尼亚'];
+/* 盟约给的攻击力，只用来算给鼓舞的人自己的面板 */
+const BATK={莱塔尼亚:[.3,.01],乌萨斯:[.35,.0075],突袭:[.25,.01],精准:[.1,.012],炎:[.23,.009]};
+/* 鼓舞：2 格内的队友固定加攻 = 给的人面板 × 比例 + 固定值，已乘技能覆盖率。[普通比例, 精锐比例, 普通固定, 精锐固定]。浊心自己不吃别人的鼓舞 */
+const INSP={魔王:[.298,.467,0,0],浊心斯卡蒂:[.195,.2925,82,123]};
+/* 天赋类：[给的人, 攻击 a / 攻速 s, 给谁（all 全体，near 周围 8 格，0 术师）, 普通, 精锐] */
+const AURA=[['艾雅法拉','a',0,.07,.14],['奥尔佳','a','near',.04,.06],['Mon3tr','a','all',.0225,.07],['Mon3tr','s','all',4.5,9],['引星棘刺','s','all',0,10],['黍','s','all',0,12]];
+const L9=x=>Math.min(999,x||0);
 const tabCache=new Map();
-function table(u,on,L,el5,bosses){            // 一名干员在这套盟约下的伤害表：[攻击力加成 × 攻速加成] → 每秒
-  let key=u.n+u.el+(el5?1:0)+(bosses.length>1?'*':bosses[0][0]);for(const k in on)key+=k+L[k];let T=tabCache.get(key);if(T)return T;
+function table(u,on,L,el5,bosses,fl){            // 一名干员在这套盟约下的伤害表：[攻击力加成 × 攻速加成] → 每秒
+  const{p3,a3,k6,s6,sw}=fl||{};let key=u.n+u.el+(el5?1:0)+(p3?'p':'')+(a3?'a'+a3:'')+(k6?'k':'')+(s6?'s':'')+(sw?'w':'')+(bosses.length>1?'*':bosses[0][0]);for(const k in on)key+=k+L[k];let T=tabCache.get(key);if(T)return T;
   const B=bosses.map(b=>({def:b[1],res:b[2]}));
-  const run=(a,s,x)=>DPS.run({name:DN[u.n]||u.n,elite:u.el,on,L,sx:{atk:a,aspd:s},g:{j2:false,j5:el5},sw:on.swift?1:0,x:(x&&x.burst)?{burst:1}:undefined,eq:(x&&x.eq)||[],bosses:B})||0;
+  const X=x=>({...(x&&x.burst?{burst:1}:{}),...(k6?{kaz6:1}:{}),...(s6?{sira6:1}:{})});if(a3&&!on.arc)L={...L,arc:a3};
+  const run=(a,s,x)=>DPS.run({name:DN[u.n]||u.n,elite:u.el,on,L,sx:{atk:a,aspd:s},g:{j2:false,j5:el5,p3,a3:!!a3},sw,x:X(x),eq:(x&&x.eq)||[],bosses:B})||0;
   const boneI=[24,0];
   const mk=x=>GA.map(a=>GS.map(s=>run(a,s,x)));
   T={base:mk()};const mag=DATA.iv[u.n]!==undefined;
-  T.zero=T.base[3][5]<=60||u.n==='夜莺'||u.n==='瑰盐';   // 这两人只治疗不打人，引擎会误给一点普攻伤害
-  DPS.run({name:DN[u.n]||u.n,elite:u.el,on,L,sx:{atk:1,aspd:0},g:{j5:el5},bosses:B});T.cyc=DPS.last()||{T:0,t0:0};
+  T.zero=T.base[3][6]<=60||u.n==='夜莺'||u.n==='瑰盐';   // 这两人只治疗不打人，引擎会误给一点普攻伤害
+  DPS.run({name:DN[u.n]||u.n,elite:u.el,on,L,sx:{atk:1,aspd:0},g:{j5:el5,p3,a3:!!a3},x:X(),bosses:B});T.cyc=DPS.last()||{T:0,t0:0};
   if(!T.zero){
     DPS.bone(1);T.bone=mk().map((r,i)=>r.map((v,j)=>v-T.base[i][j]));DPS.bone(0);
     if(mag||on.arc){DPS.resCut(20);T.burn=mk({burst:1});if(T.bone){DPS.bone(1);T.bburn=mk({burst:1}).map((r,i)=>r.map((v,j)=>v-T.burn[i][j]));DPS.bone(0)}DPS.resCut(0)}
   }
   if(bosses.length===1&&WALK[bosses[0][0]]&&!T.zero){   // 真实伤害和元素伤害占几成：把防御法抗拉满，物理法术只剩保底 5%，多出来的就是
-    const f=x=>{const r=(def,res)=>DPS.run({name:DN[u.n]||u.n,elite:u.el,on,L,sx:{atk:1.2,aspd:60},g:{j2:false,j5:el5},sw:on.swift?1:0,x,eq:[],bosses:[{def,res}]})||0,v=r(bosses[0][1],bosses[0][2]);return v>0?Math.min(1,Math.max(0,(r(1e9,1e3)-.05*r(0,0))/.95/v)):0};
+    const f=x=>{const r=(def,res)=>DPS.run({name:DN[u.n]||u.n,elite:u.el,on,L,sx:{atk:1.2,aspd:60},g:{j2:false,j5:el5,p3,a3:!!a3},sw,x:X(x),eq:[],bosses:[{def,res}]})||0,v=r(bosses[0][1],bosses[0][2]);return v>0?Math.min(1,Math.max(0,(r(1e9,1e3)-.05*r(0,0))/.95/v)):0};
     T.tr=f();if(T.burn){DPS.resCut(20);T.trb=f({burst:1});DPS.resCut(0)}}
   tabCache.set(key,T);return T}
 const look=(t,a,s)=>{const[i,x]=seg(GA,a),[j,y]=seg(GS,s);const p=t[i],q=t[i+1];return(p[j]*(1-y)+p[j+1]*y)*(1-x)+(q[j]*(1-y)+q[j+1]*y)*x};
@@ -61,8 +72,10 @@ const covC=new Map();
 function covOf(u){const b=convOf(u),c=OPI[u.n].cov;if(!b||c.includes(b))return c;const k=u.n+b;let v=covC.get(k);if(!v)covC.set(k,v=[...c,b]);return v}
 function ctx(units,L,boss,map){
   const cnt={};const seen={};units.forEach(u=>covOf(u).forEach(b=>{const k=u.n+'/'+b;if(!seen[k]){seen[k]=1;cnt[b]=(cnt[b]||0)+1}}));   // 同名只算 1 名；其中一个转了职，转到的盟约也算
+  if(units.some(u=>OPI[u.n].cov.includes('调和')))CORE10.forEach(b=>cnt[b]=(cnt[b]||0)+1);   // 调和：10 个核心盟约的激活人数各 +1
+  L={...L};for(const b in L)L[b]=L9(L[b]);
   const act=b=>(cnt[b]||0)>=(NEED[b]||99);const nel=new Set(units.filter(u=>u.el).map(u=>u.n)).size;
-  return{cnt,act,vicOn:act(VIC),share:(cnt[VIC]||0)>=6,j2:nel>=2,j5:nel>=5,lingR:(L[LING]||0)>=40?2:1,ling:act(LING)?10+(L[LING]||0):0,p3:(cnt['精准']||0)>=3,nb:Math.min(8,Object.keys(cnt).filter(b=>(cnt[b]>=(NEED[b]||2))).length),
+  return{cnt,act,vicOn:act(VIC),share:(cnt[VIC]||0)>=6,j2:nel>=2,j5:nel>=5,lingR:(L[LING]||0)>=40?2:1,ling:act(LING)?10+(L[LING]||0):0,p3:(cnt['精准']||0)>=3,a3:(cnt['奥术']||0)>=3,a50:act('突袭')&&(L['突袭']||0)>=50?50:0,sw40:act('迅捷')&&(L['迅捷']||0)>=40,nb:Math.min(8,Object.keys(cnt).filter(b=>(cnt[b]>=(NEED[b]||2))).length),
     bosses:boss?BOSS.filter(b=>b[0]===boss):BOSS,boss,L,map:map||'m09'}}
 function fx(u,C,ham){                       // 一个人自己带的装备效果（共享时整包给别人）
   const e={A:0,S:0,As:0,Ss:0,M:1,Ms:1,bone:0,bot:[],re:0,dag:0,tmp:0,fire:0,n:0,items:[]};
@@ -79,7 +92,7 @@ function fx(u,C,ham){                       // 一个人自己带的装备效果
 const CAPSET={on:1};
 const CAPT={莫菲丝:{b:.239,t:[[1.3,[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,.004,.005,.011,.019,.024,.077,.104,.168,.243,.279,.338,.391,.434,.447,.462,.463,.463,.464,.465,.475,.491,.517,.542,.572,.603,.644,.684,.716,.748,.769,.79,.817],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,.0005,.0006,.0014,.0025,.0035,.0105,.013,.0213,.0324,.0373,.0447,.0532,.0584,.061,.0637,.0638,.064,.0642,.0644,.0656,.0668,.07,.0741,.0779,.0822,.0906,.097,.1029,.1091,.1135,.1186,.1242]]]},烛煌:{b:.242,t:[[.85,[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,.002,.006,.015,.024,.034,.051,.074,.111,.132,.177,.216,.264,.316,.345,.394,.423,.445,.468,.47],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,.0009,.0009,.0031,.0065,.0089,.0138,.0192,.0284,.0361,.0494,.0604,.0751,.0885,.0985,.1134,.1222,.1288,.1348,.1349]],[0,[0,0,0,0,0,0,0,0,0,.002,.005,.008,.011,.021,.029,.041,.055,.06,.073,.082,.087,.093,.095,.096,.096,.096,.096,.097,.099,.103,.105,.109,.113,.116,.12,.122,.124,.125,.126,.126,.127,.127,.127,.128,.128,.128,.129,.139,.152,.163,.179,.196,.208,.224,.236,.241,.246,.247,.248,.249],[0,0,0,0,0,0,0,0,0,.0001,.0001,.0002,.0004,.0009,.0012,.0018,.0025,.0028,.0035,.0041,.0043,.0046,.0047,.0048,.0048,.0048,.0048,.0048,.0049,.005,.0051,.0052,.0054,.0055,.0056,.0058,.0058,.0059,.0061,.0061,.0062,.0063,.0063,.0064,.0065,.0065,.0066,.0093,.0127,.0172,.0233,.0286,.0338,.0395,.0448,.0474,.0499,.0504,.0506,.0508]]]}};
 const capLeft=(n,A,m,bone)=>{const T=CAPSET.on&&CAPT[n];if(!T)return 1;let l=0;for(const t of T.t){const j=Math.min(58.999,Math.log((1+A+t[0])*m/30)/Math.log(1.05));if(j<=0)continue;const i=j|0,at=a=>a[i]+(j-i)*(a[i+1]-a[i]);l+=at(t[1])+bone*at(t[2])}return 1-l/(1+T.b*bone)};
-const CAL={烛煌:.91,隐德来希:.91,莫菲丝:.77,涤火杰西卡:.97,水灯心:.28,凯瑟琳:.93,'维娜·维多利亚':1.23,白铁:1.13,慕斯:1.08,塞雷娅:0};
+const CAL={烛煌:.97,隐德来希:.88,莫菲丝:.79,涤火杰西卡:.98,水灯心:.27,凯瑟琳:.95,'维娜·维多利亚':1.24,白铁:1.13,慕斯:1.06,塞雷娅:0};
 /* 洛洛换掉时另用的校正（同三局不选洛洛的模拟真打，只有 2 局，粗） */
 const CAL_NL={'维娜·维多利亚':1.2};
 const TF={奥术法阵:'奥术',灵巧涡轮手套:'灵巧',炎国短刀:'炎',卡西米尔竞技旗:'卡西米尔',精准狙击镜:'精准',乌萨斯呼吸器:'乌萨斯',叙拉古正装:'叙拉古',伊比利亚骨刺刀:'伊比利亚',萨尔贡浓茶:'萨尔贡',阿戈尔重刃:'阿戈尔',谢拉格不融冰:'谢拉格',莱塔尼亚小鼓:'莱塔尼亚',迅捷作战粮:'迅捷',坚守盾牌:'坚守',突袭手雷:'突袭',不屈弹射器:'不屈'};
@@ -176,7 +189,7 @@ const BIG=BOSS.filter(b=>!WALK[b[0]]);
 /* 鳍：干员挡它约 16 秒就会放开（本地模拟 6 局，多半是神经损伤让人晕住），它接着往下一个能挡的人走；莫菲丝的影子不会放开。
    没被挡的时间护盾回来，物理和法术只吃 3 成。被挡占比：路线上头两个里有影子 1，两人以上 .85，只有一人 .35 */
 function holdOf(gs,map,units){const P=DATA.path[map||'m09'],b=[];for(const p of P){const k=(4-p[0])*7+p[1]-1,u=units.find(x=>x.cell===k&&!NOBLK[x.n]);if(u)b.push(1);else if(gs.includes(k))b.push(2)}return b.slice(0,2).includes(2)?1:b.length>1?.85:.35}
-/* 校准用的多半是打械的局，械有一段时间伤害减半；鳍没有这个机制，补回来 */
+/* 校准用的多半是打械的局，械有一段时间伤害减半；鳍没有这个机制，补回来。只补给按打械校准过的人：没校准过的人本来就没扣过（7 局别的阵容打鳍，都补会偏高六成多） */
 const HK=1.3;
 function evalTeam(units,C,detail,opt){if(C.boss)return evalOne(units,C,detail,opt);
   const r=[evalOne(units,{...C,bosses:BIG},detail,opt),...Object.keys(WALK).map(b=>evalOne(units,{...C,boss:b,bosses:BOSS.filter(x=>x[0]===b)},detail,opt))],mean=a=>(a[0]*4+a[1]+a[2])/6;
@@ -187,9 +200,10 @@ function evalOne(units,C,detail,opt){
   const E=units.map(u=>fx(u,C,ham)),cov=units.map(covOf),isV=cov.map(c=>c.includes(VIC));
   const L=C.L,Lv=L[VIC]||0,dur=Math.min(200,30+.1*Lv);
   // 每个人的伤害表和共享时间占比
-  const T=units.map((u,i)=>{const on={},l={};cov[i].forEach(b=>{const k=KEY[b];if(k&&C.act(b)&&b!==LING&&!(b===VIC&&!E[i].n)){on[k]=true;l[k]=L[b]||0}});
+  const T=units.map((u,i)=>{const on={},l={};(cov[i].includes('调和')?[...new Set([...cov[i],...CORE10])]:cov[i]).forEach(b=>{const k=KEY[b];if(k&&C.act(b)&&b!==LING&&!(b===VIC&&!E[i].n)){on[k]=true;l[k]=L[b]||0}});
     if(C.p3&&!OPI[u.n].melee&&!on.precise){on.precise=true;l.precise=L['精准']||0}
-    return table(u,on,l,C.j5&&!!u.el,C.bosses)});
+    const sw=on.swift?1:0;if(C.sw40&&!on.swift){on.swift=true;l.swift=L['迅捷']}   // 迅捷 40 层起，全队放完技能都有机会回技力
+    return table(u,on,l,C.j5&&!!u.el,C.bosses,{p3:C.p3&&!!on.precise,a3:C.a3?(L['奥术']||0)+1e-3:0,k6:!!on.kaz&&(C.cnt['卡西米尔']||0)>=6,s6:!!on.sira&&(C.cnt['叙拉古']||0)>=6,sw})});
   const M=units.filter(u=>u.n==='莫菲丝'),mm=M.length>1?multiMo(units,M,C.boss,C.map,opt&&opt.tur,!!(opt&&opt.noGhost),!!(opt&&opt.noStop)):null;
   let gs=mm?mm.gs:opt&&opt.noGhost?[]:ghosts(units,C.boss,C.map,opt&&opt.tur),sp=mm?mm.sp:WALK[C.boss]&&!(opt&&opt.noStop)?stopAt(gs,C.map,units):null,mq=mm?mm.face:0;
   {const mo=!mm&&sp&&units.find(u=>u.n==='莫菲丝');if(mo&&gs.length)for(const q of DQ(mo,[0,1,3,2])){const g=ghosts(units,C.boss,C.map,opt&&opt.tur,q),s=stopAt(g,C.map,units);if(s&&pointReach(mo,s.p,q).t){gs=g;sp=s;mq=q;break}}}   // 影子出在哪跟她的朝向走：找一个朝过去能打到首领的方向
@@ -220,11 +234,24 @@ function evalOne(units,C,detail,opt){
 
   let tmpV=0,tmpL=0;if(!(opt&&opt.tmp0))R.forEach((r,i)=>{if(!r.tmp||T[i].zero||!rch[i])return;if(isV[i])tmpV+=r.tmp;if(cov[i].includes(LING))tmpL+=r.tmp});
   const hold=C.boss==='鳍'&&sp?holdOf(gs,C.map,units):1;
-  let tot=0;const out=[];
+  let tot=0;const out=[];const has=(n,el)=>units.findIndex((x,j)=>x.n===n&&(!el||x.el)&&rch[j]>0);
+  const same3=(()=>{const c={},sn={};units.forEach(u=>{const b=BASE[u.n];if(b&&!sn[u.n]){sn[u.n]=1;c[b[2]]=(c[b[2]]||0)+1}});return Object.values(c).some(x=>x>=3)})();
+  const insp=[];units.forEach((u,i)=>{const p=INSP[u.n],e=u.el?1:0;if(!p)return;let a=R[i].A+(C.j2&&e?.3:0);const cv=u.n==='魔王'?[...cov[i],...CORE10]:cov[i].slice();if(C.p3&&!cv.includes('精准'))cv.push('精准');for(const b in BATK)if(cv.includes(b)&&C.act(b))a+=BATK[b][0]+BATK[b][1]*(L[b]||0);insp.push([i,BASE[u.n][e]*(1+a)*p[e]+p[2+e]])});
+  const gv=AURA.filter(x=>units.some(z=>z.n===x[0])&&(x[0]!=='黍'||same3));
+  const aura=(u,i)=>{let A=0,S=C.a50;const e=u.el?1:0,b=BASE[u.n];if(!b)return[A,S];if(u.n!=='浊心斯卡蒂'){const g={};for(const[j,v]of insp)if(j!==i&&units[j].n!==u.n&&manh(u.cell,units[j].cell)<=2)g[units[j].n]=Math.max(g[units[j].n]||0,v);for(const k in g)A+=g[k]/b[e]}
+    for(const[n,k,to,v0,v1]of gv){let v=0;units.forEach((z,j)=>{if(z.n!==n||j===i||u.n===n)return;if(to==='all'||(to==='near'?cheb(u.cell,z.cell)<=1:b[2]===to))v=Math.max(v,z.el?v1:v0)});if(k==='a')A+=v;else S+=v}
+    return[A,S]};
+  // 敌人受到的伤害增加：凛御银灰（不给自己）和精锐铃兰，两个取大的，不相乘
+  const sv=has('凛御银灰'),li=has('铃兰',1),svm=sv<0?1:units.some(u=>u.n==='凛御银灰'&&u.el)?1.18:1.1;
+  const lim=li<0?1:1+.2*Math.min(1,.39*Math.min(6,1+(Math.max(0,R[li].S)+C.a50+(C.act('叙拉古')&&cov[li].includes('叙拉古')?25+.8*(L['叙拉古']||0):0))/100));
+  const vuln=u=>Math.max(u.n==='凛御银灰'?1:svm,lim)*(u.n==='贝洛内'?u.el?1.25:1.12:1);   // 贝洛内：首领血越少伤害越高，按从满血打到空平均
+  // 谢拉格要首领在寒冷里才吃满：不融冰按件数和出手快慢估，耶拉自己也给，6 谢拉格另算。引擎按全程寒冷算，这里折回来
+  let cold=1;if(C.act('谢拉格')){let ice=0,h=0,k=0;units.forEach((u,i)=>{const c=u.eq.reduce((a,e)=>a+(e[0]==='谢拉格不融冰'?e[1]?2:1:0),0);if(c&&!T[i].zero&&rch[i]){ice+=c;h++;k+=Math.max(1,Math.min(6,1+Math.max(0,R[i].S+(cov[i].includes(LING)?C.ling:0))/100)/(DATA.iv[u.n]||1.3)*1.3)}});
+    const y=units.some(u=>u.n==='耶拉'&&u.el)?.47:units.some(u=>u.n==='耶拉')?.38:0,Ls=L['谢拉格']||0,c0=ice?1-.9*Math.pow(.845,ice/h*k):0,c6=(C.cnt['谢拉格']||0)>=6?.8*Math.min(1,(20+.1*Ls)/25):0,c=1-(1-c0)*(1-y)*(1-c6);cold=(1.25+c*(.1+.01*Ls))/(1.35+.01*Ls)}
   units.forEach((u,i)=>{const r=R[i],t=T[i];if(t.zero){if(detail)out.push({v:0,r,up:up[i],reach:rch[i]});return}
     let ling=cov[i].includes(LING)?C.ling:0;if(!ling&&C.ling)for(let j=0;j<n;j++)if(j!==i&&cov[j].includes(LING)&&(C.lingR===2?cheb(u.cell,units[j].cell)<=1:manh(u.cell,units[j].cell)<=1)){ling=C.ling;break}
     if(ling)ling+=tmpL;
-    let A=r.A+(C.j2&&u.el?.3:0)+(noLuo&&C.share&&isV[i]?u.eq.reduce((a,e)=>a+(e[1]&&EQ[e[0]][1]?.8:.4),0):0),S=r.S+ling;
+    let A=r.A+(C.j2&&u.el?.3:0)+(noLuo&&C.share&&isV[i]?u.eq.reduce((a,e)=>a+(e[1]&&EQ[e[0]][1]?.8:.4),0):0),S=r.S+ling;{const z=aura(u,i);A+=z[0];S+=z[1]}const xm=vuln(u)*(cold<1&&(cov[i].includes('谢拉格')||cov[i].includes('调和'))?cold:1);
     if(r.dag&&t.cyc.T>0){const T0=t.cyc.t0+9,P=t.cyc.T+2.2;let ac=0;for(let k=0;k<10;k++)ac+=Math.max(0,120-T0-k*P);A+=r.dag*ac/120}
     const ti=opt&&opt.noTile?null:tileOf(u.cell,C.map);if(ti){A+=ti.A||0;S+=ti.S||0}
     const at0=(s)=>{let v=look(t.base,A,s),b=r.bone?look(t.bone,A,s)*r.bone:0;if(u.n==='莫菲丝'){const f=cf(u),h=(1+s/100)/1.6;if(b&&f<1)b*=f+(1-f)*(h/(h+5));if(mm)v*=(2*h+.5*f)/(2*h+.5)}   // 骨刀每跳撞击都触发，没有撞击就只剩普攻；不止一个莫菲丝时，分不到撞击的人连表里默认的半数撞击也去掉
@@ -235,9 +262,10 @@ function evalOne(units,C,detail,opt){
     if(C.boss==='械'&&bad)v=(1-bad)*at(S)+bad*at(Math.max(-80,S-((opt&&opt.slow)??40)));
     else if(C.boss==='茧')v=(.58*at(S)+.42*at(Math.max(-80,S-50)))*(1-bad*.5);
     else v=at(S)*(1-bad);
-    v*=r.M*(walk?sp?((w,f)=>f*w[0]+w[1])(walkIn(u,C.boss,C.map,sp),[0,R1[C.boss],1][rch[i]]):walkOf(u,C.map).f:[0,.7,1][rch[i]])*(walk?CUT(C.boss,sp,burn&&t.burn?t.tr*(1-burn)+t.trb*burn*(C.boss==='铳'?.5:1):t.tr)*(SMALL[u.n]||1)*(C.boss==='鳍'&&sp?HK*(hold+(1-hold)*(.3+.7*(t.tr||0))):1):1);if(!(opt&&opt.raw)){const k=(noLuo&&CAL_NL[u.n])||CAL[u.n];v*=k===undefined?1:k}if(r.re&&t.cyc.T>8)v*=1+Math.min(.15,.5*r.re*.4);
-    if(tmpV&&isV[i]&&E[i].n&&C.vicOn)v*=(1.25+.008*(Lv+tmpV))/(1.25+.008*Lv);
+    v*=r.M*(walk?sp?((w,f)=>f*w[0]+w[1])(walkIn(u,C.boss,C.map,sp),[0,R1[C.boss],1][rch[i]]):walkOf(u,C.map).f:[0,.7,1][rch[i]])*(walk?CUT(C.boss,sp,burn&&t.burn?t.tr*(1-burn)+t.trb*burn*(C.boss==='铳'?.5:1):t.tr)*(SMALL[u.n]||1)*(C.boss==='鳍'&&sp?(CAL[u.n]===undefined?1:HK)*(hold+(1-hold)*(.3+.7*(t.tr||0))):1):1);if(!(opt&&opt.raw)){const k=(noLuo&&CAL_NL[u.n])||CAL[u.n];v*=k===undefined?1:k}if(r.re&&t.cyc.T>8)v*=1+Math.min(.15,.5*r.re*.4);
+    if(tmpV&&isV[i]&&E[i].n&&C.vicOn)v*=(1.25+.008*L9(Lv+tmpV))/(1.25+.008*Lv);
+    v*=xm;
     if(opt&&opt.reach){const x=u.cell%7;if(!walk)v*=1-.005*(4-Math.min(x,4))}   // 只在找最优时用：同样好就站得离首领近一点
-    const cl=C.boss==='铳'?1:capLeft(u.n,A,r.M*r.bot.reduce((p,x)=>p*(1+x[0]*x[1]),1)*(isV[i]&&E[i].n&&C.vicOn?1.25+.008*(Lv+tmpV):1),r.bone+(C.act('奥术')&&cov[i].includes('奥术')?(.2+.004*(C.L['奥术']||0))/.25:0));v*=cl;   // 铳连着小车只吃 2 成，每段都小，不算上限
+    const cl=C.boss==='铳'?1:capLeft(u.n,A,xm*r.M*r.bot.reduce((p,x)=>p*(1+x[0]*x[1]),1)*(isV[i]&&E[i].n&&C.vicOn?1.25+.008*L9(Lv+tmpV):1),r.bone+(C.act('奥术')&&cov[i].includes('奥术')?(.2+.004*(C.L['奥术']||0))/.25:0));v*=cl;   // 铳连着小车只吃 2 成，每段都小，不算上限
     tot+=v;if(detail)out.push({cl,v,r,A,S,burn,up:up[i],bad,ling:!!ling,reach:rch[i]})});
   return detail?{tot,out,burn,gs,crash,sp,face:faces(units,C.boss,C.map,sp,mq),...(mm?{cf:units.map(u=>u.n==='莫菲丝'?cf(u):0)}:{})}:tot}

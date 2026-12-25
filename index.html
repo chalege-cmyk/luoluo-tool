@@ -104,7 +104,7 @@ main[data-p=fill] #res,main[data-p=res] #fill{display:none}
 <section><h2>盟约层数</h2><div class="L" id="Ls"></div></section>
 <section><h2>背包里没装的装备</h2><div class="row" id="bag"></div></section>
 <details><summary>怎么算的，准不准</summary>
-<p><b>准不准：</b>适合比较哪种摆法更好，别当实战秒伤。这一版只用游戏数据里的规则算，去掉了以前照模拟结果凑的所有系数，所以有些误差比上一版大。用本地战斗模拟核对：打“械”的 18 种洛洛摆法，总伤害平均差 17%，多数偏低，两种摆法谁高谁低 28 对排对 26 对；另外 28 套阵容各打六个首领，平均差是械 8%、管 4%、胄 4%、茧 6%、铳 13%、鳍 34%（鳍多数偏低，原因见下面“铳和鳍”）。本地战斗模拟不是官方工具，也不等于实战。每个干员按伤害最高的技能算，比如水灯心按 2 技能，你带别的技能会更低。攻击范围也按那个技能的算；够不够得着首领也算在内。点人能看到是第几个。治疗为主的干员和遥不算伤害；镜匠只算物理部分，他的元素损伤没算。</p>
+<p><b>准不准：</b>适合比较哪种摆法更好，别当实战秒伤。这一版只用游戏数据里的规则算，去掉了以前照模拟结果凑的所有系数，所以有些误差比上一版大。用本地战斗模拟核对：打“械”的 18 种洛洛摆法，总伤害平均差 17%，多数偏低，两种摆法谁高谁低 28 对排对 26 对；另外 28 套阵容各打六个首领，平均差是械 8%、管 4%、胄 4%、茧 6%、铳 13%、鳍 34%（鳍多数偏低，原因见下面“铳和鳍”）。本地战斗模拟不是官方工具，也不等于实战。每个干员按伤害最高的技能算，比如水灯心按 2 技能，你带别的技能会更低。攻击范围也按那个技能的算；够不够得着首领也算在内。霍尔海雅固定按 1 技能，薇薇安娜和夏栎固定按 2 技能。点人能看到是第几个。治疗为主的干员和遥不算伤害；镜匠只算物理部分，他的元素损伤没算。</p>
 <p><b>共享：</b>场上有 6 名不同的维多利亚时，带装备的维多利亚开技能后，周围 8 格的人都吃到他的装备。治疗技能要有人受伤才开得出，凯瑟琳的 1 技能是被动，这些人按给不出去算。</p>
 <p><b>手套：</b>挨打就失效，所以只有左边 3 列吃得到，第 4 列往右按没有算。近战不吃。</p>
 <p><b>转职：</b>变形同构体加另一件装备，多算一个盟约。维式重锤转维多利亚，算进 6 名，也会共享。</p>
@@ -127,7 +127,7 @@ main[data-p=fill] #res,main[data-p=res] #fill{display:none}
 </main>
 <div id="dock"><button data-pg="fill">填阵容</button><button data-pg="res">看结果</button><button class="pri" data-go>算出最优分法</button></div>
 <dialog id="dlg" aria-labelledby="dt"><div class="sh"><div class="row"><h2 id="dt"></h2><button id="dx">完成</button></div><div id="dh"></div></div><div class="sb" id="db"></div></dialog>
-<script src="data.js?v=7ce8f93f"></script><script src="core.js?v=7ce8f93f"></script>
+<script src="data.js?v=6da9ae1a"></script><script src="core.js?v=6da9ae1a"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),KEYS='luoluo-tool-1',cp=o=>JSON.parse(JSON.stringify(o));
 const SH={涤火杰西卡:'涤火','维娜·维多利亚':'维娜',隐德来希:'隐德'},sn=n=>SH[n]||n.replace(/^.*[·.]/,'').slice(0,3);
@@ -172,7 +172,7 @@ const free=n=>{const u=new Set([...S.units.map(x=>x.cell),...(S.tur||[]).map(t=>
 function save(){try{localStorage.setItem(KEYS,JSON.stringify(S))}catch(e){}}
 function edit(f){hist.push(cp(S));if(hist.length>50)hist.shift();note='';f();changed()}
 function changed(){rid++;R={};NX={};view='now';sel=tsel=null;if(S.tur)S.tur.forEach((t,j)=>{if(t&&(!turOk(t.c)||S.units.some(u=>u.cell===t.c)))setTur(j,null)});save();draw();clearTimeout(timer);timer=setTimeout(()=>ask('now'),120)}
-function spawn(){try{W=new Worker('worker.js?v=7ce8f93f')}catch(e){err='这个浏览器跑不了计算，换 Chrome 或 Safari 再试。';return}
+function spawn(){try{W=new Worker('worker.js?v=6da9ae1a')}catch(e){err='这个浏览器跑不了计算，换 Chrome 或 Safari 再试。';return}
   W.onmessage=e=>{const m=e.data;if(m.id!==rid)return;if(m.err){err='计算出错：'+m.err;busy=false}
     for(const k of['now','keep','all'])if(m[k])R[k]=m[k];if(m.next)NX[m.nx]=m.next;
     if(m.keep&&view==='now')view='keep';if(m.end)busy=false;$('pg').hidden=!busy;draw(true)};
@@ -217,7 +217,7 @@ function draw(light){
   $('board').innerHTML=h;$('mapfig').innerHTML=mapFig(us,fc,tf,near);
   $('hint').textContent=T?(view==='now'?'点一格把炮台挪过去，点到人就和他换位置。':'推荐摆法里的炮台是自动放的，换成这套以后可以自己改。'):sel!==null?(view==='now'?'黄色是吃到共享的队友。再点一格挪过去。':'黄色是吃到这个人共享的队友。'):view!=='now'?'箭头是朝向，红边的人换了位置。点人看谁吃到共享。':`箭头是朝向。点人${tur.size?'或炮台':''}能改朝向，再点一格挪过去。点空格标成不能站。${man.size?'炮台有手动放的。':''}${(l=>l.length?`手动定了朝向：${l.join('、')}。`:'')(S.units.map((u,i)=>u.dir===undefined?'':nmo(S.units,i)).filter(Boolean))}`;
   let inf='';if(sel!==null&&us[sel]&&out[sel]){const u=us[sel],o=out[sel],v=convOf(u)===VIC||OPI[u.n].cov.includes(VIC);
-    inf=`<p><b>${esc(nmo(us,sel))}</b>　${DMG(u.n)?'每秒 '+wan(o.v):NOD[u.n]?'没有伤害数据':'治疗，不算伤害'}　攻击力 +${Math.round(o.A*100)}%　攻速 +${Math.round(o.S)}</p>${o.cl<.995?`<p><b class="warn">有的单段超过 30 万，会作废</b>，伤害少约 ${Math.round((1-o.cl)*100)}%（已扣掉）。</p>`:''}<p>${o.from.length?'吃到 '+o.from.map(j=>esc(nmo(us,j))).join('、')+' 的装备':'没有吃到别人的装备'}。${!S.share?'没选洛洛，不共享。':'MP'.includes(trig(u.n,u.el,o.sk)||'-')?'自己的装备给不出去。':!v?'不是维多利亚，不会共享。':!u.eq.length?'没带装备，共享不了。':o.up?`自己的装备共享约 ${Math.round(o.up*100)}% 的时间。`:''}${DMG(u.n)&&o.reach===0?`<b class="warn">${u.dir!==undefined&&ro({...u,dir:undefined})?'朝这边打不到首领，换个方向就行':'这格打不到首领'}</b>，${S.boss==='鳍'?'装备也共享不出去。':'但选着洛洛时装备照样能共享。'}`:DMG(u.n)&&o.reach===1?(WALK[S.boss]&&!SP?'这格一半以上时间打不到首领。':'这格只有开技能时才打得到首领。'):''}${`${FA[fc[sel]||0]}${u.dir!==undefined?'（手动）':MEDIC.has(u.n)?'，罩住的队友最多':''}。`}${DMG(u.n)&&o.reach?`这样能打到首领${o.sk?`，按 ${o.sk} 技能算`:''}。`:''}${spc(u.cell)&&DMG(u.n)&&spc(u.cell)!=='隐匿格'?`站在${TIPT[spc(u.cell)]}。`:''}${o.miss&&o.miss.length&&o.reach&&DMG(u.n)?`六个首领里，这格打不到${o.miss.join('、')}，平均时按 0 算。`:''}${!S.boss?'':o.mf<.995&&DMG(u.n)?`${S.boss==='械'?'被械减半伤害、减攻速':'被茧的酸雨减攻速'}，这格共少约 ${Math.round((1-o.mf)*100)}%。`:''}</p>`}
+    inf=`<p><b>${esc(nmo(us,sel))}</b>　${DMG(u.n)?'每秒 '+wan(o.v):NOD[u.n]?'没有伤害数据':'治疗，不算伤害'}　攻击力 +${Math.round(o.A*100)}%　攻速 +${Math.round(o.S)}</p>${o.cl<.995?`<p><b class="warn">有的单段超过 30 万，会作废</b>，伤害少约 ${Math.round((1-o.cl)*100)}%（已扣掉）。</p>`:''}<p>${o.from.length?'吃到 '+o.from.map(j=>esc(nmo(us,j))).join('、')+' 的装备':'没有吃到别人的装备'}。${!S.share?'没选洛洛，不共享。':'MP'.includes(trig(u.n,u.el,o.sk)||'-')?'自己的装备给不出去。':!v?'不是维多利亚，不会共享。':!u.eq.length?'没带装备，共享不了。':o.up?`自己的装备共享约 ${Math.round(o.up*100)}% 的时间。`:''}${DMG(u.n)&&o.reach===0?`<b class="warn">${u.dir!==undefined&&ro({...u,dir:undefined})?'朝这边打不到首领，换个方向就行':'这格打不到首领'}</b>，${S.boss==='鳍'?'装备也共享不出去。':'但选着洛洛时装备照样能共享。'}`:DMG(u.n)&&o.reach===1?(WALK[S.boss]&&!SP?'这格一半以上时间打不到首领。':'这格只有开技能时才打得到首领。'):''}${`${FA[fc[sel]||0]}${u.dir!==undefined?'（手动）':MEDIC.has(u.n)?'，罩住的队友最多':''}。`}${DMG(u.n)&&o.reach?`这样能打到首领${o.sk===-1?'，不开技能更高，按普攻算':o.sk?`，按 ${o.sk} 技能算`:''}。`:''}${spc(u.cell)&&DMG(u.n)&&spc(u.cell)!=='隐匿格'?`站在${TIPT[spc(u.cell)]}。`:''}${o.miss&&o.miss.length&&o.reach&&DMG(u.n)?`六个首领里，这格打不到${o.miss.join('、')}，平均时按 0 算。`:''}${!S.boss?'':o.mf<.995&&DMG(u.n)?`${S.boss==='械'?'被械减半伤害、减攻速':'被茧的酸雨减攻速'}，这格共少约 ${Math.round((1-o.mf)*100)}%。`:''}</p>`}
   if(T){const a=turFace(T.c,S.boss,SP,[T.q])>=0,w=WALK[S.boss]&&!SP,bl=!WALK[S.boss]&&nearBoss(T.c,S.boss)&&us.some(u=>u.n==='莫菲丝'&&ghosts(us,S.boss,S.map,null,undefined,u).includes(T.c));
     inf=`<p><b>${tn(tsel)}</b>　${rc(T.c)}，${FA[T.q]}${T.dir!==undefined?'（手动）':''}</p><p>${spc(T.c)==='隐匿格'?'<b class="warn">这格是隐匿格，炮台没人打，不会开炮。</b>':w?`没人挡${S.boss}，打不打得到说不准。`:a?'这样能打到首领。':`<b class="warn">${turFace(T.c,S.boss,SP)>=0?'朝这边打不到首领，换个方向就行。':'这格打不到首领。'}</b>`}${tb.has(T.c)?'莫菲丝打它时，溅射能带到首领。':''}${bl?'<b class="warn">这格是留给影子的，炮台占了影子就出不来，已经从总数里扣了。</b>本地模拟里整队只低约 5%，这里可能扣多了。':''}炮台自己的伤害很小，没加进总数。</p>`}
   const du=view==='now'&&sel!==null?S.units[sel]:null;$('dir').hidden=!du&&!(T&&view==='now');

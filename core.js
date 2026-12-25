@@ -33,7 +33,8 @@ function badOf(boss,map){if(!map||map==='m09')return BAD[boss];const k=boss+map;
   for(let c=0;c<28;c++)o[c]=boss==='械'?(c<21?col[c%7]:0):boss==='鳍'?(c>=7?avg*21/15:0):avg;return o}
 const OPI={};DATA.ops.forEach(o=>OPI[o[0]]={t:o[1],cov:o[2],melee:!!o[3]});
 const GA=[0,.4,.8,1.2,1.8,2.6,3.6,5,7,10],GS=[-80,-40,0,30,60,80,100,120,140,160,180,200,220,240,260,280,300,320,340,360,380,400,420,440,460,480,500];
-const seg=(g,x)=>{let i=0;while(i<g.length-2&&x>g[i+1])i++;return[i,Math.min(Math.max((x-g[i])/(g[i+1]-g[i]),0),i===g.length-2?3:1)]};
+// m：超过最后一格最多往外推几倍。攻击力接近直线，可以推；攻速到 +500 封顶（出手间隔取整有台阶），不能推
+const seg=(g,x,m)=>{let i=0;while(i<g.length-2&&x>g[i+1])i++;return[i,Math.min(Math.max((x-g[i])/(g[i+1]-g[i]),0),i===g.length-2?m:1)]};
 /* 引擎里叫法不一样的人 */
 const DN={'“暴躁铁皮”':'暴躁铁皮',赤刃明霄陈:'火陈'};DATA.iv['赤刃明霄陈']=1.25;
 /* 整队增益（来自本地战斗模拟和游戏数据）。BASE：[普通白值, 精锐白值, 职业]，职业 0 术师 */
@@ -65,7 +66,7 @@ function table(u,on,L,el5,bosses,fl){            // 一名干员在这套盟约�
     const f=x=>{const r=(def,res)=>DPS.run({name:DN[u.n]||u.n,elite:u.el,on,L,sx:{atk:1.2,aspd:60},g:{j2:false,j5:el5,p3,a3:!!a3},sw,x:X(x),eq:[],bosses:[{def,res}]})||0,v=r(bosses[0][1],bosses[0][2]);return v>0?Math.min(1,Math.max(0,(r(1e9,1e3)-.05*r(0,0))/.95/v)):0};
     T.tr=f();if(T.burn){DPS.resCut(20);T.trb=f({burst:1});DPS.resCut(0)}}
   tabCache.set(key,T);return T}
-const look=(t,a,s)=>{const[i,x]=seg(GA,a),[j,y]=seg(GS,s);const p=t[i],q=t[i+1];return(p[j]*(1-y)+p[j+1]*y)*(1-x)+(q[j]*(1-y)+q[j+1]*y)*x};
+const look=(t,a,s)=>{const[i,x]=seg(GA,a,3),[j,y]=seg(GS,s,1);const p=t[i],q=t[i+1];return(p[j]*(1-y)+p[j+1]*y)*(1-x)+(q[j]*(1-y)+q[j+1]*y)*x};
 /* st = {units:[{n,el,cell,eq:[[名,进阶]],conv}], L:{盟约:层}, map, boss} → 环境（与站位、装备分配无关的部分按需重算） */
 function convOf(u){let iso=0,b=null;for(const[n]of u.eq){if(n==='变形同构体')iso=1;else if(isHam(n))b=VIC;else if(TF[n])b=b||TF[n]}return iso?b:null}
 const covC=new Map();

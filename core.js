@@ -274,7 +274,7 @@ function evalOne(units,C,detail,opt){
     if(C.boss==='械'&&bad)v=(1-bad)*at(S)+bad*at(Math.max(-80,S-((opt&&opt.slow)??40)));
     else if(C.boss==='茧')v=(.58*at(S)+.42*at(Math.max(-80,S-50)))*(1-bad*.5);
     else v=at(S)*(1-bad);
-    v*=r.M*(walk?sp?((w,f)=>f*w[0]+w[1])(walkIn(u,C.boss,C.map,sp),[0,R1[C.boss],1][rch[i]]):walkOf(u,C.map).f:[0,.7,1][rch[i]])*(walk?CUT(C.boss,sp,burn&&t.burn?t.tr*(1-burn)+t.trb*burn*(C.boss==='铳'?.5:1):t.tr)*(C.boss==='鳍'&&sp?(CAL[u.n]===undefined?1:HK)*(hold+(1-hold)*(.3+.7*(t.tr||0))):1):1);if(!(opt&&opt.raw)){const k=(noLuo&&CAL_NL[u.n])||CAL[u.n];v*=k===undefined?1:k}if(r.re&&t.cyc.T>8)v*=1+Math.min(.15,.5*r.re*.4);
+    v*=r.M*(walk?sp?((w,f)=>f*w[0]+w[1])(walkIn(u,C.boss,C.map,sp),[0,R1[C.boss],1][rch[i]]):walkOf(u,C.map).f:[0,.7,1][rch[i]])*(walk?CUT(C.boss,sp,burn&&t.burn?t.tr*(1-burn)+(C.boss==='铳'?t.tr+(t.trb-t.tr)*.5:t.trb)*burn:t.tr)*(C.boss==='鳍'&&sp?(CAL[u.n]===undefined?1:HK)*(hold+(1-hold)*(.3+.7*(t.tr||0))):1):1);if(!(opt&&opt.raw)){const k=(noLuo&&CAL_NL[u.n])||CAL[u.n];v*=k===undefined?1:k}if(r.re&&t.cyc.T>8)v*=1+Math.min(.15,.5*r.re*.4);
     if(tmpV&&isV[i]&&E[i].n&&C.vicOn)v*=(1.25+.008*L9(Lv+tmpV))/(1.25+.008*Lv);
     v*=xm;
     if(opt&&opt.reach){const x=u.cell%7;if(!walk)v*=1-.005*(4-Math.min(x,4))}   // 只在找最优时用：同样好就站得离首领近一点

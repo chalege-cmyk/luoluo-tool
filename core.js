@@ -355,7 +355,7 @@ function eval1(units,C,detail,opt){
     let A=r.A+(C.j2&&u.el?.3:0)+(noLuo&&C.share&&isV[i]?u.eq.reduce((a,e)=>a+(e[1]&&EQ[e[0]][1]||ADV6[e[0]]?.8:.4),0):0),S=r.S+ling;const z3=aura(u,i);A+=z3[0];S+=z3[1];let xm=vm(u.n)*z3[2]*(cold<1&&(cov[i].includes('谢拉格')||cov[i].includes('调和'))?cold:1);
     if(r.dag&&t.cyc.T>0&&open[i]!==null){let ac=0;for(let k=0;k<10;k++)ac+=Math.max(0,120-first(i)-k*t.cyc.T);A+=r.dag*ac/120}   // 每开一次技能加一层，按开技能的时间算
     const ti=opt&&opt.noTile?null:tileOf(u.cell,C.map);if(ti){A+=ti.A||0;S+=ti.S||0}
-    let tm=1;for(const[k,w]of r.tq){const q=1+w*(t.xr(A,Math.max(-100,Math.min(500,S)),0,EQX[k])-1);if(EQX[k].tr)tm*=q;else xm*=q}   // 真伤是另外一段，单独判 30 万，不放进主伤害的上限里
+    let tm=1;for(const k in EQX){const w=r.tq.reduce((a,x)=>a+(x[0]===k?x[1]:0),0);if(!w)continue;const o={};for(const z in EQX[k])o[z]=Math.round(EQX[k][z]*w*50)/50;const q=t.xr(A,Math.max(-100,Math.min(500,S)),0,o);if(o.tr)tm*=q;else xm*=q}   // 几件同名的先加起来再算一次；真伤是另外一段，单独判 30 万，不放进主伤害的上限里
     const at0=(s)=>{let v=look(t.base,A,s),b=r.bone?look(t.bone,A,s)*r.bone:0;
       if(burn&&t.burn){v=v*(1-burn)+burn*look(t.burn,A,s);if(b){const q=look(t.bone,A,s);if(q>0)b*=1-burn+burn*look(t.bburn,A,s)/q}}
       v+=b;for(const x of r.bot)v*=1+x[0]*x[1]*burn;return v}   // 几瓶共享到同一人是相乘：模拟带瓶/去瓶对照 1 瓶 ×1.5、2 瓶 ×2.25;

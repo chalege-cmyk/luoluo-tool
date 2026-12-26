@@ -18,7 +18,8 @@ const R12 = (typeof process !== 'undefined') && process.env && process.env.WS_R1
 const CAPATT = true;
 let _defSub = 0, _defMul = 1, _resMul = 1, _arcMul = 1, _kzc = 0, _s6 = 0, _bossName = '';
 const _E = (typeof process !== 'undefined' && process.env) || {};
-const DEFMUL = Number(_E.WS_DEFMUL || 1), _lan = _E.WS_LAN === '1', _xiag = Number(_E.WS_XIAG || 0);
+let _lan = false;
+const DEFMUL = Number(_E.WS_DEFMUL || 1), _xiag = Number(_E.WS_XIAG || 0);
 let _mainCut = false;
 function capHit(v) { if (v > HIT_M) HIT_M = v; const c = CAP && Math.round(v) >= CAP; _mainCut = !!c; return c ? 0 : v; }
 function applyDef(dmg) { return capHit(_X.weak ? Math.max(applyDef0(dmg), applyRes0(dmg)) : applyDef0(dmg)); }
@@ -75,6 +76,7 @@ let _resCut = 0;
 let _dmgM = 1;
 let _arcR = 0;
 let _arcL = 0;
+let HBX = null;
 let NO_ARC = 0;
 function setArcR(st) { _arcR = st.on.arc && !NO_ARC ? (0.20 + 0.004 * st.L.arc) : 0; _arcL = st.L.arc; }
 function arcOnly(segs, atk) { if (CAP) return _arcR > 0 && segs > 0 ? segs * capHit(applyRes0(atk * _arcR * _arcMul * _dmgM)) : 0; return _arcR > 0 && segs > 0 ? segs * applyRes(atk * _arcR * _arcMul * _dmgM) : 0; }
@@ -954,8 +956,12 @@ const WEB_OPS = [
     extras: [{ id: 'kaz6', label: '6 卡西米尔（攻击附带 55% 真伤）' }, { id: 'sira6', label: '6 叙拉古（异常每秒真伤 1400+12×层；隐匿期攻击 3% 概率 5000+50×层 真伤）' }, { id: 'vic6', label: '6 维多利亚（每件装备 +40% 攻）' }],
     compute(s, d) {
 
-      const atk = SV(VER['雪猎'].init.atk, VER['雪猎'].elite.atk) * (1 + d.atkBonus), ni = interval20(1.6, d.aspd, 3) + 1.65;
-      const normalDPS = (applyDef(atk * 1.2 * d.dmgMult) + arcExtra(1, atk)) / ni;
+      const atk = SV(VER['雪猎'].init.atk, VER['雪猎'].elite.atk) * (1 + d.atkBonus), i0 = interval20(1.6, d.aspd, 3), rl = interval20(1.6, 0, 3) / SV(1, 2), mag = SV(6, 8), ni = 120 / (mag + Math.max(0, 120 - mag * i0) / (i0 + rl));
+      const hit = applyDef(atk * 1.2 * d.dmgMult) + arcExtra(1, atk), normalDPS = hit / ni;
+      if (s._alt === 1) {
+        _mainCut = false; const e1 = applyDef(atk * 1.2 * SV(1.85, 2.00) * d.dmgMult) + arcExtra(1, atk) + applyDef(atk * SV(1.55, 1.85) * d.dmgMult) - hit; _mainCut = false;
+        return { normalDPS, skillDPS: normalDPS, extra: e1, initSP: 0, costSP: 4, dur: 0, atk, regen: 1 / ni + (_lan ? 0.4 : 0), full: true, minCyc: ni, plus: ni, auto: true, recT: true, ni };
+      }
       const extra = 2 * (applyDef(atk * 1.2 * SV(1.60, 1.80) * d.dmgMult) + arcExtra(1, atk)) + applyDef(atk * SV(1.55, 1.85) * d.dmgMult); _mainCut = false;
       return { normalDPS, skillDPS: normalDPS, extra, initSP: 7, costSP: SV(20, 14), dur: 0, atk, regen: 1, ni };
     }, },
@@ -1275,8 +1281,8 @@ const SPEC = {
     return done((pre * Math.min(t0, T) + (t0 < T ? seg(AT(), el ? 1.70 : 1.55, 'a') : 0) + mid * tm + post * tp) / T, { t0, T });
   },
   '魔王': o => {
-    const { el, AT, seg } = o, T = 120, rx = 1 + RE_X, t0 = Math.max(0, 35 - (el ? 10 : 5) - (_X.isp || 0)) / rx, a = AT(); let on = 0; for (let t = t0; t < T; t += 35 + 35 / rx) on += Math.min(35, T - t);
-    return Object.assign(o.done(seg(a, el ? 2.6 : 2.2, 't') * (3 + 3) / 6 * on / T, { t0, T: 35 + 35 / rx }), { atk: a });
+    const { el, AT, seg, eqG, swp } = o, T = 120, c = c5(35), rg = 1 + eqG, t0 = Math.max(0, c - (el ? 10 : 5) - (_X.isp || 0)) / rg, cyc = 35 + Math.max(0, c - Math.min(c - 1, swp)) / rg, a = AT(); let on = 0; for (let t = t0; t < T; t += cyc) on += Math.min(35, T - t);
+    return Object.assign(o.done(seg(a, el ? 2.6 : 2.2, 't') * (3 + 3) / 6 * on / T, { t0, T: cyc }), { atk: a });
   },
   '薇薇安娜': o => {
     const { el, k, L, AN, AT, seg, ni, base, done, nHit, normal, asp, iv0, cm, swp, eqG } = o; if (!L) return null;
@@ -1300,14 +1306,16 @@ const SPEC = {
   '怒潮凛冬': o => {
     const { s, el, k, L, AT, seg, ni, asp, iv0, base, done, normal, cm, swp, eqG } = o; if (!L) return null;
     const rg = 1 + (el ? 0.2 : 0.1) * Math.floor((s.us || 0) / 10), cT = 0.36;
-    if (k === 0) { const a = AT(L.A / 100 + cT); return base({ skillDPS: seg(a, 1, 'p') / interval20(iv0, asp + L.S, 3), initSP: L.i, costSP: L.c, dur: L.t, atk: a, regen: rg }); }
+    const hbN = HBX ? HBX[0] : 0, hb = a => { if (!hbN) return 0; const v = hbN * genDmg(a * 0.27, 'p'); _mainCut = false; return v; }, nrm = normal + hb(o.AN) / ni;
+    if (k === 0) { const a = AT(L.A / 100 + cT); return base({ normalDPS: nrm, skillDPS: (seg(a, 1, 'p') + hb(a)) / interval20(iv0, asp + L.S, 3), initSP: L.i, costSP: L.c, dur: L.t, atk: a, regen: rg }); }
     if (k === 1) {
-      const c = c5(L.c), r2 = rg + eqG, t1 = Math.max(0, c - L.i) / r2, t2 = t1 + 16, t3 = t2 + Math.max(0, c - swp) / r2, T = 120, sg = (p, q) => Math.max(0, Math.min(q, T) - Math.min(p, T)), u = L.A / 100;
-      return done((normal * (sg(0, t1) + sg(t2, t3)) + seg(AT(u + cT), 1, 'p') / ni * sg(t1, t2) + seg(AT(2 * u + cT), 1, 'p') / ni * sg(t3, T)) / T, { t0: t1, T: t3 - t1 });
+      const c = c5(L.c), r2 = rg + eqG + (HBX ? HBX[1] : 0) / ni, t1 = Math.max(0, c - L.i) / r2, t2 = t1 + 16, t3 = t2 + Math.max(0, c - swp) / r2, T = 120, sg = (p, q) => Math.max(0, Math.min(q, T) - Math.min(p, T)), u = L.A / 100;
+      return done((nrm * (sg(0, t1) + sg(t2, t3)) + (seg(AT(u + cT), 1, 'p') + hb(AT(u + cT))) / ni * sg(t1, t2) + (seg(AT(2 * u + cT), 1, 'p') + hb(AT(2 * u + cT))) / ni * sg(t3, T)) / T, { t0: t1, T: t3 - t1 });
     }
 
     const u3 = (el ? 0.80 : 0.65) + cT; let h5 = 0; for (let i = 0; i < 5; i++) h5 += seg(AT(u3 + 0.30 * i), el ? 2.1 : 1.9, 'p');
-    return base({ skillDPS: h5 / 9.2, dur: 9.2, initSP: L.i, costSP: L.c, atk: AT(u3 + 0.60), nh: 5, regen: rg });
+    if (HBX) for (let i = 0; i < 5; i++) if (HBX[2][i]) { h5 += HBX[2][i] * genDmg(AT(u3 + 0.30 * i) * 0.27 * 3.5, 'p'); _mainCut = false; }
+    return base({ normalDPS: nrm, skillDPS: h5 / 9.2, dur: 9.2, initSP: L.i, costSP: L.c, atk: AT(u3 + 0.60), nh: 5, regen: rg });
   },
   '极光': o => {
     const { el, k, L, AT, seg, ni, asp, iv0, done, normal, cm, swp, eqG } = o; if (!L) return done(0.5 * normal);
@@ -1454,7 +1462,7 @@ require('fs').readFileSync(__dirname + '/gen_ops.txt', 'utf8').split('\n').filte
 });
 const TIME_NEXT = { '灵知|1': 1, '矩|1': 2, '夕|1': 2, '异客|1': 1, '水月|1': 2, '歌蕾蒂娅|1': 2, '复奏|1': [1, 2], '瑕光|1': [1, 2], '历阵锐枪芬|1': [1, 2], '薇薇安娜|1': 2, '瑰盐|1': 1, '灰喉|1': [1, 2], '霍尔海雅|1': [1, 2], 'W|2': 1, '霜叶|1': 1, '星源|1': [1, 2], '温蒂|1': 1 };
 const GEN_FORCE = { '霍尔海雅': 0, '薇薇安娜': 1, '夏栎': 0 };
-const ALTS = {"x": 2, "qb": 2, "zy": 2, "sn": 2, "tl": 2, "vn": 3, "hj": 2, "hx": 2, "mf": 2};
+const ALTS = {"xh": 2, "x": 2, "qb": 2, "zy": 2, "sn": 2, "tl": 2, "vn": 3, "hj": 2, "hx": 2, "mf": 2};
 OPS.forEach(o => { if (!o.gen) { o.extras = (o.extras || []); if (o.id === 'zy') o.selfNb = true; } if (!(o.extras || []).some(e => e.id === 'i6')) o.extras = (o.extras || []).concat([{ id: 'i6', label: '6 伊比利亚（持续伤害 ×2）' }]); });
 const _runCase0 = runCase;
 runCase = function (c) {
@@ -1472,4 +1480,4 @@ runCase = function (c) {
 };
 
 OPS.find(o=>o.id==="zh").extras.push({id:"burst"});
-return{run:c=>runCase(c),last:()=>runCase.lastCyc,brig:v=>{BRX=v},noArc:v=>{NO_ARC=v},xs:v=>{_X=v||{}},iv:(b,a,n)=>{const o=_ivN;_ivN=n;const v=interval20(b,a,3);_ivN=o;return v},resCut:v=>{RESCUT=v},cap:v=>{CAP=v},sk:v=>{if(v===null||v===undefined)delete _E.SK;else _E.SK=String(v)},lastSk:()=>runCase.lastSkill,seg:v=>{SEG_K=v},noN:v=>{NO_N=v},re:v=>{RE_X=v},hit:()=>{const v=HIT_M;HIT_M=0;return v},bone:n=>{BONE_X=n*.25},names:()=>OPS.map(o=>o.name),gen:()=>OPS.filter(o=>o.gen).map(o=>o.name)};})();
+return{run:c=>runCase(c),last:()=>runCase.lastCyc,brig:v=>{BRX=v},hbx:v=>{HBX=v},lan:v=>{_lan=!!v},noArc:v=>{NO_ARC=v},xs:v=>{_X=v||{}},iv:(b,a,n)=>{const o=_ivN;_ivN=n;const v=interval20(b,a,3);_ivN=o;return v},resCut:v=>{RESCUT=v},cap:v=>{CAP=v},sk:v=>{if(v===null||v===undefined)delete _E.SK;else _E.SK=String(v)},lastSk:()=>runCase.lastSkill,seg:v=>{SEG_K=v},noN:v=>{NO_N=v},re:v=>{RE_X=v},hit:()=>{const v=HIT_M;HIT_M=0;return v},bone:n=>{BONE_X=n*.25},names:()=>OPS.map(o=>o.name),gen:()=>OPS.filter(o=>o.gen).map(o=>o.name)};})();

@@ -250,7 +250,7 @@ function shock(u,boss,map,sp,q){const G=HIG[map||'m09'],W=WALK[boss],at=W?sp&&sp
 function pointReach(u,p,only){if(only===undefined)only=u.dir;const el=u.el?1:0,k=u.n+el+'k'+skOf(u.n,el)+'/'+u.cell+p+'/'+only;if(PR[k])return PR[k];const b=rgOf(u.n,el,0),s=rgOf(u.n,el,1),r=4-(u.cell/7|0),c=u.cell%7+1;if(!b)return PR[k]={t:2,q:only||0};
   const f=g=>{for(const q of only===undefined?[0,1,3,2]:[only])if(g.some(([x,y])=>{for(let i=0;i<q;i++)[x,y]=[-y,x];return Math.hypot(Math.max(0,Math.abs(c+x-p[1])-.5),Math.max(0,Math.abs(r+y-p[0])-.5))<=.1}))return q;return-1};
   const a=f(b),z=f(s);return PR[k]={t:a>=0?2:z>=0?1:0,q:only===undefined?Math.max(0,a>=0?a:z):only}}
-const farOf=(cell,map,sp)=>{const P=sp?[sp.p]:DATA.path[map||'m09'],r=4-(cell/7|0),c=cell%7+1;return P.filter(p=>Math.hypot(p[0]-r,p[1]-c)>=3).length/P.length};   // 精准狙击镜：离首领 3 格以上才生效
+const far3=(c,b)=>Math.hypot(4-(c/7|0)-b[0],c%7+1-b[1])>3+1e-6;   // 精准狙击镜：首领在 3 格以内（正好 3 格也算以内）不加伤害，按格子中心到首领中心量
 /* 莫菲丝的特性：自己影子挡住的敌人，不在攻击范围里也打得到。所以手动转了朝向，只要影子还挡得住，就算够得着 */
 const reachOf=(u,boss,map,sp)=>{if(WALK[boss]){if(sp&&u.dir!==undefined&&u.n==='莫菲丝'&&sp.by==='影子')return 2;if(sp)return pointReach(u,sp.p).t;const f=walkOf(u,map).f;return f>=.5?2:f>0?1:0}return boxReach(u,boss).t};
 const faceOf=(u,boss,map,sp)=>WALK[boss]?(sp?pointReach(u,sp.p):walkOf(u,map)).q:boxReach(u,boss).q;
@@ -335,7 +335,7 @@ function eval1(units,C,detail,opt){
     if(opt&&opt.glove){const k=opt.glove(u.n);for(const j of[i,...r.from])for(const[nm,f]of E[j].items)if(nm==='灵巧涡轮手套'&&far)r.Ss-=(1-k)*f.s*(j===i?1:up[j])}
     if(opt&&opt.tb){r.bot=[];for(let j=0;j<n;j++){const w=j===i?1:opt.tb===2?1:up[j];if(w)for(const x of E[j].bot)r.bot.push([x,w])}}
     r.Ss*=u.cell%7<BACK?1:(opt&&opt.front!==undefined?opt.front:FRONT);
-    if(walk)r.Ms=1+(r.Ms-1)*farOf(u.cell,C.map,sp);else if(u.cell%7>(C.boss==='管'?3:4))r.Ms=1;r.S+=r.Ss;if(r.acc)r.S+=r.acc*accS(u.n,r.S+(cov[i].includes(LING)?C.ling:0));r.M*=r.Ms;if(lis&&SUPP.has(u.n))r.re+=.4;return r});
+    if(walk){if(r.Ms!==1){let a=0,b=0;wk.forEach((g,j)=>{if(!wr[i][j]||g.s&&g.s.has(i)||g.air&&NOAIR.has(u.n))return;const w=g.dt*(C.boss==='铳'||(g.sh===undefined?g.b:!g.sh)?1:.3);b+=w;if(far3(u.cell,g.p))a+=w});r.Ms=1+(r.Ms-1)*(b?a/b:0)}}else if(!far3(u.cell,(BODY[C.boss]||BODY.械).at))r.Ms=1;r.S+=r.Ss;if(r.acc)r.S+=r.acc*accS(u.n,r.S+(cov[i].includes(LING)?C.ling:0));r.M*=r.Ms;if(lis&&SUPP.has(u.n))r.re+=.4;return r});
   const spx=units.map((u,i)=>({rg:R[i].re,s0:isp[i],R:swL<0?0:(cov[i].includes('迅捷')?12:0)+(swL>=40?15:0),p:swL<0?0:Math.min(1,.2+.0035*swL)})),lan=units.some((u,i)=>u.n==='空弦'&&rch[i]>0);
   // 首领灼燃爆发：灼燃锤给法术伤害附带 10% 的灼燃损伤，塔露拉自带 13%。首领攒满 2000 爆发 10 秒，爆发期间不攒。攒的时候不受首领自己的减伤影响
   let ep=0,en=0;units.forEach((u,i)=>{const k=(MAG[u.n]&&R[i].fire?.1*R[i].fire:0)+(u.n==='塔露拉'?.13:0);if(!k||T[i].zero||!rch[i])return;const A=R[i].A,S=Math.min(500,R[i].S+(cov[i].includes(LING)?C.ling:0)),n=T[i].ratio('g',A,S,0,0);ep+=k*MAG[u.n][u.el?1:0]*look(T[i].base,A,S)*R[i].M;en+=n});

@@ -121,7 +121,7 @@ main[data-p=fill] #res,main[data-p=res] #fill{display:none}
 <p><b>队友加成：</b>这些都按技能开着的时间和站位算进总数：魔王和浊心斯卡蒂给 2 格内队友加攻击；怒潮凛冬开技能时全队加攻击；艾雅法拉、奥尔佳（她自己也有）、引星棘刺、黍、帕拉斯、佩佩、安洁莉娜、安哲拉、斯卡蒂、波登可、蕾缪安、深巡、荒芜拉普兰德的天赋；凛御银灰、铃兰、溯光星源、灵知让首领多受伤害，同一时刻只取最高的；贝洛内减防御，逻各斯在场时减法抗、每段法术伤害另加 165，初雪开 2 技能时两样都减；空弦、瑕光和铃兰帮队友回技力；迅捷、浓茶、作战粮这些回技力，也会让上面这些技能开得更勤；玛恩纳开 3 技能时给卡西米尔队友附带真实伤害。Mon3tr 的重构体当作放在她范围里、能罩住最多输出的空地面格。莎草给的技力没算，因为要有人受伤她才开得出技能。首领有多少时间在寒冷里、灼燃爆发多久一次，都按各人每秒打几段推出来。为了检验这些加成，拿 5 局没选洛洛、打械的叙拉古阵容对过，总伤害平均差 17%。</p>
 <p><b>怒潮凛冬：</b>她打中首领或开 3 技能时，附近的高台会跟着震，也伤到首领。能震到几下，按她站的格子、朝向和这张图的高台数出来，所以换图、换格子差别很大。</p>
 <p><b>攻速：</b>按本地战斗模拟量到的出手间隔取整，攻速高一点不一定更快。每个盟约最多按 999 层算。卡西米尔的加攻按叠满算，实战要部署很多次才到。</p>
-<p><b>没查清的：</b>斥罪打鳍、Mon3tr、凛御银灰和阿米娅，和模拟差得多，数字只当参考。艾雅法拉 3 技能出手间隔的取整、荒芜拉普兰德浮游单元的取整、攻速最低 20 这个下限、限时状态多出来的那一帧，按现在最合理的写法算，没有直接读到原始数据。</p>
+<p><b>没查清的：</b>斥罪打鳍、Mon3tr、凛御银灰和阿米娅，和模拟差得多，数字只当参考。艾雅法拉 3 技能出手间隔的取整、荒芜拉普兰德浮游单元的取整、限时状态多出来的那一帧，按现在最合理的写法算，没有直接读到原始数据。怒潮凛冬震高台时，每一下附带的奥术伤害核对过；骨刀、6 卡西米尔和 6 叙拉古的真伤按同样的办法算，没核对过。</p>
 <p><b>没算的：</b>会不会被打死；萨尔贡盟约给的攻速（最多 +300），所以佩佩、真言、鸿雪这类萨尔贡干员会偏低很多；逻各斯靠远见涨的攻速。萨尔贡和远见填不了层数。阿戈尔开战时吞噬队友涨的攻击、3 名坚守给的脆弱和反伤、6 炎的元素损伤、动能轰击弩叠满后的追击、可靠怀表、驱逐者警棍和防暴装备也没算。</p>
 <p><b>地图图片：</b>7 张是游戏截图，版权归鹰角网络；标“示意图”的 3 张是按游戏关卡的格子拼的。</p>
 <p class="mut">地图格子和截图识别的一部分来自开源项目 StrongholdAssistant 1.4.1（Apache-2.0），文字识别用 PaddleOCR（Apache-2.0），在浏览器里跑模型用 ONNX Runtime Web（MIT）。<a href="ocr/NOTICE.txt" style="color:inherit">致谢和许可</a>。数据 2026-12-25。</p></details>
@@ -129,7 +129,7 @@ main[data-p=fill] #res,main[data-p=res] #fill{display:none}
 </main>
 <div id="dock"><button data-pg="fill">填阵容</button><button data-pg="res">看结果</button><button class="pri" data-go>算出最优分法</button></div>
 <dialog id="dlg" aria-labelledby="dt"><div class="sh"><div class="row"><h2 id="dt"></h2><button id="dx">完成</button></div><div id="dh"></div></div><div class="sb" id="db"></div></dialog>
-<script src="data.js?v=748d0025"></script><script src="core.js?v=748d0025"></script>
+<script src="data.js?v=4cd494d4"></script><script src="core.js?v=4cd494d4"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),KEYS='luoluo-tool-1',cp=o=>JSON.parse(JSON.stringify(o));
 const SH={涤火杰西卡:'涤火','维娜·维多利亚':'维娜',隐德来希:'隐德'},sn=n=>SH[n]||n.replace(/^.*[·.]/,'').slice(0,3);
@@ -174,7 +174,7 @@ const free=n=>{const u=new Set([...S.units.map(x=>x.cell),...(S.tur||[]).map(t=>
 function save(){try{localStorage.setItem(KEYS,JSON.stringify(S))}catch(e){}}
 function edit(f){hist.push(cp(S));if(hist.length>50)hist.shift();note='';f();changed()}
 function changed(){rid++;R={};NX={};view='now';sel=tsel=null;if(S.tur)S.tur.forEach((t,j)=>{if(t&&(!turOk(t.c)||S.units.some(u=>u.cell===t.c)))setTur(j,null)});save();draw();clearTimeout(timer);timer=setTimeout(()=>ask('now'),120)}
-function spawn(){try{W=new Worker('worker.js?v=748d0025')}catch(e){err='这个浏览器跑不了计算，换 Chrome 或 Safari 再试。';return}
+function spawn(){try{W=new Worker('worker.js?v=4cd494d4')}catch(e){err='这个浏览器跑不了计算，换 Chrome 或 Safari 再试。';return}
   W.onmessage=e=>{const m=e.data;if(m.id!==rid)return;if(m.err){err='计算出错：'+m.err;busy=false}
     for(const k of['now','keep','all'])if(m[k])R[k]=m[k];if(m.next)NX[m.nx]=m.next;
     if(m.keep&&view==='now')view='keep';if(m.end)busy=false;$('pg').hidden=!busy;draw(true)};

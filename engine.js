@@ -112,7 +112,7 @@ function interval20(baseSec, aspd, minF, mode) {
   const s = Math.max(20, Math.min(600, 100 + aspd)) / 100;
   if (STEP2) {
     const x = baseSec * 20 / s, n = Math.floor(x + 1e-9), q = x - n;
-    const v = q < 1 / 3 - 1e-9 ? n : q <= 0.5 + 1e-9 ? n + 2 : n + 1, a = Math.max(10, Math.min(600, Math.round(100 + aspd))), o = ivOff(baseSec, a, mode);
+    const v = q < 1 / 3 - 1e-9 ? n : q <= 0.5 + 1e-9 ? n + 2 : n + 1, a = Math.max(20, Math.min(600, Math.round(100 + aspd))), o = ivOff(baseSec, a, mode);
     if (o === null) return Math.max(minF || 3, v) / 20;
     const x1 = baseSec * 2000 / a, n1 = Math.floor(x1 + 1e-9), q1 = x1 - n1;
     return Math.max(1, (q1 < 1 / 3 - 1e-9 ? n1 : q1 <= 0.5 + 1e-9 ? n1 + 2 : n1 + 1) + o) / 20;
@@ -1306,7 +1306,7 @@ const SPEC = {
   '怒潮凛冬': o => {
     const { s, el, k, L, AT, seg, ni, asp, iv0, base, done, normal, cm, swp, eqG } = o; if (!L) return null;
     const rg = 1 + (el ? 0.2 : 0.1) * Math.floor((s.us || 0) / 10), cT = 0.36;
-    const hbN = HBX ? HBX[0] : 0, hb = a => { if (!hbN) return 0; const v = hbN * genDmg(a * 0.27, 'p'); _mainCut = false; return v; }, nrm = normal + hb(o.AN) / ni;
+    const hbN = HBX ? HBX[0] : 0, hb = a => { if (!hbN) return 0; const v = hbN * (genDmg(a * 0.27, 'p') + arcExtra(1, a)); _mainCut = false; return v; }, nrm = normal + hb(o.AN) / ni;
     if (k === 0) { const a = AT(L.A / 100 + cT); return base({ normalDPS: nrm, skillDPS: (seg(a, 1, 'p') + hb(a)) / interval20(iv0, asp + L.S, 3), initSP: L.i, costSP: L.c, dur: L.t, atk: a, regen: rg }); }
     if (k === 1) {
       const c = c5(L.c), r2 = rg + eqG + (HBX ? HBX[1] : 0) / ni, t1 = Math.max(0, c - L.i) / r2, t2 = t1 + 16, t3 = t2 + Math.max(0, c - swp) / r2, T = 120, sg = (p, q) => Math.max(0, Math.min(q, T) - Math.min(p, T)), u = L.A / 100;
@@ -1314,7 +1314,7 @@ const SPEC = {
     }
 
     const u3 = (el ? 0.80 : 0.65) + cT; let h5 = 0; for (let i = 0; i < 5; i++) h5 += seg(AT(u3 + 0.30 * i), el ? 2.1 : 1.9, 'p');
-    if (HBX) for (let i = 0; i < 5; i++) if (HBX[2][i]) { h5 += HBX[2][i] * genDmg(AT(u3 + 0.30 * i) * 0.27 * 3.5, 'p'); _mainCut = false; }
+    if (HBX) for (let i = 0; i < 5; i++) if (HBX[2][i]) { const a = AT(u3 + 0.30 * i); h5 += HBX[2][i] * (genDmg(a * 0.27 * 3.5, 'p') + arcExtra(1, a)); _mainCut = false; }
     return base({ normalDPS: nrm, skillDPS: h5 / 9.2, dur: 9.2, initSP: L.i, costSP: L.c, atk: AT(u3 + 0.60), nh: 5, regen: rg });
   },
   '极光': o => {
@@ -1420,7 +1420,7 @@ require('fs').readFileSync(__dirname + '/gen_ops.txt', 'utf8').split('\n').filte
         if (nm === '斥罪' && op._sk === 0) {
 
           const extN = seg0(sat, L.I / 100, 'a'), extE = seg0(sat, 1.8 * L.I / 100, 'a') + seg0(sat, 1.8, 'p') - nHit;
-          return base({ extra: Math.max(0, extN), extraE: Math.max(0, extE), niChain: iv0 * 100 / Math.max(10, Math.min(600, 100 + asp)),
+          return base({ extra: Math.max(0, extN), extraE: Math.max(0, extE), niChain: iv0 * 100 / Math.max(20, Math.min(600, 100 + asp)),
              costSP: L.c, atk: sat, regen, full: true, minCyc: ni, au: ni });
         }
         const w = ity === g.typ ? g.typ : ity;

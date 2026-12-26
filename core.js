@@ -254,13 +254,13 @@ function shock(u,boss,map,sp,q){const G=HIG[map||'m09'],W=WALK[boss],at=W?sp&&sp
 function pointReach(u,p,only){if(only===undefined)only=u.dir;const el=u.el?1:0,k=u.n+el+'k'+skOf(u.n,el)+'/'+u.cell+p+'/'+only;if(PR[k])return PR[k];const b=rgOf(u.n,el,0),s=rgOf(u.n,el,1),r=4-(u.cell/7|0),c=u.cell%7+1;if(!b)return PR[k]={t:2,q:only||0};
   const f=g=>{for(const q of only===undefined?[0,1,3,2]:[only])if(g.some(([x,y])=>{for(let i=0;i<q;i++)[x,y]=[-y,x];return Math.hypot(Math.max(0,Math.abs(c+x-p[1])-.5),Math.max(0,Math.abs(r+y-p[0])-.5))<=.1}))return q;return-1};
   const a=f(b),z=f(s);return PR[k]={t:a>=0?2:z>=0?1:0,q:only===undefined?Math.max(0,a>=0?a:z):only}}
-/* 会拖住铳、鳍的人：首领还在路上就被他们打到，会被停顿、减速，晚几秒才到位（本地战斗模拟 82 局打铳核对过这三个人）。
-   DRAG2 是照技能和天赋描述会拖、还没核对过的，只提醒、不避开；数字是要用第几个技能才会拖，0 是普攻或天赋就会。
+/* 会拖住铳、鳍的人：首领还在路上就被他们打到，会被停顿、减速，晚几秒才到位（都在本地战斗模拟里看到过晚到：前三人 82 局打铳，后八人每人单独短测一局）。
+   DRAG2 是照技能和天赋描述会拖、但测的那局没触发的，只提醒、不避开；数字是要用第几个技能才会拖，0 是普攻或天赋就会。
    晚到几秒没有算进伤害，只看会不会拖：从出场走到停下之前，每段路取五个点，平时范围或技能范围罩得到就算；刚好擦着边不算，所以每个点往回收一点 */
-const DRAG=new Set(['承曦格雷伊','逻各斯','溯光星源']),DRAG2={铃兰:0,安洁莉娜:0,真理:0,波登可:0,地灵:0,星源:0,异客:0,伊桑:0,深靛:0,仇白:0,霜叶:1,酒神:1};
+const DRAG=new Set('承曦格雷伊 逻各斯 溯光星源 异客 伊桑 真理 地灵 安洁莉娜 铃兰 星源 波登可'.split(' ')),DRAG2={深靛:0,仇白:0,霜叶:1,酒神:1};
 const wayPts=(map,sp)=>{const o=[];let q=[2,8];for(const p of DATA.path[map||'m09']){const last=sp&&(4-p[0])*7+p[1]-1===sp.k,z=last?sp.p:p;for(let i=0;i<5;i++){const f=i/5-(i?.012:0);o.push([q[0]+(z[0]-q[0])*f,q[1]+(z[1]-q[1])*f])};if(last)break;q=p}return o};
 const drags=(u,q,pts)=>pts.some(p=>pointReach(u,p,q).t>0);
-/* 这三个人自动定朝向时，先挑首领到位后才打得到的一边 */
+/* 这些人自动定朝向时，先挑首领到位后才打得到的一边 */
 const dragDir=(u,sp,pts)=>{let b=null;for(const q of[0,1,3,2]){const t=pointReach(u,sp.p,q).t;if(!t)continue;const s=(drags(u,q,pts)?0:10)+t;if(!b||s>b.s)b={q,s}}return b?b.q:undefined};
 let DRG=0;   // 最近算过的摆法里，会拖住首领的有几人次（只数 DRAG）。找最优时看它
 const far3=(c,b)=>Math.hypot(4-(c/7|0)-b[0],c%7+1-b[1])>3+1e-6;   // 精准狙击镜：首领在 3 格以内（正好 3 格也算以内）不加伤害，按格子中心到首领中心量
@@ -298,9 +298,15 @@ function evalOne(units,C,detail,opt){
   // 找最优要算几万次：同一个人同一格同样装备，挑过一次就记住，不再重挑；最后显示的结果照样全部重挑
   const mem=opt&&opt.skm||null,mk=u=>C.boss+u.n+(u.el?1:0)+'/'+u.cell+u.eq.map(e=>e[0]+(e[1]?1:0)).sort(),old=mem&&units.map(u=>mem.get(mk(u)));
   if(mem)units=units.map((u,i)=>old[i]>-9&&old[i]!==null?{...u,sk:old[i]}:u);
+  const todoD=WALK[C.boss]?units.map((u,i)=>i).filter(i=>DRAG.has(units[i].n)&&units[i].dir===undefined):[],kd=todoD.map(i=>'d'+mk(units[i]));
+  if(mem)todoD.forEach((i,j)=>{const q=mem.get(kd[j]);if(q!==undefined){units=units.slice();units[i]={...units[i],dir:q}}});
   let best=eval1(units,C,detail,opt);if(opt&&(opt.noReach||opt._sk))return best;
   let I=EI;const same=i=>units.map((z,j)=>j).filter(j=>units[j].n===units[i].n&&!units[j].el===!units[i].el),todo=units.map((u,i)=>i).filter(i=>I.ks[i]!==null&&!(old&&old[i]!==undefined)&&same(i)[0]===i);
   for(const i of todo){const u=units[i],g=same(i),own=e=>g.reduce((a,j)=>a+(e.v[j]||0),0);EI=I;const ks=altSk(u,C);let bu=units,bv=ks.length?-1:own(I),bi=I;for(const k of ks){const us=units.map((z,j)=>g.includes(j)?{...z,sk:k}:z),v=eval1(us,C,detail,opt),w=own(EI);if(w>bv*(1+1e-9)){best=v;bu=us;bv=w;bi=EI}}units=bu;I=bi;if(mem)for(const j of g)mem.set(mk(units[j]),units[j].sk===undefined?null:units[j].sk)}
+  // 会拖住首领的人：四个朝向各算一遍整队伤害，取最高的；会拖的按一半比，和找最优同一口径。鳍挡不住时会接着走，只看它第一次停在哪会选到差的一边
+  const w=(v,e)=>(detail?v.tot:v)*(e.drag.some(x=>x[1]===1)?.5:1);
+  todoD.forEach((i,j)=>{if(units[i].dir!==undefined)return;let b=w(best,I),bq=I.dir[i];for(let q=0;q<4;q++){if(q===I.dir[i])continue;const us=units.map((z,k)=>k===i?{...z,dir:q}:z),v=eval1(us,C,detail,opt),x=w(v,EI);if(x>b*(1+1e-9)){b=x;bq=q;best=v;I=EI}}
+    if(bq!==undefined){units=units.map((z,k)=>k===i?{...z,dir:bq}:z);if(mem)mem.set(kd[j],bq)}});
   DRG+=I.drag.filter(x=>x[1]===1).length;return best}
 function eval1(units,C,detail,opt){
   const noLuo=!!(opt&&opt.noLuo);   // 洛洛换掉了：不共享，6 名维多利亚恢复原效果（自己每件装备攻击 +40%，进阶 +80%）
@@ -392,7 +398,7 @@ function eval1(units,C,detail,opt){
   // 实际攻击力、攻速下用的技能和开头假设的不同（范围或开技能条件也不同），或鳍身上有寒冷：带着新值重算一遍
   if(!(opt&&opt._sk)){const ks=units.map((u,i)=>T[i].zero?skOf(u.n,u.el):skNo(u.n,T[i].base.h(near(GA,R[i].A),near(GS,R[i].S)))),cd=C.boss==='鳍'&&coldT?mean(coldT):0;
     if(cd>.02||units.some((u,i)=>!skSame(u.n,ks[i],skOf(u.n,u.el))))return eval1(units,C,detail,{...(opt||{}),_sk:ks,_cold:cd})}
-  EI={drag,wk,rch,wr,sp,ks:units.map((u,i)=>T[i].zero?null:T[i].base.h(near(GA,R[i].A),near(GS,R[i].S)))};
+  EI={drag,dir:units.map(u=>u.dir),wk,rch,wr,sp,ks:units.map((u,i)=>T[i].zero?null:T[i].base.h(near(GA,R[i].A),near(GS,R[i].S)))};
   let cold=1;if(C.act('谢拉格'))cold=(1.25+mean(coldT)*(.1+.01*Ls))/(1.35+.01*Ls);   // 引擎按全程寒冷算，这里折回来
   // 脆弱：凛御银灰 3 技能期间 20%（精锐 25%，不给自己）、铃兰停顿到的时候 23%（3 技能翻到 1.4/1.7 倍）、溯光星源 16%（前 7 秒 12%，满潜能各多 2%）、灵知 27%（首领寒冷时）。同一时刻取最高的
   const vul=[];units.forEach((u,i)=>{if(!rch[i])return;const w=winOf(u,C.j5,spx[units.indexOf(u)]),op=open[i]!==null;

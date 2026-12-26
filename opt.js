@@ -18,7 +18,9 @@ function optimize(inp,ms,seed){
   // 起点在不能站的格上：先挪到空格
   {const used=new Set(start.filter(c=>cells.includes(c)));U0.forEach((u,i)=>{if(!cells.includes(u.cell)||!can(i,u.cell)){const f=cells.find(c=>!used.has(c)&&can(i,c));if(f!==undefined){u.cell=f;used.add(f)}}})}
   const build=(pos,it)=>U0.map((u,i)=>{const eq=fixed[i].slice();for(let k=0;k<slots.length;k++)if(slots[k][0]===i&&it[k])eq.push(it[k]);return{n:u.n,el:u.el,cell:pos[i],eq}});
-  const score=(pos,it)=>{const v=val(build(pos,it),RI);let c=0;for(let i=0;i<n;i++)if(pos[i]!==start[i])c++;for(let k=0;k<slots.length;k++)if(slots[k][0]>=0&&!same(it[k],home[k]))c++;return v*(1-4e-4*c)*(inp.dupOk?1:Math.pow(.9,dupOf(it)))};   // 同一人两件同名：模拟没单独验证过，除非明显更好否则不推荐
+  // 没选首领时六个都算很慢（走动的铳、鳍占大头），前三轮先用四个不走的首领粗搜，后两轮再用六个
+  let BL=inp.boss?null:['胄','管','械','茧'];const vb=us=>BL?BL.reduce((x,b)=>x+evalTeam(us,ctx(us,inp.L,b,inp.map),false,RI),0)/BL.length:val(us,RI);
+  const score=(pos,it)=>{const v=vb(build(pos,it));let c=0;for(let i=0;i<n;i++)if(pos[i]!==start[i])c++;for(let k=0;k<slots.length;k++)if(slots[k][0]>=0&&!same(it[k],home[k]))c++;return v*(1-4e-4*c)*(inp.dupOk?1:Math.pow(.9,dupOf(it)))};   // 同一人两件同名：模拟没单独验证过，除非明显更好否则不推荐
   const p0=U0.map(u=>u.cell),i0=home.slice();let best=score(p0,i0),bp=p0.slice(),bi=i0.slice(),ev=0;
   const mut=(p,it)=>{
     if(canPos&&(!canEq||rnd()<.5)){const a=rnd()*n|0,c=cells[rnd()*cells.length|0],b=p.indexOf(c);if(b===a||!can(a,c)||(b>=0&&!can(b,p[a])))return false;if(b>=0)p[b]=p[a];p[a]=c;return true}
@@ -28,9 +30,18 @@ function optimize(inp,ms,seed){
       if(isoS.length&&tfS.length){const u=pairU[rnd()*pairU.length|0],x=isoS[rnd()*isoS.length|0],y=tfS[rnd()*tfS.length|0],sw=(p,q)=>{const t=it[p];it[p]=it[q];it[q]=t};
         if(u[0]!==x)sw(u[0],x);const y2=y===u[0]?x:y;if(u[1]!==y2)sw(u[1],y2);return true}}
     const a=rnd()*slots.length|0,b=rnd()*slots.length|0;if(slots[a][0]===slots[b][0]||same(it[a],it[b]))return false;const t=it[a];it[a]=it[b];it[b]=t;return true};
-  if(canPos||canEq){const R=5,t0=Date.now();for(let r=0;r<R;r++){let p=(r%2?bp:p0).slice(),it=(r%2?bi:i0).slice(),cur=score(p,it);const te=t0+ms*(r+1)/R,ts=t0+ms*r/R;let T=1;
+  // 整队平移、上下翻转：一格一格挪会先拆散相邻关系，分数先掉再涨，很难走过去
+  const shift=p=>{const dx=(rnd()*7|0)-3,dy=(rnd()*4|0)-(rnd()*4|0),fl=rnd()<.3,q=p.map(c=>{const x=c%7+dx,y=(fl?3-(c/7|0):(c/7|0))+dy;return x<0||x>6||y<0||y>3?-1:x+y*7});
+    const used=new Set(),ok=q.map((c,i)=>c>=0&&cells.includes(c)&&can(i,c)&&(used.add(c),true));let miss=0;
+    for(let i=0;i<n;i++){if(ok[i])continue;if(++miss>3)return false;const f=cells.filter(c=>!used.has(c)&&can(i,c));if(!f.length)return false;q[i]=f[rnd()*f.length|0];used.add(q[i])}
+    for(let i=0;i<n;i++)p[i]=q[i];return true};
+  // 两个人的装备整套对调
+  const swapEq=it=>{const a=pairU[rnd()*pairU.length|0],b=pairU[rnd()*pairU.length|0];if(a===b)return false;for(let k=0;k<2;k++){const t=it[a[k]];it[a[k]]=it[b[k]];it[b[k]]=t}return true};
+  const step=(p,it)=>{const x=rnd();if(canPos&&x<.06)return shift(p);if(canEq&&pairU.length>1&&x<.12)return swapEq(it);if(!mut(p,it))return false;if(rnd()<.25)mut(p,it);return true};
+  if(canPos||canEq){const R=5,t0=Date.now();for(let r=0;r<R;r++){if(r===3)BL=null;RI.skm.clear();if(r)best=score(bp,bi);   // 记住的技能是在当时的摆法下挑的，摆法变好以后可能就不对了，每轮重挑
+    let p=(r%2?bp:p0).slice(),it=(r%2?bi:i0).slice(),cur=score(p,it);const te=t0+ms*(r+1)/R,ts=t0+ms*r/R;let T=1;
     for(let k=0;;k++){if(k%32===0){const x=(Date.now()-ts)/(te-ts);if(x>=1)break;T=(r%2?.03:.12)*Math.pow(.004,x)}
-      const p2=p.slice(),i2=it.slice();if(!mut(p2,i2))continue;if(rnd()<.25)mut(p2,i2);const v=score(p2,i2);ev++;
+      const p2=p.slice(),i2=it.slice();if(!step(p2,i2))continue;const v=score(p2,i2);ev++;
       if(v>=cur||rnd()<Math.exp((v-cur)/(T*Math.max(best,1)))){p=p2;it=i2;cur=v;if(v>best){best=v;bp=p.slice();bi=it.slice()}}}}}
   const units=build(bp,bi).map((u,i)=>({...U0[i],cell:u.cell,eq:u.eq}));
   const left=[];slots.forEach((x,k)=>{if(x[0]<0&&bi[k])left.push(bi[k])});

@@ -130,7 +130,7 @@ main[data-p=fill] #res,main[data-p=res] #fill{display:none}
 </main>
 <div id="dock"><button data-pg="fill">填阵容</button><button data-pg="res">看结果</button><button class="pri" data-go>算出最优分法</button></div>
 <dialog id="dlg" aria-labelledby="dt"><div class="sh"><div class="row"><h2 id="dt"></h2><button id="dx">完成</button></div><div id="dh"></div></div><div class="sb" id="db"></div></dialog>
-<script src="data.js?v=606251d0"></script><script src="core.js?v=606251d0"></script>
+<script src="data.js?v=092f8437"></script><script src="core.js?v=092f8437"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),KEYS='luoluo-tool-1',cp=o=>JSON.parse(JSON.stringify(o));
 const SH={涤火杰西卡:'涤火','维娜·维多利亚':'维娜',隐德来希:'隐德'},sn=n=>SH[n]||n.replace(/^.*[·.]/,'').slice(0,3);
@@ -175,17 +175,27 @@ const free=n=>{const u=new Set([...S.units.map(x=>x.cell),...(S.tur||[]).map(t=>
 function save(){try{localStorage.setItem(KEYS,JSON.stringify(S))}catch(e){}}
 function edit(f){hist.push(cp(S));if(hist.length>50)hist.shift();note='';f();changed()}
 function changed(){rid++;R={};NX={};view='now';sel=tsel=null;if(S.tur)S.tur.forEach((t,j)=>{if(t&&(!turOk(t.c)||S.units.some(u=>u.cell===t.c)))setTur(j,null)});save();draw();clearTimeout(timer);timer=setTimeout(()=>ask('now'),120)}
-function spawn(){try{W=new Worker('worker.js?v=606251d0')}catch(e){err='这个浏览器跑不了计算，换 Chrome 或 Safari 再试。';return}
-  W.onmessage=e=>{const m=e.data;if(m.id!==rid)return;if(m.err){err='计算出错：'+m.err;busy=false}
+/* W 算显示用的结果，WS 是一起搜最优的几个（W 也在里面）。手机、电脑有几个核心就多开几个，最多 4 个 */
+let WS=[],SK=null;
+const stopW=()=>{WS.forEach(w=>w.terminate());WS=[];W=null};
+function spawn(){let w;try{w=new Worker('worker.js?v=092f8437')}catch(e){if(!WS.length)err='这个浏览器跑不了计算，换 Chrome 或 Safari 再试。';return}
+  WS.push(w);if(!W)W=w;
+  w.onmessage=e=>{const m=e.data;if(m.id!==rid)return;if(m.seek)return got(m.seek,m.r);if(m.err){err='计算出错：'+m.err;busy=false}
     for(const k of['now','keep','all'])if(m[k])R[k]=m[k];if(m.next)NX[m.nx]=m.next;
     if(m.keep&&view==='now')view='keep';if(m.end)busy=false;$('pg').hidden=!busy;draw(true)};
-  W.onerror=()=>{err='计算部分没载入，刷新页面再试。';busy=false;$('pg').hidden=true;draw()}}
-function ask(cmd){if(busy&&W){W.terminate();W=null}if(!W)spawn();if(!W)return draw();rid++;busy=cmd==='opt';err='';
-  const cells=all().filter(c=>!S.off.includes(c));
-  W.postMessage({id:rid,cmd,ms:3500,inp:{units:S.units,bag:S.bag,cells,L:S.L,boss:S.boss||null,high:cells.filter(hi),lockPos:S.lockPos,map:S.map,noCrash:!S.crash,noLuo:!S.share,...(S.tur&&S.units.some(u=>u.n==='白铁')?{tur:S.tur.filter(Boolean).map(t=>t.c)}:{})}});
-  $('pg').hidden=!busy;if(busy){const t=Date.now(),me=rid;(function f(){if(!busy||me!==rid)return;$('pg').value=Math.min(97,(Date.now()-t)/85);requestAnimationFrame(f)})()}
+  w.onerror=()=>{if(w!==W){WS=WS.filter(x=>x!==w);w.terminate();if(SK){SK.n--;got()}return}err='计算部分没载入，刷新页面再试。';busy=false;$('pg').hidden=true;draw()}}
+/* 每个 Worker 搜完报一份，到齐了挑最好的；全部重分不会比不动装备的那份差 */
+function got(k,r){if(!SK||SK.id!==rid)return;if(k)SK[k].push(r);
+  for(const q of['keep','all'])if(!SK.done[q]&&SK[q].length>=SK.n&&(q==='keep'||SK.done.keep)){const b=[...SK[q],...(q==='all'?[SK.done.keep]:[])].reduce((a,x)=>x.v>a.v?x:a);SK.done[q]=b;
+    W.postMessage({id:rid,cmd:'fin',k:q,units:b.units,bag:b.bag,inp:SK.inp});if(q==='all')W.postMessage({id:rid,cmd:'next',inp:SK.inp})}}
+function ask(cmd){if(busy)stopW();if(!W)spawn();if(!W)return draw();rid++;busy=cmd==='opt';err='';
+  const cells=all().filter(c=>!S.off.includes(c)),inp={units:S.units,bag:S.bag,cells,L:S.L,boss:S.boss||null,high:cells.filter(hi),lockPos:S.lockPos,map:S.map,noCrash:!S.crash,noLuo:!S.share,...(S.tur&&S.units.some(u=>u.n==='白铁')?{tur:S.tur.filter(Boolean).map(t=>t.c)}:{})};
+  if(!busy||!S.units.length)W.postMessage({id:rid,cmd:'now',inp});
+  else{const n=Math.max(1,Math.min(4,(navigator.hardwareConcurrency||2)-1));while(WS.length<n){const c=WS.length;spawn();if(WS.length===c)break}
+    SK={id:rid,inp,n:WS.length,keep:[],all:[],done:{}};W.postMessage({id:rid,cmd:'pre',inp});WS.forEach((w,i)=>w.postMessage({id:rid,cmd:'seek',seed:[11,2,3,7][i],inp}))}
+  $('pg').hidden=!busy;if(busy){const t=Date.now(),me=rid;(function f(){if(!busy||me!==rid)return;$('pg').value=Math.min(97,(Date.now()-t)/100);requestAnimationFrame(f)})()}
   go()}
-const go=()=>document.querySelectorAll('[data-go]').forEach(b=>{b.disabled=busy||!S.units.length;b.textContent=busy?'正在算，约 8 秒':'算出最优分法'});
+const go=()=>document.querySelectorAll('[data-go]').forEach(b=>{b.disabled=busy||!S.units.length;b.textContent=busy?'正在算，约 10 秒':'算出最优分法'});
 const cur=()=>view==='now'?{units:S.units,...(R.now||{}),bag:S.bag}:R[view];
 function draw(light){
   go();$('undo').disabled=!hist.length;$('main').dataset.p=page;document.querySelectorAll('#dock [data-pg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pg===page));

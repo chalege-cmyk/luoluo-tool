@@ -260,6 +260,10 @@ function pointReach(u,p,only){if(only===undefined)only=u.dir;const el=u.el?1:0,k
 const DRAG=new Set('承曦格雷伊 逻各斯 溯光星源 异客 伊桑 真理 地灵 安洁莉娜 铃兰 星源 波登可'.split(' ')),DRAG2={深靛:0,仇白:0,霜叶:1,酒神:1};
 const wayPts=(map,sp)=>{const o=[];let q=[2,8];for(const p of DATA.path[map||'m09']){const last=sp&&(4-p[0])*7+p[1]-1===sp.k,z=last?sp.p:p;for(let i=0;i<5;i++){const f=i/5-(i?.012:0);o.push([q[0]+(z[0]-q[0])*f,q[1]+(z[1]-q[1])*f])};if(last)break;q=p}return o};
 const drags=(u,q,pts)=>pts.some(p=>pointReach(u,p,q).t>0);
+/* 不算伤害，快速看一套摆法打铳、鳍躲不躲得开：有人只剩会拖的朝向才打得到首领，就是躲不开。找六首领平均的最优时，粗搜只算不走路的首领，靠它先排除 */
+const dragQuick=(units,map)=>{const w=units.filter(u=>DRAG.has(u.n));if(!w.length)return 0;const sp=stopAt(ghosts(units,'铳',map),map,units),pts=wayPts(map,sp);let n=0;
+  for(const u of w){let ok=0,bad=0;for(const q of DQ(u,[0,1,2,3])){const d=drags(u,q,pts);if(sp&&!pointReach(u,sp.p,q).t&&!d)continue;d?bad=1:ok=1}if(bad&&!ok)n++}return n};
+const mayDrag=(units,boss)=>(!boss||!!WALK[boss])&&units.some(u=>DRAG.has(u.n));
 /* 这些人自动定朝向时，先挑首领到位后才打得到的一边 */
 const dragDir=(u,sp,pts)=>{let b=null;for(const q of[0,1,3,2]){const t=pointReach(u,sp.p,q).t;if(!t)continue;const s=(drags(u,q,pts)?0:10)+t;if(!b||s>b.s)b={q,s}}return b?b.q:undefined};
 let DRG=0;   // 最近算过的摆法里，会拖住首领的有几人次（只数 DRAG）。找最优时看它
@@ -303,9 +307,10 @@ function evalOne(units,C,detail,opt){
   let best=eval1(units,C,detail,opt);if(opt&&(opt.noReach||opt._sk))return best;
   let I=EI;const same=i=>units.map((z,j)=>j).filter(j=>units[j].n===units[i].n&&!units[j].el===!units[i].el),todo=units.map((u,i)=>i).filter(i=>I.ks[i]!==null&&!(old&&old[i]!==undefined)&&same(i)[0]===i);
   for(const i of todo){const u=units[i],g=same(i),own=e=>g.reduce((a,j)=>a+(e.v[j]||0),0);EI=I;const ks=altSk(u,C);let bu=units,bv=ks.length?-1:own(I),bi=I;for(const k of ks){const us=units.map((z,j)=>g.includes(j)?{...z,sk:k}:z),v=eval1(us,C,detail,opt),w=own(EI);if(w>bv*(1+1e-9)){best=v;bu=us;bv=w;bi=EI}}units=bu;I=bi;if(mem)for(const j of g)mem.set(mk(units[j]),units[j].sk===undefined?null:units[j].sk)}
-  // 会拖住首领的人：四个朝向各算一遍整队伤害，取最高的；会拖的按一半比，和找最优同一口径。鳍挡不住时会接着走，只看它第一次停在哪会选到差的一边
-  const w=(v,e)=>(detail?v.tot:v)*(e.drag.some(x=>x[1]===1)?.5:1);
-  todoD.forEach((i,j)=>{if(units[i].dir!==undefined)return;let b=w(best,I),bq=I.dir[i];for(let q=0;q<4;q++){if(q===I.dir[i])continue;const us=units.map((z,k)=>k===i?{...z,dir:q}:z),v=eval1(us,C,detail,opt),x=w(v,EI);if(x>b*(1+1e-9)){b=x;bq=q;best=v;I=EI}}
+  // 会拖住首领的人自动朝哪边：先挑不拖、又打得到首领的，没有才用会拖的；同一类里四个朝向各算一遍整队伤害，取最高的。opt.free 是不管拖不拖，只比伤害。
+  // 鳍挡不住时会接着走，只看它第一次停在哪会选到差的一边
+  const rk=(e,i)=>{if(opt&&opt.free)return 0;const d=e.drag.some(x=>x[0]===i&&x[1]===1),h=e.v[i]>0;return d?h?2:0:h?3:1},tv=v=>detail?v.tot:v;
+  todoD.forEach((i,j)=>{if(units[i].dir!==undefined&&(rk(I,i)===3||opt&&opt.free))return;const q0=I.dir[i];let r=rk(I,i),b=tv(best),bq=q0;for(let q=0;q<4;q++){if(q===q0)continue;const us=units.map((z,k)=>k===i?{...z,dir:q}:z),v=eval1(us,C,detail,opt),x=tv(v),y=rk(EI,i);if(y>r||y===r&&x>b*(1+1e-9)){r=y;b=x;bq=q;best=v;I=EI}}
     if(bq!==undefined){units=units.map((z,k)=>k===i?{...z,dir:bq}:z);if(mem)mem.set(kd[j],bq)}});
   DRG+=I.drag.filter(x=>x[1]===1).length;return best}
 function eval1(units,C,detail,opt){

@@ -1,5 +1,6 @@
 /* 找最优：模拟退火（换站位 + 换装备）。inp={units,bag:[[名,进阶]],cells:[可站格],L,boss,lockEq,lockPos,noCrash} */
 const val=(units,inp,detail)=>evalTeam(units,ctx(units,inp.L,inp.boss,inp.map),detail,inp);
+const OFF=1e12;   // 会拖住铳、鳍的摆法一律排在不拖的后面（inp.free 时不管），两边各自再比伤害
 function optimize(inp,ms,seed){
   let s=seed||7;const rnd=()=>((s=Math.imul(s^s>>>15,1|s),s^=s+Math.imul(s^s>>>7,61|s),(s^s>>>14)>>>0)/4294967296);
   const RI={...inp,reach:1,skm:new Map()};const U0=inp.units.map(({dir,...u})=>({...u,eq:u.eq.map(e=>[...e])}));   // 推荐的摆法不沿用手动朝向，一律自动
@@ -20,8 +21,7 @@ function optimize(inp,ms,seed){
   const build=(pos,it)=>U0.map((u,i)=>{const eq=fixed[i].slice();for(let k=0;k<slots.length;k++)if(slots[k][0]===i&&it[k])eq.push(it[k]);return{n:u.n,el:u.el,cell:pos[i],eq}});
   // 没选首领时六个都算很慢（走动的铳、鳍占大头），前三轮先用四个不走的首领粗搜，后两轮再用六个
   let BL=inp.boss?null:['胄','管','械','茧'];const vb=us=>BL?BL.reduce((x,b)=>x+evalTeam(us,ctx(us,inp.L,b,inp.map),false,RI),0)/BL.length:val(us,RI);
-  const score=(pos,it)=>{DRG=0;const v=vb(build(pos,it))*(DRG?.5:1);let c=0;   // 会拖住铳、鳍的摆法不推荐：只在挑摆法时压低，不进显示的伤害
-    for(let i=0;i<n;i++)if(pos[i]!==start[i])c++;for(let k=0;k<slots.length;k++)if(slots[k][0]>=0&&!same(it[k],home[k]))c++;return v*(1-4e-4*c)*(inp.dupOk?1:Math.pow(.9,dupOf(it)))};   // 同一人两件同名：模拟没单独验证过，除非明显更好否则不推荐
+  const score=(pos,it)=>{DRG=0;const us=build(pos,it),v=vb(us),bad=!inp.free&&(DRG||BL&&dragQuick(us,inp.map))?OFF:0;let c=0;for(let i=0;i<n;i++)if(pos[i]!==start[i])c++;for(let k=0;k<slots.length;k++)if(slots[k][0]>=0&&!same(it[k],home[k]))c++;return v*(1-4e-4*c)*(inp.dupOk?1:Math.pow(.9,dupOf(it)))-bad};   // 同一人两件同名：模拟没单独验证过，除非明显更好否则不推荐
   const p0=U0.map(u=>u.cell),i0=home.slice();let best=score(p0,i0),bp=p0.slice(),bi=i0.slice(),ev=0;
   const mut=(p,it)=>{
     if(canPos&&(!canEq||rnd()<.5)){const a=rnd()*n|0,c=cells[rnd()*cells.length|0],b=p.indexOf(c);if(b===a||!can(a,c)||(b>=0&&!can(b,p[a])))return false;if(b>=0)p[b]=p[a];p[a]=c;return true}
@@ -43,7 +43,7 @@ function optimize(inp,ms,seed){
     let p=(r%2?bp:p0).slice(),it=(r%2?bi:i0).slice(),cur=score(p,it);const te=t0+ms*(r+1)/R,ts=t0+ms*r/R;let T=1;
     for(let k=0;;k++){if(k%32===0){const x=(Date.now()-ts)/(te-ts);if(x>=1)break;T=(r%2?.03:.12)*Math.pow(.004,x)}
       const p2=p.slice(),i2=it.slice();if(!step(p2,i2))continue;const v=score(p2,i2);ev++;
-      if(v>=cur||rnd()<Math.exp((v-cur)/(T*Math.max(best,1)))){p=p2;it=i2;cur=v;if(v>best){best=v;bp=p.slice();bi=it.slice()}}}}}
+      if(v>=cur||rnd()<Math.exp((v-cur)/(T*Math.max(best<0?best+OFF:best,1)))){p=p2;it=i2;cur=v;if(v>best){best=v;bp=p.slice();bi=it.slice()}}}}}
   const units=build(bp,bi).map((u,i)=>({...U0[i],cell:u.cell,eq:u.eq}));
   const left=[];slots.forEach((x,k)=>{if(x[0]<0&&bi[k])left.push(bi[k])});
   return{units,bag:left,ev}}

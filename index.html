@@ -76,6 +76,7 @@ main[data-p=fill] #res,main[data-p=res] #fill{display:none}
 <div class="row top" style="margin-bottom:12px"><button class="pri" data-go style="flex:1 1 160px">算出最优分法</button></div>
 <progress id="pg" max="100" value="0" hidden></progress>
 <div class="tabs" id="tabs"></div>
+<div id="alt" hidden></div>
 <div id="msg" role="status"></div>
 <div id="keys"></div>
 <figure id="mapfig"></figure>
@@ -115,7 +116,7 @@ main[data-p=fill] #res,main[data-p=res] #fill{display:none}
 <p><b>首领机制：</b>时间从开战算起，首领约 3.4 秒才出现。械的 0–28 秒和 77–97 秒，站在左边 5 列的人伤害减半；28–75 秒和 97–120 秒，除了最下面一排，攻速 −100，最低减到 20。莫菲丝开技能会打断这段减速。茧有两段各 25 秒的酸雨，攻速 −50；血掉到 75%、50%、25% 时，各有 15 秒躲掉 80% 的物理和法术伤害。胄剩 20% 血以下，物理和法术伤害减半。管剩一半血以下，躲掉 10%。真实伤害不减。骨刀、奥术这类附带的伤害会跟着主伤害一起被躲掉。这些都按时间排，只算到首领被打死。</p>
 <p><b>朝向：</b>默认自动：能打到首领的人朝首领，医疗朝能罩住最多队友的一边，其余朝右。在“现在的摆法”里点一个人，棋盘下面可以改朝向，点“自动”恢复。改完按新朝向重算够不够得着首领，莫菲丝的影子出在哪也跟着变。共享永远是周围 8 格，转朝向不会变。医疗的治疗量没算，转了伤害不变。推荐的摆法都由工具自动定朝向。</p>
 <p><b>铳和鳍：</b>站在它们路线上的人都算能挡，近战远程都行，高台不行；莫菲丝的影子也能挡。被谁先挡住，就停在谁旁边。鳍从 4.2 秒开始走，没被挡住时有护盾，物理和法术伤害按只吃 3 成算；它每 5 秒攻击一次（身上有寒冷时约 7 秒），每次附带 300 点神经损伤，还会跳到旁边两个人身上；谁攒满 1000 就晕 10 秒，这段时间不挡也不出手，鳍先停下放护盾，再接着往前走。凑齐聚合时，会给大家回复神经损伤，晕得更少。霍尔海雅开技能时鳍会浮空 2 秒，近战和维什戴尔、迷迭香、承曦格雷伊那时打不到它。影子不会晕，一直挡得住。铳、鳍停在离挡它的人约 0.7 格的地方，手短的人差一点就够不着，所以站位影响很大。有些人（多半是近战）平时的攻击范围够不着它就开不出技能，装备也共享不了。小车路过让人开出技能的情况没算。铳有 3 辆小车连着，物理和法术伤害只吃 2 成。真实伤害和元素伤害两边都不减，所以维娜、烛煌、塔露拉这类打铳相对划算。打小车的伤害几乎都传给另一只铳，不算进来。塔露拉一次三个火球，打铳、鳍按只中一个算。铳冲锋推不开挡它的人。右半场那只不算。</p>
-<p><b>拖住首领：</b>承曦格雷伊、逻各斯、溯光星源、异客、伊桑、真理、地灵、安洁莉娜、铃兰、星源、波登可这 11 人，要是在铳、鳍走过来的路上就打到它，它会晚几秒才到位，全队跟着少打几秒。这是在本地战斗模拟里看到的：前三人看了 82 局打铳，后八人每人只单独测了一局。平时打不到、开技能才打得到来路的也算，技能开得晚的其实不一定会拖。推荐的摆法会避开这种位置和朝向；自己摆成这样会提醒，但晚到的时间没算进伤害。仇白、深靛、1 技能的霜叶和酒神照技能描述也会拖，测的那一局没触发，说不准，只提醒、不避开。水灯心 2 技能也会拖约 1 秒，影响小，没避开。胄、茧、管、械不走路，不受影响。</p>
+<p><b>拖住首领：</b>承曦格雷伊、逻各斯、溯光星源、异客、伊桑、真理、地灵、安洁莉娜、铃兰、星源、波登可这 11 人，要是在铳、鳍走过来的路上就打到它，它会晚几秒才到位，全队跟着少打几秒。这是在本地战斗模拟里看到的：前三人看了 82 局打铳，后八人每人只单独测了一局。平时打不到、开技能才打得到来路的也算，技能开得晚的其实不一定会拖。推荐的摆法先保证不拖首领，再比伤害；要是不避开能算出更高的数，会并排写出来让你选。自己摆成这样会提醒。晚到的时间一律没算进伤害，会拖的摆法实际比显示的低。仇白、深靛、1 技能的霜叶和酒神照技能描述也会拖，测的那一局没触发，说不准，只提醒、不避开。水灯心 2 技能也会拖约 1 秒，影响小，没避开。胄、茧、管、械不走路，不受影响。</p>
 <p>洛洛摆法各对过 3 局本地战斗模拟，按满 120 秒算，每秒（工具 / 模拟）：鳍 71 / 79、37 / 23、21 / 13 万，铳 10 / 12、6 / 7、6 / 4 万。鳍按它每一步走到哪、谁在挡、护盾在不在、谁晕着逐段算。鳍免疫晕眩、冻结和恐惧。停顿让它走得慢，这个没算。挡的人会不会死没算。</p>
 <p><b>特殊地面：</b>沼泽约 10 秒后攻速减半，在本地战斗模拟里核对过。蓝箭头攻速 +25，红地板攻击 +20%、攻速 +20，没核对过。都算进总数了。红地板每秒掉 70 血，会不会因此死人没算。</p>
 <p><b>精准狙击镜：</b>要离首领比 3 格远才加伤害，正好 3 格不算，按格子中心到首领中心量。比如站第 5 列、从下数第 2 行：打胄、茧正好 3 格，不加；械的中心偏上一点，刚过 3 格，就加。铳和鳍会走，按它们每段时间停在哪算。</p>
@@ -131,7 +132,7 @@ main[data-p=fill] #res,main[data-p=res] #fill{display:none}
 </main>
 <div id="dock"><button data-pg="fill">填阵容</button><button data-pg="res">看结果</button><button class="pri" data-go>算出最优分法</button></div>
 <dialog id="dlg" aria-labelledby="dt"><div class="sh"><div class="row"><h2 id="dt"></h2><button id="dx">完成</button></div><div id="dh"></div></div><div class="sb" id="db"></div></dialog>
-<script src="data.js?v=324b0e64"></script><script src="core.js?v=324b0e64"></script>
+<script src="data.js?v=db80283b"></script><script src="core.js?v=db80283b"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),KEYS='luoluo-tool-1',cp=o=>JSON.parse(JSON.stringify(o));
 const SH={涤火杰西卡:'涤火','维娜·维多利亚':'维娜',隐德来希:'隐德'},sn=n=>SH[n]||n.replace(/^.*[·.]/,'').slice(0,3);
@@ -175,33 +176,38 @@ const turOk=c=>'GT'.includes(grid()[c/7|0][c%7]),setTur=(j,o)=>{const t=[0,1].ma
 const free=n=>{const u=new Set([...S.units.map(x=>x.cell),...(S.tur||[]).map(t=>t&&t.c)]),a=all().filter(c=>!u.has(c)&&!S.off.includes(c)&&(!n||can(n,c)));return a.sort((a,b)=>Math.abs(a%7-3)-Math.abs(b%7-3))[0]};
 function save(){try{localStorage.setItem(KEYS,JSON.stringify(S))}catch(e){}}
 function edit(f){hist.push(cp(S));if(hist.length>50)hist.shift();note='';f();changed()}
-function changed(){rid++;R={};NX={};view='now';sel=tsel=null;if(S.tur)S.tur.forEach((t,j)=>{if(t&&(!turOk(t.c)||S.units.some(u=>u.cell===t.c)))setTur(j,null)});save();draw();clearTimeout(timer);timer=setTimeout(()=>ask('now'),120)}
+function changed(){rid++;R={};NX={};view='now';alt=false;sel=tsel=null;if(S.tur)S.tur.forEach((t,j)=>{if(t&&(!turOk(t.c)||S.units.some(u=>u.cell===t.c)))setTur(j,null)});save();draw();clearTimeout(timer);timer=setTimeout(()=>ask('now'),120)}
 /* W 算显示用的结果，WS 是一起搜最优的几个（W 也在里面）。手机、电脑有几个核心就多开几个，最多 4 个 */
-let WS=[],SK=null;
+let WS=[],SK=null,alt=false;   // alt：在看不避开的那套
+const vk=()=>alt&&R[view+'F']?view+'F':view,secs=()=>mayDrag(S.units,S.boss)?S.boss?18:25:10;
 const stopW=()=>{WS.forEach(w=>w.terminate());WS=[];W=null};
-function spawn(){let w;try{w=new Worker('worker.js?v=324b0e64')}catch(e){if(!WS.length)err='这个浏览器跑不了计算，换 Chrome 或 Safari 再试。';return}
+function spawn(){let w;try{w=new Worker('worker.js?v=db80283b')}catch(e){if(!WS.length)err='这个浏览器跑不了计算，换 Chrome 或 Safari 再试。';return}
   WS.push(w);if(!W)W=w;
-  w.onmessage=e=>{const m=e.data;if(m.id!==rid)return;if(m.seek)return got(m.seek,m.r);if(m.err){err='计算出错：'+m.err;busy=false}
-    for(const k of['now','keep','all'])if(m[k])R[k]=m[k];if(m.next)NX[m.nx]=m.next;
+  w.onmessage=e=>{const m=e.data;if(m.id!==rid)return;if(m.seek)return got(m.seek,m.r,m.f);if(m.err){err='计算出错：'+m.err;busy=false}
+    for(const k of['now','keep','all','keepF','allF'])if(m[k])R[k]=m[k];if(m.next)NX[m.nx]=m.next;
     if(m.keep&&view==='now')view='keep';if(m.end)busy=false;$('pg').hidden=!busy;draw(true)};
   w.onerror=()=>{if(w!==W){WS=WS.filter(x=>x!==w);w.terminate();if(SK){SK.n--;got()}return}err='计算部分没载入，刷新页面再试。';busy=false;$('pg').hidden=true;draw()}}
 /* 每个 Worker 搜完报一份，到齐了挑最好的；全部重分不会比不动装备的那份差 */
-function got(k,r){if(!SK||SK.id!==rid)return;if(k)SK[k].push(r);
-  for(const q of['keep','all'])if(!SK.done[q]&&SK[q].length>=SK.n&&(q==='keep'||SK.done.keep)){const b=[...SK[q],...(q==='all'?[SK.done.keep]:[])].reduce((a,x)=>((x.drag?0:1)-(a.drag?0:1)||x.v-a.v)>0?x:a);SK.done[q]=b;
-    W.postMessage({id:rid,cmd:'fin',k:q,units:b.units,bag:b.bag,inp:SK.inp});if(q==='all')W.postMessage({id:rid,cmd:'next',inp:SK.inp})}}
+function got(k,r,f){if(!SK||SK.id!==rid)return;if(k)SK[k].push({r,f});
+  for(const q of['keep','all'])if(!SK.done[q]&&SK[q].length>=SK.n&&(q==='keep'||SK.done.keep)){const F=SK[q].map(x=>x.f).filter(Boolean),b=[...SK[q].map(x=>x.r),...F,...(q==='all'?[SK.done.keep]:[])].reduce((a,x)=>((x.drag?0:1)-(a.drag?0:1)||x.v-a.v)>0?x:a);SK.done[q]=b;
+    W.postMessage({id:rid,cmd:'fin',k:q,units:b.units,bag:b.bag,inp:SK.inp});
+    // 不避开的最好一套算出来更高，才并排写；本来就没有不拖的摆法时不用写
+    if(q==='all'&&SK.done.keepF)F.push(SK.done.keepF);if(F.length&&!b.drag){const z=F.reduce((a,x)=>x.f.v>a.f.v?x:a);SK.done[q+'F']=z;if(z.f.drag&&z.f.v>b.v*1.001)W.postMessage({id:rid,cmd:'fin',k:q+'F',units:z.units,bag:z.bag,inp:SK.inp})}
+    if(q==='all')W.postMessage({id:rid,cmd:'next',inp:SK.inp})}}
 function ask(cmd){if(busy)stopW();if(!W)spawn();if(!W)return draw();rid++;busy=cmd==='opt';err='';
-  const cells=all().filter(c=>!S.off.includes(c)),inp={units:S.units,bag:S.bag,cells,L:S.L,boss:S.boss||null,high:cells.filter(hi),lockPos:S.lockPos,map:S.map,noCrash:!S.crash,noLuo:!S.share,...(S.tur&&S.units.some(u=>u.n==='白铁')?{tur:S.tur.filter(Boolean).map(t=>t.c)}:{})};
+  const cells=all().filter(c=>!S.off.includes(c)),inp={units:S.units,bag:S.bag,cells,L:S.L,boss:S.boss||null,high:cells.filter(hi),lockPos:S.lockPos,map:S.map,noCrash:!S.crash,noLuo:!S.share,free:S.free?1:undefined,...(S.tur&&S.units.some(u=>u.n==='白铁')?{tur:S.tur.filter(Boolean).map(t=>t.c)}:{})};
   if(!busy||!S.units.length)W.postMessage({id:rid,cmd:'now',inp});
   else{const n=Math.max(1,Math.min(4,(navigator.hardwareConcurrency||2)-1));while(WS.length<n){const c=WS.length;spawn();if(WS.length===c)break}
     SK={id:rid,inp,n:WS.length,keep:[],all:[],done:{}};W.postMessage({id:rid,cmd:'pre',inp});WS.forEach((w,i)=>w.postMessage({id:rid,cmd:'seek',seed:[11,2,3,7][i],inp}))}
-  $('pg').hidden=!busy;if(busy){const t=Date.now(),me=rid;(function f(){if(!busy||me!==rid)return;$('pg').value=Math.min(97,(Date.now()-t)/100);requestAnimationFrame(f)})()}
+  $('pg').hidden=!busy;if(busy){const t=Date.now(),me=rid;(function f(){if(!busy||me!==rid)return;$('pg').value=Math.min(97,(Date.now()-t)/secs()/10);requestAnimationFrame(f)})()}
   go()}
-const go=()=>document.querySelectorAll('[data-go]').forEach(b=>{b.disabled=busy||!S.units.length;b.textContent=busy?'正在算，约 10 秒':'算出最优分法'});
-const cur=()=>view==='now'?{units:S.units,...(R.now||{}),bag:S.bag}:R[view];
+const go=()=>document.querySelectorAll('[data-go]').forEach(b=>{b.disabled=busy||!S.units.length;b.textContent=busy?`正在算，约 ${secs()} 秒`:'算出最优分法'});
+const cur=()=>view==='now'?{units:S.units,...(R.now||{}),bag:S.bag}:R[vk()];
 function draw(light){
   go();$('undo').disabled=!hist.length;$('main').dataset.p=page;document.querySelectorAll('#dock [data-pg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pg===page));
   const b=R.now&&R.now.tot;
   $('tabs').innerHTML=[['now','现在的摆法'],['keep','穿上的不动'],['all','装备全部重分']].map(([k,t])=>`<button data-v="${k}" aria-pressed="${view===k}" ${k!=='now'&&!R[k]?'disabled':''}>${t}<b>${R[k]?wan(R[k].tot):'—'}</b><small>${k==='now'?'打死前每秒':R[k]&&b?'×'+(R[k].tot/b).toFixed(2):'未算'}</small></button>`).join('');
+  {const f=view!=='now'&&R[view]&&R[view+'F']&&wan(R[view+'F'].tot)!==wan(R[view].tot)&&R[view+'F'];$('alt').hidden=!f&&!(view==='now'&&S.free&&mayDrag(S.units,S.boss));if(!f)$('alt').innerHTML='<p class="mut">现在按“不避开”算：自动朝向只比伤害，不管会不会拖住首领。</p><button data-nofree="1">恢复避开</button>';else $('alt').innerHTML=`<div class="seg"><button data-alt="0" aria-pressed="${!alt}">不拖首领<br><b>${wan(R[view].tot)}</b></button><button data-alt="1" aria-pressed="${alt}">不避开<br><b>${wan(f.tot)}</b></button></div><p class="mut">不避开的那套，首领会晚到，实际比显示的低，没算进去。哪套更快没法断定；差得很少时，多半只是搜索的随机波动。</p>`}
   const c=cur(),us=c.units,out=c.out||[];
   const m=[];if(note)m.push(note);if(err)m.push(err);else if(!us.length)m.push('还没有干员。先在填写区上传截图，或手动加。');else if(c.vic!==undefined&&!c.share)m.push(`只有 ${c.vic} 名维多利亚，满 6 名才${S.share?'会共享装备':'有每件装备加攻击力的效果'}。`);if(!S.share&&us.length)m.push('没选洛洛时结果比较粗。');
   if(c.kill&&c.tot>0){const f=([b,t,d])=>d?`${b} ${t<10?t.toFixed(1):Math.round(t)} 秒`:`${b} 120 秒打不死`;m.push(S.boss?(c.kill[0][2]?`按一人份血量，约 ${f(c.kill[0]).slice(2)}打死${S.boss}。`:`按一人份血量，120 秒打不死${S.boss}。`):c.kill.some(x=>x[2])?`按一人份血量，打死要：${c.kill.map(f).join('、')}。`:'按一人份血量，六个首领 120 秒都打不死。','每秒伤害只算到首领被打死，和 12 月 26 日以前的数不能直接比。')}
@@ -250,7 +256,7 @@ function draw(light){
   $('chg').hidden=view==='now';$('chgl').innerHTML=ch.join('');
   const mx=Math.max(1,...out.map(o=>o.v));
   $('bars').innerHTML=out.map((o,i)=>[o.v,i]).sort((a,b)=>b[0]-a[0]).map(([v,i])=>`<div class="bar"><span>${esc(nmo(us,i).replace('维娜·维多利亚','维娜'))}</span><span><i style="width:${(v/mx*100).toFixed(1)}%"></i></span><span>${DMG(us[i].n)?(out[i].reach===0?'<span class="mut">够不着</span>':wan(v)):`<span class="mut">${NOD[us[i].n]?'没有伤害<br>数据':'只算治疗'}</span>`}</span></div>`).join('')||'<p class="mut">还没有干员。</p>';
-  const N=NX[view],l=N?(N.add.length?N.add:N.swap):[];
+  const N=NX[vk()],l=N?(N.add.length?N.add:N.swap):[];
   $('nxn').textContent=!us.length?'':!N?'正在算。':N.add.length?'多拿一件，全队涨多少。':l.length?'格子满了，下面是顶掉一件旧的能涨多少。':'再加哪件都涨不了多少。';
   $('nx').innerHTML=l.map(x=>`<li style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px"><span><b>${esc(en([x.n,x.adv]))}</b> 给${esc(nmo(us,x.to))}${x.out?`，顶掉${esc(en(x.out))}`:''}</span><b>+${(x.g/c.tot*100).toFixed(0)}%</b></li>`).join('');
   const cv=N&&N.conv||[],cg=cv.filter(x=>x.g>c.tot*.001).slice(0,6);
@@ -305,12 +311,14 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   else if(d.op){const c=free(d.op);if(c===undefined){$('dt').textContent='没有空格了，先去掉一个人';return}edit(()=>S.units.push({n:d.op,el:1,cell:c,eq:[]}));$('got').scrollLeft=1e5}
   else if(t.id==='clear')edit(()=>S=def());
   else if(t.id==='undo'){S=hist.pop()||S;note='';changed()}
-  else if(d.go!==undefined){page='res';if(innerWidth<=860)scrollTo(0,0);clearTimeout(timer);R={now:R.now};NX={};view='now';sel=tsel=null;ask('opt');draw(true)}
-  else if(t.id==='apply'){const c=cp(R[view]);edit(()=>{S.units=c.units;S.bag=c.bag;delete S.tur})}
+  else if(d.go!==undefined){page='res';if(innerWidth<=860)scrollTo(0,0);clearTimeout(timer);R={now:R.now};NX={};view='now';alt=false;sel=tsel=null;ask('opt');draw(true)}
+  else if(t.id==='apply'){const c=cp(R[vk()]),f=vk()!==view;edit(()=>{f?S.free=1:delete S.free;S.units=c.units;S.bag=c.bag;delete S.tur})}
   else if(d.tauto!==undefined)edit(()=>setTur(+d.tauto,null));
   else if(d.dir!==undefined&&tsel!==null){const j=tsel,q=+d.dir,T=TL[j];if((T.dir??-1)===q)return;edit(()=>setTur(j,q<0?{c:T.c}:{c:T.c,dir:q}));tsel=j;draw(true)}
   else if(d.dir!==undefined){const s=sel,q=+d.dir;if(s===null||(S.units[s].dir??-1)===q)return;edit(()=>{if(q<0)delete S.units[s].dir;else S.units[s].dir=q});sel=s;draw(true)}
-  else if(d.v){view=d.v;sel=tsel=null;draw(true)}
+  else if(d.nofree)edit(()=>{delete S.free});
+  else if(d.alt!==undefined){alt=d.alt==='1';sel=tsel=null;draw(true)}
+  else if(d.v){view=d.v;alt=false;sel=tsel=null;draw(true)}
   else if(d.c!==undefined){const k=+d.c,us=cur().units,i=us.findIndex(u=>u.cell===k),j=TL.findIndex(t=>t&&t.c===k),see=()=>{draw(true);if((sel!==null||tsel!==null)&&view==='now')$('dir').scrollIntoView({block:'nearest'})},no=m=>{err=m;draw(true);err=''};
     if(tsel!==null&&(view==='now'||j>=0)){const s=tsel,c=TL[s].c,dir=TL[s].dir;if(j>=0){tsel=j===s?null:j;return see()}
       if(!turOk(k))return no('炮台只能放地面格，高台放不了。');

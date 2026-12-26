@@ -128,7 +128,7 @@ main[data-p=fill] #res,main[data-p=res] #fill{display:none}
 </main>
 <div id="dock"><button data-pg="fill">填阵容</button><button data-pg="res">看结果</button><button class="pri" data-go>算出最优分法</button></div>
 <dialog id="dlg" aria-labelledby="dt"><div class="sh"><div class="row"><h2 id="dt"></h2><button id="dx">完成</button></div><div id="dh"></div></div><div class="sb" id="db"></div></dialog>
-<script src="data.js?v=60f0146e"></script><script src="core.js?v=60f0146e"></script>
+<script src="data.js?v=0526bca4"></script><script src="core.js?v=0526bca4"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),KEYS='luoluo-tool-1',cp=o=>JSON.parse(JSON.stringify(o));
 const SH={涤火杰西卡:'涤火','维娜·维多利亚':'维娜',隐德来希:'隐德'},sn=n=>SH[n]||n.replace(/^.*[·.]/,'').slice(0,3);
@@ -173,7 +173,7 @@ const free=n=>{const u=new Set([...S.units.map(x=>x.cell),...(S.tur||[]).map(t=>
 function save(){try{localStorage.setItem(KEYS,JSON.stringify(S))}catch(e){}}
 function edit(f){hist.push(cp(S));if(hist.length>50)hist.shift();note='';f();changed()}
 function changed(){rid++;R={};NX={};view='now';sel=tsel=null;if(S.tur)S.tur.forEach((t,j)=>{if(t&&(!turOk(t.c)||S.units.some(u=>u.cell===t.c)))setTur(j,null)});save();draw();clearTimeout(timer);timer=setTimeout(()=>ask('now'),120)}
-function spawn(){try{W=new Worker('worker.js?v=60f0146e')}catch(e){err='这个浏览器跑不了计算，换 Chrome 或 Safari 再试。';return}
+function spawn(){try{W=new Worker('worker.js?v=0526bca4')}catch(e){err='这个浏览器跑不了计算，换 Chrome 或 Safari 再试。';return}
   W.onmessage=e=>{const m=e.data;if(m.id!==rid)return;if(m.err){err='计算出错：'+m.err;busy=false}
     for(const k of['now','keep','all'])if(m[k])R[k]=m[k];if(m.next)NX[m.nx]=m.next;
     if(m.keep&&view==='now')view='keep';if(m.end)busy=false;$('pg').hidden=!busy;draw(true)};

@@ -20,7 +20,8 @@ function optimize(inp,ms,seed){
   const build=(pos,it)=>U0.map((u,i)=>{const eq=fixed[i].slice();for(let k=0;k<slots.length;k++)if(slots[k][0]===i&&it[k])eq.push(it[k]);return{n:u.n,el:u.el,cell:pos[i],eq}});
   // 没选首领时六个都算很慢（走动的铳、鳍占大头），前三轮先用四个不走的首领粗搜，后两轮再用六个
   let BL=inp.boss?null:['胄','管','械','茧'];const vb=us=>BL?BL.reduce((x,b)=>x+evalTeam(us,ctx(us,inp.L,b,inp.map),false,RI),0)/BL.length:val(us,RI);
-  const score=(pos,it)=>{const v=vb(build(pos,it));let c=0;for(let i=0;i<n;i++)if(pos[i]!==start[i])c++;for(let k=0;k<slots.length;k++)if(slots[k][0]>=0&&!same(it[k],home[k]))c++;return v*(1-4e-4*c)*(inp.dupOk?1:Math.pow(.9,dupOf(it)))};   // 同一人两件同名：模拟没单独验证过，除非明显更好否则不推荐
+  const score=(pos,it)=>{DRG=0;const v=vb(build(pos,it))*(DRG?.5:1);let c=0;   // 会拖住铳、鳍的摆法不推荐：只在挑摆法时压低，不进显示的伤害
+    for(let i=0;i<n;i++)if(pos[i]!==start[i])c++;for(let k=0;k<slots.length;k++)if(slots[k][0]>=0&&!same(it[k],home[k]))c++;return v*(1-4e-4*c)*(inp.dupOk?1:Math.pow(.9,dupOf(it)))};   // 同一人两件同名：模拟没单独验证过，除非明显更好否则不推荐
   const p0=U0.map(u=>u.cell),i0=home.slice();let best=score(p0,i0),bp=p0.slice(),bi=i0.slice(),ev=0;
   const mut=(p,it)=>{
     if(canPos&&(!canEq||rnd()<.5)){const a=rnd()*n|0,c=cells[rnd()*cells.length|0],b=p.indexOf(c);if(b===a||!can(a,c)||(b>=0&&!can(b,p[a])))return false;if(b>=0)p[b]=p[a];p[a]=c;return true}

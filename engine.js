@@ -1114,6 +1114,7 @@ function derive(op) {
     vk.slice(0, vn).forEach(k => { if (st[k] > 0) atkBonus += st[k + 'Adv'] ? 0.80 : 0.40; });
   }
   if (byId('j2').checked) atkBonus += 0.30;
+  if (_X.sk) { atkBonus += _X.sk; skAtk += _X.sk; }
   if (derive.sx) { atkBonus += (derive.sx.atk || 0) + (derive.sx.satk || 0); skAtk += derive.sx.satk || 0; aspd += derive.sx.aspd || 0; }
   if (byId('a50').checked) aspd += 50;
 
@@ -1196,7 +1197,7 @@ function calc1(op) {
   const s = Object.assign({}, st.L, { _x: st.x, _on: st.on, _ver: st.ver ? 1 : 0, _sk: op.id === 'kx' ? (_E.KX_SK === '3' ? 3 : 1) : op.id === 'll' ? (st.x.lls3 ? 3 : 2) : (op.skillDef || 0), _m: {}, _alt: op._alt || 0 });
   window._ver = s._ver ? 1 : 0;
   setArcR(st); _dmgM = d.dmgMult; _ivN = op.name;
-  _boneM = (derive.eqBone ? derive.eqBone.times * derive.eqBone.mult : 0) + BONE_X; _truM = derive.eqTru || 0;
+  _boneM = (derive.eqBone ? derive.eqBone.times * derive.eqBone.mult : 0) + BONE_X; _truM = (derive.eqTru || 0) + (_X.tr || 0);
   _s6 = st.x.sira6 && st.on.sira ? SIRA6(st.L.sira, 1) : 0;
   resetOp(op, s);
   const r = op.compute(s, d);

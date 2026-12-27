@@ -151,7 +151,7 @@ function ctx(units,L,boss,map){
   if(units.some(u=>OPI[u.n].cov.includes('调和')))CORE10.forEach(b=>cnt[b]=(cnt[b]||0)+1);   // 调和：10 个核心盟约的激活人数各 +1
   L={...L};for(const b in L)L[b]=L9(L[b]);
   const act=b=>(cnt[b]||0)>=(NEED[b]||99);const nel=new Set(units.filter(u=>u.el).map(u=>u.n)).size;
-  return{cnt,act,vicOn:act(VIC),share:(cnt[VIC]||0)>=6,j2:nel>=2,j5:nel>=5,lingR:(L[LING]||0)>=40?2:1,ling:act(LING)?10+(L[LING]||0):0,p3:(cnt['精准']||0)>=3,a3:(cnt['奥术']||0)>=3,a50:act('突袭')&&(L['突袭']||0)>=50?50:0,sw40:act('迅捷')&&(L['迅捷']||0)>=40,nb:Math.min(8,Object.keys(cnt).filter(b=>(cnt[b]>=(NEED[b]||2))).length),
+  return{cnt,act,vicOn:act(VIC),share:(cnt[VIC]||0)>=6,j2:nel>=2,j5:nel>=5,lingR:(L[LING]||0)>=40?2:1,ling:act(LING)?10+(L[LING]||0):0,p3:(cnt['精准']||0)>=3,a3:(cnt['奥术']||0)>=3,a50:act('突袭')&&(L['突袭']||0)>=50?50:0,sw40:act('迅捷')&&(L['迅捷']||0)>=40,nb:Math.min(8,Object.keys(cnt).filter(b=>b==='独行'?cnt[b]===1:cnt[b]>=(b==='投资人'?3:b==='调和'?1:NEED[b]||2)).length+(nel>=2?1:0)),
     bosses:boss?BOSS.filter(b=>b[0]===boss):BOSS,boss,L,map:map||'m09'}}
 function fx(u,C,ham){                       // 一个人自己带的装备效果（共享时整包给别人）
   const e={tq:[],A:0,S:0,As:0,Ss:0,M:1,Ms:1,bone:0,bot:[],re:0,dag:0,tmp:0,fire:0,weak:0,acc:0,n:0,items:[]};
@@ -520,7 +520,7 @@ function eval1(units,C,detail,opt){
   // 第 i 个人从什么时候起吃到某件装备：自己带的从首领出现起，别人共享的从那人开技能起
   const got=(i,f)=>{let t=f(E[i])?born:120;units.forEach((z,j)=>{if(near8(i,j)&&f(E[j]))t=Math.min(t,Math.max(born,shw[j].length?shw[j][0][0]:120))});return t};
   // 多功能补剂：每次造成伤害加一层。一个人攒满要的时间取一半，过了这一刻按攒满算，前后总量一样
-  const tmpT=flat||!(tmpVA||tmpLA)?[]:units.map((u,i)=>{const r=R[i];if(!r.tmp||T[i].zero||!rch[i])return null;const m=T[i].ratio('g',r.A,Math.min(500,r.S+(cov[i].includes(LING)?C.ling:0)),0,0),full=units.reduce((a,z,j)=>a+(j===i||near8(i,j)?E[j].tmp:0),0),s0=got(i,e=>e.tmp);return s0<120?[s0+(m>0?full/m/2:120),isV[i]?full:0,cov[i].includes(LING)?full:0]:null}).filter(x=>x);
+  const tmpT=flat||!(tmpVA||tmpLA)?[]:units.map((u,i)=>{const r=R[i];if(!r.tmp||T[i].zero||!rch[i])return null;const m=T[i].ratio('g',r.A,Math.min(500,r.S+(cov[i].includes(LING)?C.ling:0)),0,0),full=units.reduce((a,z,j)=>a+(j===i||near8(i,j)?E[j].tmp:0),0),s0=got(i,e=>e.tmp);return s0<120?[s0+(m>0?6/m:120),isV[i]?full:0,cov[i].includes(LING)?full:0]:null}).filter(x=>x);
   // 炎国短刀：吃到以后每开一次技能加一层，最多 10 层；动能加速器：吃到以后按出手数往上叠
   const dagT=units.map((u,i)=>{if(flat||!R[i].dag||T[i].zero||open[i]===null)return null;const c=cals[i].cv,P=c&&c.T||T[i].cyc.T,o=[];if(!(P>0))return null;const g=got(i,e=>e.dag);for(let t=c&&c.s!==undefined?c.s:first(i);t<120&&o.length<10;t+=P)if(t>=g-1e-9)o.push(t);return o});
   const accA=units.map((u,i)=>{if(flat||!R[i].acc||T[i].zero)return null;const g=got(i,e=>e.acc);return accT(u.n,R[i].S0).map(x=>g+x)});

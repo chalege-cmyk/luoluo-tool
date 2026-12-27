@@ -59,7 +59,7 @@ const INSP={魔王:[.65,.8],浊心斯卡蒂:[.3,.45]},INW={魔王:[[35,5,35],[35
 /* 天赋类：[给的人, 攻击 a / 攻速 s / 最终伤害 m, 给谁（all 全体，near 周围 8 格，数字 = BASE 里的职业，名单，盟约名）, 普通, 精锐]。怒潮凛冬另外乘她开技能的时间；奥尔佳打得到首领时再加 7%；Mon3tr 的重构体单独算 */
 const SEA=["幽灵鲨","斯卡蒂","歌蕾蒂娅","归溟幽灵鲨","乌尔比安","安哲拉"];
 const AURA=[['艾雅法拉','a',0,.16,.16],['奥尔佳','a','near',.05,.05],['引星棘刺','s','all',5,5],['黍','s','all',12,12],['帕拉斯','a',['铸铁','摆渡人'],.25,.3],['佩佩','a',2,.2,.2],
- ['安洁莉娜','s','all',8,8],['安哲拉','s',SEA,8,14],['斯卡蒂','a',SEA,.16,.16],['波登可','a',5,.07,.11],['怒潮凛冬','a','all',.18,.18],['怒潮凛冬','a',['烈夏','真理'],.18,.18],['蕾缪安','m','拉特兰',.18,.18]];
+ ['安洁莉娜','s','all',8,8],['安哲拉','s',SEA,8,14],['斯卡蒂','a',SEA,.16,.16],['波登可','a',5,.07,.11],['怒潮凛冬','a','all',.18,.18],['怒潮凛冬','a',['烈夏','真理'],.18,.18],['蕾缪安','m',['空弦'],.18,.18]];
 /* 受击回复技能的人，瑕光在场时多回技力，逐人用引擎算好的倍率 [普通, 精锐]。空弦给狙击的那份当场直接算，见 T.ratio 的 l */
 const TEAMX={"瑕光":{"艾丝黛尔":[1.078,1.08],"镜匠":[1.316,1.393]}};
 const L9=x=>Math.min(999,x||0);
@@ -480,7 +480,7 @@ function eval1(units,C,detail,opt){
   const vmC={},vm=n=>{const k=n==='凛御银灰'?1:0;if(!vul.length)return 1;if(vmC[k])return vmC[k];let v=0;for(let i=0;i<TN;i++){let l=1;for(const[a,m,z]of vul){if(k&&z===n)continue;v+=l*a[i]*m;l*=1-a[i]}}return vmC[k]=1+v/TN};
   // 减防减抗、弱点伤害放进引擎一起算：贝洛内防御 ×0.65，逻各斯在场时首领受到的每段法术 +165、法抗 −10（和 3 奥术一起减，减到 0 为止），初雪 2 技能期间防御 ×0.6/0.55、法抗 ×0.77/0.74
   const bel=has('贝洛内')>=0,lgs=has('逻各斯')>=0,sno=(()=>{const i=units.findIndex(u=>u.n==='初雪'&&u.el),j=i>=0?i:units.findIndex(u=>u.n==='初雪');if(j<0||!rch[j]||open[j]===null)return null;const e=units[j].el?1:0,z=SNOW[e],c=C.j5&&e?Math.ceil(z[0]*.7-1e-9):z[0];const[cy,f0]=spAdj(spx[j],c+z[2],c-z[1],z[2],1);return{f:mean(line(1,spans(f0,cy,z[2]))),dm:z[3],rm:z[4]}})();
-  const xsM=(u,i,A,S,b)=>{const o={};if(bel&&u.n!=='贝洛内')o.dm=.65;if(lgs&&u.n!=='逻各斯'){o.ma=165;o.rs=10}if(isp[i])o.isp=isp[i];const go=(w,o)=>w?{...o,weak:1}:o,f=o=>Object.keys(o).length?T[i].xr(A,S,b,o):1,wk=R[i].weak||0;let v=0;
+  const xsM=(u,i,A,S,b,one)=>{const o={};if(bel&&u.n!=='贝洛内')o.dm=.65;if(lgs&&u.n!=='逻各斯'){o.ma=165;o.rs=10}if(isp[i]&&!one)o.isp=isp[i];const go=(w,o)=>w?{...o,weak:1}:o,f=o=>Object.keys(o).length?T[i].xr(A,S,b,o):1,wk=R[i].weak||0;let v=0;
     for(const[p,w]of wk?wk<1?[[1-wk,0],[wk,1]]:[[1,1]]:[[1,0]]){const a=go(w,o);v+=p*(sno&&u.n!=='初雪'?(1-sno.f)*f(a)+sno.f*f({...a,dm:(a.dm||1)*sno.dm,rm:sno.rm}):f(a))}return v};
   // 玛恩纳 3 技能期间，卡西米尔队友每段附带他攻击力 10%（11%）的真伤
   const mly=(()=>{const i=units.findIndex(u=>u.n==='玛恩纳');if(i<0||open[i]===null||T[i].sk!==2)return 0;const e=units[i].el?1:0;let[c,i0,d,k]=[[50,15,26,.1],[45,20,26,.11]][e];if(C.j5&&e)c=Math.ceil(c*.7-1e-9);let tot=0,rd=0,t0=e,A=R[i].A+(C.j2&&e?.3:0);
@@ -516,10 +516,10 @@ function eval1(units,C,detail,opt){
     v*=xm*tm;{const s1=Math.max(-100,Math.min(500,S));v*=burn&&t.burn?(1-burn)*xsM(u,i,A,s1,0)+burn*xsM(u,i,A,s1,1):xsM(u,i,A,s1,0)}
     if(opt&&opt.reach){const x=u.cell%7;if(!walk)v*=1-.005*(4-Math.min(x,4))}   // 只在找最优时用：同样好就站得离首领近一点
     const cm=xm*r.M*(isV[i]&&E[i].n&&C.vicOn&&tmpV?(1.25+.008*L9(Lv+tmpV))/(1.25+.008*Lv):1)*(C.boss==='铳'?.2:1),cb=burn&&t.burn?1:0,cs=Math.min(500,S),bm=r.bot.reduce((p,x)=>p*(1+x[0]*x[1]),1);
-    const cq=q=>burn*capLeft(t,A,cs,cm*q*bm,r.bone,cb)+(1-burn)*capLeft(t,A,cs,cm*q,r.bone,0);   // bm：瓶子只在灼燃爆发时加伤
+    const s2=Math.max(-100,cs),x0=xsM(u,i,A,s2,0,1),x1=cb?xsM(u,i,A,s2,1,1):x0,cq=q=>burn*capLeft(t,A,cs,cm*q*bm*x1,r.bone,cb)+(1-burn)*capLeft(t,A,cs,cm*q*x0,r.bone,0),bk={};   // bm：瓶子只在灼燃爆发时加伤；x0、x1：减防减抗、弱点伤害让单段大几倍
     const cl=cq(1),ch=C.boss==='械'&&col<=ARM.col||C.boss==='胄'?cq(.5):cl,F={},ex=Math.min(1-tr,(t.ex||0)*(1-bx)+bx);   // 减半的时候，单段也只有一半，30 万按减半后判
     const at1=st=>{let f=F[st];if(!f){f=fac(st);f=F[st]=[v*f[0]*(st==='h'?ch:cl),f[1]]}return f};
-    return{A,S,ling,at:at1,raw:v,cl,ch,tr,ex,km}};
+    return{A,S,ling,at:at1,raw:v,cl,ch,tr,ex,km,bk:(m,q)=>{m=Math.round(m*50)/50;const k=m+'/'+q;if(bk[k]===undefined){const c=q===1?cl:cq(q);bk[k]=c>0?cq(q*m)/c:1}return bk[k]}}};   // bk：贝洛内天赋把单段放大到 m 倍时，30 万以内的比平时剩几成
     cals.push({i,r:r0,by:new Map(),calc,lp:curve})});
   for(const c of cals)if(!c.z){c.by.set('0',c.calc(0));c.cv=c.lp()}   // 曲线按不带鼓舞时的攻击、攻速取
   // 谁在什么时候共享
@@ -557,10 +557,10 @@ function eval1(units,C,detail,opt){
   const noHp=!!(opt&&opt.noHp),full=noHp||LOCK||!!(opt&&opt.lock),H=HP[C.boss]*(opt&&opt.hpx||1),fine=!noHp&&('胄管茧'.includes(C.boss)||pend.some(p=>p.bel)),ac=[];let W=0,dead=false;
   {let h=1,q=1,end=-1,ln=[.75,.5,.25];
     for(let k=0;k<segs.length&&!dead;k++){const[x0,x1]=segs[k],a=[0,0,0],z=[0,0,0],a5=[0,0,0],z5=[0,0,0],w=ac[k]=[0,0,0,0,0,0,0,0];
-      for(const p of pend){p.step(k);const c=p.c[k],v=p.r[k],V=p.bel?z:a,V5=p.bel?z5:a5,vh=C.boss==='胄'?c.raw*c.ch*p.m[k]:0;V[0]+=v*c.tr;V[1]+=v*(1-c.tr-c.ex);V[2]+=v*c.ex;V5[0]+=v*c.tr;V5[1]+=vh*(1-c.tr-c.ex);V5[2]+=vh*c.ex}   // 5：胄残血时，每段先减半再判 30 万
+      const bl=[];for(const p of pend){p.step(k);const c=p.c[k],v=p.r[k];if(p.bel&&v>0)bl.push([v,c,segs[k][2]==='h'&&units[p.i].cell%7+1<=ARM.col?.5:1]);const V=p.bel?z:a,V5=p.bel?z5:a5,vh=C.boss==='胄'?c.raw*c.ch*p.m[k]:0;V[0]+=v*c.tr;V[1]+=v*(1-c.tr-c.ex);V[2]+=v*c.ex;V5[0]+=v*c.tr;V5[1]+=vh*(1-c.tr-c.ex);V5[2]+=vh*c.ex}   // 5：胄残血时，每段先减半再判 30 万
       for(let t=x0;t<x1-1e-9&&!dead;){let dt=fine?Math.min(.25,x1-t):x1-t;
         if(!noHp){if(C.boss==='胄')q=h<=.2?.5:1;else if(C.boss==='管')q=h<=.5?.9:1;else if(C.boss==='茧'){if(t>=end)q=1;while(ln.length&&h<=ln[0]){ln.shift();q=.2;end=t+15}}}
-        const hv=C.boss==='胄'&&q<1,q2=C.boss==='胄'?q:q*q,m=noHp?1:1+.36*Math.min(1,(1-Math.max(0,h))/.8),A=hv?a5:a,Z=hv?z5:z,D=A[0]+A[1]*q+A[2]*q2+m*(Z[0]+Z[1]*q+Z[2]*q2);
+        const hv=C.boss==='胄'&&q<1,q2=C.boss==='胄'?q:q*q,m0=noHp?1:1+.36*Math.min(1,(1-Math.max(0,h))/.8),m=m0===1||!bl.length?m0:m0*bl.reduce((x,y)=>x+y[0]*y[1].bk(m0,hv?.5:y[2]),0)/bl.reduce((x,y)=>x+y[0],0),A=hv?a5:a,Z=hv?z5:z,D=A[0]+A[1]*q+A[2]*q2+m*(Z[0]+Z[1]*q+Z[2]*q2);
         if(!full&&D*dt>=h*H){dt=h*H/D;dead=true}
         w[0]+=dt;w[4]+=m*dt;if(hv){w[3]+=q*dt;w[7]+=m*q*dt}else{w[1]+=q*dt;w[2]+=q2*dt;w[5]+=m*q*dt;w[6]+=m*q2*dt}h-=D*dt/H;W+=dt;t+=dt}}}
   let v0=0;tot=0;for(const p of pend){let v=0,n0=0,c0=0,c1=0,A=0;const b=p.bel;ac.forEach((w,k)=>{const c=p.c[k],x=p.r[k];v+=x*(c.tr*(b?w[4]:w[0])+(1-c.tr-c.ex)*(b?w[5]:w[1])+c.ex*(b?w[6]:w[2]));if(C.boss==='胄')v+=(1-c.tr)*c.raw*c.ch*p.m[k]*(b?w[7]:w[3]);

@@ -39,11 +39,10 @@ function applyRes0(dmg, noAdd) {
 
   if (dmg > 0 && !noAdd) dmg += (_magAdd + MAGADD + (_X.ma || 0)) * _dmgM;
   let res = Math.max(Number(byId('enemy-res').value) || 0, 0);
-  if (byId('p3').checked) res *= 0.7;
-  res = res * _resMul * (_X.rm || 1) - (_X.rs || 0);
+  if (res >= 1e3) return dmg * 0.05;
   if (byId('a3').checked) res -= 30 + 0.05 * _arcL;
-  res -= _resCut + RESCUT;
-  res = Math.min(Math.max(res, 0), 100);
+  res -= _resCut + RESCUT + (_X.rs || 0);
+  res = Math.min(Math.max(res, 0), 100) * _resMul * (_X.rm || 1) * (byId('p3').checked ? 0.7 : 1);
   return Math.max(dmg * (1 - res / 100), dmg * 0.05);
 }
 
@@ -918,10 +917,10 @@ const WEB_OPS = [
         {
           const rgL = 1 + (derive.eqRegen || 0) + RE_X, cL = c5(28), rfL = Math.min(cL - 1, swRet(state.ll));
           const F = 2400, t0 = Math.max(0, cL - SV(6, 12) - 6 - (_X.isp || 0)) / rgL * 20, T = ((cL - rfL) / rgL + D) * 20, st = [0, 0, 0, 0, 0]; let v = 0;
-          const unit = (on, i, t) => { st[i]++; v += hitL(on, Math.min(t >= 320 ? 1.21 : 1.1, 0.2 + 0.15 * st[i])); };
+          const unit = (on, i, t) => { st[i]++; if (t < LLOFF) return; v += hitL(on, Math.min(t >= 320 ? 1.21 : 1.1, 0.2 + 0.15 * st[i])); };
           const seg = (on, a, b, first) => {
             const bf = first ? bodyF(d.aspd) : b1, uf = on ? unitF(d.aspd + am) : backF(bf), two = a >= 960;
-            v += hitL(on, 1) * (b - a) / bf;
+            v += hitL(on, 1) * Math.max(0, b - Math.max(a, LLOFF)) / bf;
             for (let t = a; t < b; t += uf) { const w = Math.min(1, (b - t) / uf), n = on ? (two ? 5 : 4) : (t >= 960 ? 2 : 1), v0 = v; for (let i = 0; i < n; i++) unit(on, i, t); v = v0 + (v - v0) * w; }
           };
           let t = 0; for (let q = t0, first = true; t < F; q += T, first = false) { if (q > t) seg(false, t, Math.min(F, q), first); if (q >= F) break; seg(true, q, Math.min(F, q + D * 20), false); t = q + D * 20; }
@@ -949,6 +948,7 @@ const WEB_OPS = [
       const one = (a, m) => applyDef(a * m * d.dmgMult) + arcExtra(1, a);
       const shot = (a, main) => one(a, WG * main) + (SG - 1) * (one(a, WG * main / 2) + 0.15 * one(a, 1.60));
       const half = Math.floor(12.5 / si), hits = Math.floor(25 / si), total = shot(sAtk, 1.0) * half + shot(sAtk, SV(0.65, 0.70)) * 4 * Math.max(0, hits - half);
+      _wk = 4 * shot(sAtk, SV(0.65, 0.70)) / shot(sAtk, 1.0);
       return { normalDPS: shot(atk, 1.0) / ni, skillDPS: total / 25, initSP: 15, costSP: SV(32, 29), dur: 25, atk, ni, nh: hits, dphS: total / Math.max(1, hits) };
     }, },
   { id: 'xh', name: '雪猎', color: '#9ad0ff', use: ['she', 'precise', ...GEN],
@@ -1152,6 +1152,7 @@ function derive(op) {
   return { atkBonus, nb: atkBonus - skAtk, dmgMult, aspd };
 }
 
+let NSK = 0, LLOFF = 0, _wk = 0;
 function swRet(st) {
   if (!(st.swift || st.on.swift)) return 0;
   return Math.min(1, 0.20 + 0.0035 * st.L.swift) * ((st.swift ? 12 : 0) + (st.L.swift >= 40 ? 15 : 0));
@@ -1159,8 +1160,8 @@ function swRet(st) {
 function cycleOf(op, r) {
   const st = state[op.id], swL = st.L.swift, swP = Math.min(1, 0.20 + 0.0035 * swL), costMul = byId('j5').checked ? 0.7 : 1;
   if (r.once) {
-    const t0 = Math.min(120, Math.max(0, c5(r.costSP) - r.initSP) / (r.regen || 1));
-    cycleOf.last = { T: 120, t0 }; return { cyc: (r.normalDPS * t0 + r.skillDPS * (120 - t0)) / 120, swP: 0, costMul };
+    const t0 = Math.min(120, Math.max(0, c5(r.costSP) - r.initSP - (op.gen ? 0 : _X.isp || 0)) / (r.regen || 1));
+    cycleOf.last = { T: 120, t0, dur: -1 }; return { cyc: (r.normalDPS * t0 + r.skillDPS * (120 - t0)) / 120, swP: 0, costMul };
   }
   const auto = r.auto !== undefined ? r.auto : op.auto, costNow = c5(r.costSP), rg = r.regen || 1;
   const quick = st.swift || st.on.swift, Rmax = (st.swift ? 12 : 0) + (swL >= 40 ? 15 : 0);
@@ -1180,7 +1181,7 @@ function cycleOf(op, r) {
       if (r.dead > 0 && T > 0) cyc -= (r.normalDPS - (r.deadDPS || 0)) * Math.min(r.dead, nd) / T;
     }
   }
-  cycleOf.last = r.win ? { T: r.win.T, t0: r.win.t0 } : { T, t0: costNow > 0 ? Math.max(0, costNow - (r.initSP || 0)) / rg : 0 };
+  cycleOf.last = r.win ? { T: r.win.T, t0: r.win.t0, win: 1 } : { T, t0: costNow > 0 ? Math.max(0, costNow - (r.initSP || 0) - (op.gen ? 0 : _X.isp || 0)) / rg : 0, dur: r.dur || 0 };
   return { cyc, swP, costMul };
 }
 
@@ -1223,9 +1224,10 @@ function calc1(op) {
   if ((derive.eqRegen || RE_X) && !atkRec) r.regen = (r.regen || 1) + (derive.eqRegen || 0) + RE_X;
   if (NO_N) r.normalDPS = 0;
   _boneM = 0; _truM = 0; _s6 = 0;
-  const cy = cycleOf(op, r);
+  const cy = cycleOf(op, r); cycleOf.last.atk = !!atkRec && !r.win;
   if (_X.isp && !r.win && r.costSP > 0 && r.normalDPS < cy.cyc) cy.cyc += Math.min(_X.isp, Math.max(0, c5(r.costSP) - (op.gen ? Math.max(0, r.initSP - _X.isp) : r.initSP || 0))) / (r.regen || 1) * (cy.cyc - r.normalDPS) / 120;
   if (op.name === '矩' && op._sk === 0 && r.normalDPS > 0 && cy.cyc > 0) cy.cyc = 2 / (1 / r.normalDPS + 1 / cy.cyc);
+  if (NSK) cy.cyc = r.normalDPS;
   return Object.assign({ r }, cy);
 }
 function kazCover(w) {
@@ -1482,4 +1484,4 @@ runCase = function (c) {
 };
 
 OPS.find(o=>o.id==="zh").extras.push({id:"burst"});
-return{run:c=>runCase(c),last:()=>runCase.lastCyc,brig:v=>{BRX=v},hbx:v=>{HBX=v},lan:v=>{_lan=!!v},noArc:v=>{NO_ARC=v},xs:v=>{_X=v||{}},iv:(b,a,n)=>{const o=_ivN;_ivN=n;const v=interval20(b,a,3);_ivN=o;return v},resCut:v=>{RESCUT=v},cap:v=>{CAP=v},sk:v=>{if(v===null||v===undefined)delete _E.SK;else _E.SK=String(v)},lastSk:()=>runCase.lastSkill,seg:v=>{SEG_K=v},noN:v=>{NO_N=v},re:v=>{RE_X=v},hit:()=>{const v=HIT_M;HIT_M=0;return v},bone:n=>{BONE_X=n*.25},names:()=>OPS.map(o=>o.name),gen:()=>OPS.filter(o=>o.gen).map(o=>o.name)};})();
+return{run:c=>runCase(c),last:()=>runCase.lastCyc,brig:v=>{BRX=v},hbx:v=>{HBX=v},lan:v=>{_lan=!!v},noArc:v=>{NO_ARC=v},xs:v=>{_X=v||{}},iv:(b,a,n)=>{const o=_ivN;_ivN=n;const v=interval20(b,a,3);_ivN=o;return v},resCut:v=>{RESCUT=v},cap:v=>{CAP=v},sk:v=>{if(v===null||v===undefined)delete _E.SK;else _E.SK=String(v)},lastSk:()=>runCase.lastSkill,seg:v=>{SEG_K=v},noN:v=>{NO_N=v},re:v=>{RE_X=v},nsk:v=>{NSK=v},llo:v=>{LLOFF=v},wk:()=>_wk,hit:()=>{const v=HIT_M;HIT_M=0;return v},bone:n=>{BONE_X=n*.25},names:()=>OPS.map(o=>o.name),gen:()=>OPS.filter(o=>o.gen).map(o=>o.name)};})();

@@ -1,4 +1,4 @@
-importScripts('data.js?v=a983db7e','engine.js?v=a983db7e','core.js?v=a983db7e','delay.js?v=a983db7e','opt.js?v=a983db7e');
+importScripts('data.js?v=0dc85996','engine.js?v=0dc85996','core.js?v=0dc85996','delay.js?v=0dc85996','opt.js?v=0dc85996');
 const pack=(units,inp)=>{const d=val(units,inp,true);const C=ctx(units,inp.L,inp.boss,inp.map),late=mayDrag(units,inp.boss)?lateTeam(units,C,inp):null;
   return{units,tot:d.tot,burn:d.burn,vic:C.cnt[VIC]||0,share:C.share,cnt:C.cnt,gs:d.gs,crash:d.crash,sp:d.sp,face:d.face,cf:d.cf,mech:d.mech||0,drag:d.drag,walk:d.walk,late,face6:d.face6,kill:d.kill||[[inp.boss,d.sec,d.dead]],out:d.out.map(o=>({v:o.v,cl:o.cl,up:o.up||0,from:o.r.from,A:o.A||0,S:o.S||0,bad:o.bad||0,reach:o.reach,sk:o.sk,mf:o.mf===undefined?1:o.mf,miss:o.miss,ling:!!o.ling}))}};
 const next=(units,inp)=>({add:nextItems(units,inp).slice(0,8),swap:swapItems(units,inp).slice(0,8),conv:convList(units,inp)});
@@ -6,7 +6,7 @@ const next=(units,inp)=>({add:nextItems(units,inp).slice(0,8),swap:swapItems(uni
 onmessage=e=>{const{id,cmd,inp,seed,k,units,bag}=e.data;try{
   const say=x=>postMessage({id,...x}),I=lockEq=>({...inp,lockEq,tur:undefined,free:undefined});
   if(cmd==='seek'){const ev=(u,J)=>{DRG=0;const v=val(u,J);return{v,drag:DRG}},two=mayDrag(inp.units,inp.boss);
-    for(const[k,lockEq,ms,m2]of[['keep',true,3000,1500],['all',false,6000,2500]]){const J=I(lockEq),r=optimize(J,two?ms-500:ms,seed);let o={units:r.units,bag:r.bag,...ev(r.units,J)};
+    for(const[k,lockEq,ms,m2]of[['keep',true,3000,1500],['all',false,9000,2500]]){const J=I(lockEq),r=optimize(J,two?ms-500:ms,seed);let o={units:r.units,bag:r.bag,...ev(r.units,J)};
       // 有人会拖住首领时，再搜一遍不管拖不拖的，给页面并排写
       let f=null;if(two){const F={...J,units:r.units,bag:r.bag,free:1},x=optimize(F,m2,seed+50);f={units:x.units,bag:x.bag,...ev(x.units,J),f:ev(x.units,F)};
         // 不避开的那套往往离更好的“不拖”不远：从它出发再搜一遍不拖的，取高的

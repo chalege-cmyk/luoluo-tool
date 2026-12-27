@@ -315,7 +315,7 @@ function faces(units,boss,map,sp,mq){return units.map(u=>{if(u.dir!==undefined)r
    这个人开得出技能吗：rc 是他对首领的够得着情况（2 平时就够得着，1 只有技能范围够得着，0 够不着） */
 function custom(u,boss,p){const g=trig(u.n,u.el),r=4-(u.cell/7|0),c=u.cell%7+1,B=p?[p[0]-.1,p[0]+.1,p[1]-.1,p[1]+.1]:(BODY[boss]||BODY.械).box;for(const q of DQ(u,[0,1,3,2]))if(g.some(([x,y])=>{for(let i=0;i<q;i++)[x,y]=[-y,x];return c+x+.5>B[2]&&c+x-.5<B[3]&&r+y+.5>B[0]&&r+y-.5<B[1]}))return 1;return 0}
 const canOpen=(u,rc,boss,p)=>{const g=trig(u.n,u.el);if(boss!=='鳍'&&boss!=='铳')return g!=='M'&&g!=='P';if(!g)return rc===2;if(g==='A')return true;if(g==='S')return rc>=1;if(g==='M'||g==='P')return false;return!!custom(u,boss,p)};
-const CARTS=[[3,7],[3,8]];   // 铳的头两辆小车停的格子。够得着小车也能开技能；工具里小车一直在
+const CARTS=[[3,7],[3,8]];   // 铳的头两辆小车停的格子。够得着小车也能开技能；小车没了以后就靠首领，见 cart1
 const TRG=[[0,0],[1,0],[2,0],[3,0],[1,1],[2,1],[1,-1],[2,-1]];
 function turFace(k,boss,sp,qs){const r=4-(k/7|0),c=k%7+1,B=WALK[boss]?sp?[sp.p[0]-.1,sp.p[0]+.1,sp.p[1]-.1,sp.p[1]+.1]:null:(BODY[boss]||BODY.械).box;if(!B)return-1;
   for(const q of qs||[0,1,3,2])if(TRG.some(([x,y])=>{for(let i=0;i<q;i++)[x,y]=[-y,x];return c+x+.5>B[2]&&c+x-.5<B[3]&&r+y+.5>B[0]&&r+y-.5<B[1]}))return q;return-1}
@@ -402,6 +402,7 @@ function eval1(units,C,detail,opt){
   const moI=C.boss==='械'?units.findIndex((u,i)=>u.n==='莫菲丝'&&rch[i]>0):-1,slowW=C.boss==='械'?slowWin(moI>=0?T[moI].cyc:null):C.boss==='茧'?[[28,53],[83,108]]:[];
   // 第一次能开技能的时间；开不出来是 null
   const cartO=units.map((u,i)=>!!wk&&C.boss==='铳'&&CARTS.some(p=>canOpen(fd[i]===undefined?u:{...u,dir:fd[i]},pointReach(u,p,fd[i]).t,'铳',p)));
+  const cart1=units.map((u,i)=>cartO[i]&&!canOpen(u,wr[i][wk.length-1],'铳',wk[wk.length-1].p));   // 停点那里开不出，全靠小车
   const open=units.map((u,i)=>{if(!wk)return canOpen(u,rch[i],C.boss)?bornAt(C.boss):null;if(cartO[i])return 3.4;const j=wk.findIndex((g,j)=>canOpen(u,wr[i][j],C.boss,g.p));return j<0?null:wk[j].t0});
   // 开局多给的技力：独行只有 1 人时 +15；荒芜拉普兰德在场，别的叙拉古 +6；迅捷作战粮 3/6 点，场上每有一名同盟约队友再给一份
   const solo=C.cnt['独行']===1,lapp=units.some(u=>u.n==='荒芜拉普兰德'),lapE=units.some(u=>u.n==='荒芜拉普兰德'&&u.el);
@@ -482,7 +483,7 @@ function eval1(units,C,detail,opt){
     for(let a=Math.max(open[i],f);a<120;a+=cy){const b=Math.min(120,a+d),tr=2*Math.min(2,t0+2*(a-rd)/40);tot+=(1+A+tr)*(BASE['玛恩纳'][e]*(b-a)+(C.act('卡西米尔')?L['卡西米尔']||0:0)*Math.max(0,Math.min(b,100)-a));rd=b;t0=0}return tot*k/120})();
   const born=bornAt(C.boss),pend=[],cals=[];
   units.forEach((u,i)=>{const r0=R[i],t=T[i];if(t.zero){cals.push({i,r:r0,z:1});return}
-    let cv;const curve=(A,S)=>{if(cv===undefined){const e=opt&&opt.flat?null:t.tl(A,Math.max(-100,Math.min(500,S)),r0.re,isp[i],lan&&u.n!=='空弦'&&(BASE[u.n]||[])[2]===1);const g=open[i]===null?trig(u.n,u.el):0;cv=e&&g!=='M'&&g!=='P'?skLine(e,born,open[i]):null}return cv};
+    let cv;const curve=(A,S)=>{if(cv===undefined){const e=opt&&opt.flat?null:t.tl(A,Math.max(-100,Math.min(500,S)),r0.re,isp[i],lan&&u.n!=='空弦'&&(BASE[u.n]||[])[2]===1);const g=open[i]===null?trig(u.n,u.el):0;cv=e&&g!=='M'&&g!=='P'?skLine(e,born,open[i]):null;if(cv&&cart1[i]&&cv.T>0){const x=cv.s+cv.T-1e-6;cv={...cv,p:cv.p.filter(q=>q[0]<x),T:1e9}}}return cv};
     const spw=walk?pointReach(u,[2,8]).t:0,calc=(dA,wu,zs)=>{const burn=zs&&zs.b>=0?zs.b:burnA,tmpV=zs?zs.v:tmpVA,tmpL=zs?zs.l:tmpLA,r=wu||zs&&zs.a>=0?RF(u,i,wu||up,zs?zs.a:-1):r0;let ling=cov[i].includes(LING)?C.ling:0;if(!ling&&C.ling)for(let j=0;j<n;j++)if(j!==i&&cov[j].includes(LING)&&(C.lingR===2?cheb(u.cell,units[j].cell)<=1:manh(u.cell,units[j].cell)<=1)){ling=C.ling;break}
     if(ling)ling+=tmpL;
     let A=r.A+(C.j2&&u.el?.3:0)+(noLuo&&C.share&&isV[i]?u.eq.reduce((a,e)=>a+(e[1]&&EQ[e[0]][1]||ADV6[e[0]]?.8:.4),0):0),S=r.S+ling;const z3=aura(u,i);A+=z3[0]+dA;S+=z3[1];let xm=vm(u.n)*z3[2]*(cold<1&&(cov[i].includes('谢拉格')||cov[i].includes('调和'))?cold:1);

@@ -1,6 +1,6 @@
-importScripts('data.js?v=db80283b','engine.js?v=db80283b','core.js?v=db80283b','opt.js?v=db80283b');
-const pack=(units,inp)=>{const d=val(units,inp,true);const C=ctx(units,inp.L,inp.boss,inp.map);
-  return{units,tot:d.tot,burn:d.burn,vic:C.cnt[VIC]||0,share:C.share,cnt:C.cnt,gs:d.gs,crash:d.crash,sp:d.sp,face:d.face,cf:d.cf,mech:d.mech||0,drag:d.drag,walk:d.walk,kill:d.kill||[[inp.boss,d.sec,d.dead]],out:d.out.map(o=>({v:o.v,cl:o.cl,up:o.up||0,from:o.r.from,A:o.A||0,S:o.S||0,bad:o.bad||0,reach:o.reach,sk:o.sk,mf:o.mf===undefined?1:o.mf,miss:o.miss,ling:!!o.ling}))}};
+importScripts('data.js?v=a983db7e','engine.js?v=a983db7e','core.js?v=a983db7e','delay.js?v=a983db7e','opt.js?v=a983db7e');
+const pack=(units,inp)=>{const d=val(units,inp,true);const C=ctx(units,inp.L,inp.boss,inp.map),late=mayDrag(units,inp.boss)?lateTeam(units,C,inp):null;
+  return{units,tot:d.tot,burn:d.burn,vic:C.cnt[VIC]||0,share:C.share,cnt:C.cnt,gs:d.gs,crash:d.crash,sp:d.sp,face:d.face,cf:d.cf,mech:d.mech||0,drag:d.drag,walk:d.walk,late,face6:d.face6,kill:d.kill||[[inp.boss,d.sec,d.dead]],out:d.out.map(o=>({v:o.v,cl:o.cl,up:o.up||0,from:o.r.from,A:o.A||0,S:o.S||0,bad:o.bad||0,reach:o.reach,sk:o.sk,mf:o.mf===undefined?1:o.mf,miss:o.miss,ling:!!o.ling}))}};
 const next=(units,inp)=>({add:nextItems(units,inp).slice(0,8),swap:swapItems(units,inp).slice(0,8),conv:convList(units,inp)});
 /* now 只算现在的摆法；seek 搜一遍最优（几个 Worker 用不同的种子各搜一遍）；fin 把页面挑出来的最好一份算细 */
 onmessage=e=>{const{id,cmd,inp,seed,k,units,bag}=e.data;try{

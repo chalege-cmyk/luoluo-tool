@@ -150,7 +150,7 @@ function ctx(units,L,boss,map){
   const cnt={};const seen={};units.forEach(u=>covOf(u).forEach(b=>{const k=u.n+'/'+b;if(!seen[k]){seen[k]=1;cnt[b]=(cnt[b]||0)+1}}));   // 同名只算 1 名；其中一个转了职，转到的盟约也算
   if(units.some(u=>OPI[u.n].cov.includes('调和')))CORE10.forEach(b=>cnt[b]=(cnt[b]||0)+1);   // 调和：10 个核心盟约的激活人数各 +1
   L={...L};for(const b in L)L[b]=L9(L[b]);
-  const act=b=>(cnt[b]||0)>=(NEED[b]||99);const nel=new Set(units.filter(u=>u.el).map(u=>u.n)).size;
+  const act=b=>(cnt[b]||0)>=(NEED[b]||99);const nel=units.filter(u=>u.el).length;
   return{cnt,act,vicOn:act(VIC),share:(cnt[VIC]||0)>=6,j2:nel>=2,j5:nel>=5,lingR:(L[LING]||0)>=40?2:1,ling:act(LING)?10+(L[LING]||0):0,p3:(cnt['精准']||0)>=3,a3:(cnt['奥术']||0)>=3,a50:act('突袭')&&(L['突袭']||0)>=50?50:0,sw40:act('迅捷')&&(L['迅捷']||0)>=40,nb:Math.min(8,Object.keys(cnt).filter(b=>b==='独行'?cnt[b]===1:cnt[b]>=(b==='投资人'?3:b==='调和'?1:NEED[b]||2)).length+(nel>=2?1:0)),
     bosses:boss?BOSS.filter(b=>b[0]===boss):BOSS,boss,L,map:map||'m09'}}
 function fx(u,C,ham){                       // 一个人自己带的装备效果（共享时整包给别人）
@@ -404,7 +404,7 @@ function eval1(units,C,detail,opt){
   const cartO=units.map((u,i)=>!!wk&&C.boss==='铳'&&CARTS.some(p=>canOpen(fd[i]===undefined?u:{...u,dir:fd[i]},pointReach(u,p,fd[i]).t,'铳',p)));
   const open=units.map((u,i)=>{if(!wk)return canOpen(u,rch[i],C.boss)?bornAt(C.boss):null;if(cartO[i])return 3.4;const j=wk.findIndex((g,j)=>canOpen(u,wr[i][j],C.boss,g.p));return j<0?null:wk[j].t0});
   // 开局多给的技力：独行只有 1 人时 +15；荒芜拉普兰德在场，别的叙拉古 +6；迅捷作战粮 3/6 点，场上每有一名同盟约队友再给一份
-  const solo=units.filter(u=>OPI[u.n].cov.includes('独行')).length===1,lapp=units.some(u=>u.n==='荒芜拉普兰德'),lapE=units.some(u=>u.n==='荒芜拉普兰德'&&u.el);
+  const solo=C.cnt['独行']===1,lapp=units.some(u=>u.n==='荒芜拉普兰德'),lapE=units.some(u=>u.n==='荒芜拉普兰德'&&u.el);
   const isp=units.map((u,i)=>{let p=0;if(solo&&OPI[u.n].cov.includes('独行'))p+=15;if(lapp&&u.n!=='荒芜拉普兰德'&&cov[i].includes('叙拉古'))p+=6;for(const e of u.eq)if(e[0]==='迅捷作战粮')p+=(e[1]?6:3)*units.filter((z,j)=>j===i||cov[j].some(b=>cov[i].includes(b))).length;return p});
   const first=i=>open[i]===null?120:Math.max(open[i],(T[i].cyc.t0||0)-isp[i]);
   const up=units.map((u,i)=>{if(noLuo||!C.share||!isV[i]||!E[i].n||open[i]===null)return 0;const c=T[i].cyc,s=first(i),per=c.T>0?c.T:1;return Math.max(0,(120-s)/120*Math.min(1,dur/per))});

@@ -113,7 +113,7 @@ main[data-p=fill] #res,main[data-p=res] #fill{display:none}
 <p><b>手套：</b>挨打就失效，所以只有左边 3 列吃得到，第 4 列往右按没有算。近战不吃。</p>
 <p><b>转职：</b>变形同构体加另一件装备，多算一个盟约。维式重锤转维多利亚，算进 6 名，也会共享。</p>
 <p><b>影子和炮台：</b>本地战斗模拟里，打首领溅得到紧挨首领的影子，溅不到隔一格的。紧挨的影子会反复撞首领，莫菲丝没带装备时伤害约多三成，带进阶骨刀约翻倍。有玩家说实战里没放炮台就溅不到，所以没炮台时她的伤害可能偏高。绿格放炮台，点它能挪位置、改方向；自己放的炮台占了影子的格，会算进总数。橙色虚线格空出来给影子会更好，没加进总数。</p>
-<p><b>几个莫菲丝：</b>用本地战斗模拟打过 3 局两个莫菲丝。每人只打得到自己的影子，撞击各算各的，不打折。先上场的先开技能，会把首领旁边他够得着的影子格都占掉，后面的人只能用剩下的格，没有剩就没有撞击。工具按名单先后当上场先后，“莫菲丝 1”最先。这 3 局两人合计，工具比模拟高 5% 到 40%。三个以上没模拟过。同名的人只给盟约算 1 名。</p>
+<p><b>几个莫菲丝：</b>用本地战斗模拟打过 3 局两个莫菲丝。每人只打得到自己的影子，撞击各算各的，不打折。先上场的先开技能，会把首领旁边他够得着的影子格都占掉，后面的人只能用剩下的格，没有剩就没有撞击。工具按名单先后当上场先后，“莫菲丝 1”最先。这 3 局两人合计，工具比模拟高 5% 到 40%。三个以上没模拟过。同名的人只给盟约算 1 名；绝技例外，按场上精锐有几张算，两张同名精锐算 2 名。</p>
 <p><b>首领体型：</b>胄、管、械、茧是大体型，约 5 格宽 3 格高；铳、鳍是小体型，会走动。不选首领时，六个各算一遍取平均。同一套洛洛摆法各模拟一局，按满 120 秒算，工具比模拟：胄低 2%，管低 14%，茧低 11%。</p>
 <p><b>首领机制：</b>时间从开战算起，首领约 3.4 秒才出现。械的 0–28 秒和 77–97 秒，站在左边 5 列的人伤害减半；28–75 秒和 97–120 秒，除了最下面一排，攻速 −100，最低减到 20。莫菲丝开技能会打断这段减速。茧有两段各 25 秒的酸雨，攻速 −50；血掉到 75%、50%、25% 时，各有 15 秒躲掉 80% 的物理和法术伤害。胄剩 20% 血以下，物理和法术伤害减半。管剩一半血以下，躲掉 10%。真实伤害不减。骨刀、奥术这类附带的伤害会跟着主伤害一起被躲掉。这些都按时间排，只算到首领被打死。</p>
 <p><b>朝向：</b>默认自动：能打到首领的人朝首领，医疗朝能罩住最多队友的一边（Mon3tr 有伤害，按整队伤害最高挑朝向，会写明治不到谁），其余朝右。在“现在的摆法”里点一个人，棋盘下面可以改朝向，点“自动”恢复。改完按新朝向重算够不够得着首领，莫菲丝的影子出在哪也跟着变。共享永远是周围 8 格，转朝向不会变。医疗的治疗量没算，转了伤害不变。推荐的摆法都由工具自动定朝向。</p>
@@ -134,7 +134,7 @@ main[data-p=fill] #res,main[data-p=res] #fill{display:none}
 </main>
 <div id="dock"><button data-pg="fill">填阵容</button><button data-pg="res">看结果</button><button class="pri" data-go>算出最优分法</button></div>
 <dialog id="dlg" aria-labelledby="dt"><div class="sh"><div class="row"><h2 id="dt"></h2><button id="dx">完成</button></div><div id="dh"></div></div><div class="sb" id="db"></div></dialog>
-<script src="data.js?v=3a7f4000"></script><script src="core.js?v=3a7f4000"></script>
+<script src="data.js?v=b67c74cd"></script><script src="core.js?v=b67c74cd"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),KEYS='luoluo-tool-1',cp=o=>JSON.parse(JSON.stringify(o));
 const SH={涤火杰西卡:'涤火','维娜·维多利亚':'维娜',隐德来希:'隐德'},sn=n=>SH[n]||n.replace(/^.*[·.]/,'').slice(0,3);
@@ -183,7 +183,7 @@ function changed(){rid++;R={};NX={};view='now';alt=false;sel=tsel=null;if(S.tur)
 let WS=[],SK=null,alt=false;   // alt：在看不避开的那套
 const vk=()=>alt&&R[view+'F']?view+'F':view,secs=()=>mayDrag(S.units,S.boss)?S.boss?25:45:S.boss?15:27;
 const stopW=()=>{WS.forEach(w=>w.terminate());WS=[];W=null};
-function spawn(){let w;try{w=new Worker('worker.js?v=3a7f4000')}catch(e){if(!WS.length)err='这个浏览器跑不了计算，换 Chrome 或 Safari 再试。';return}
+function spawn(){let w;try{w=new Worker('worker.js?v=b67c74cd')}catch(e){if(!WS.length)err='这个浏览器跑不了计算，换 Chrome 或 Safari 再试。';return}
   WS.push(w);if(!W)W=w;
   w.onmessage=e=>{const m=e.data;if(m.id!==rid)return;if(m.seek)return got(m.seek,m.r,m.f);if(m.err){err='计算出错：'+m.err;busy=false}
     for(const k of['now','keep','all','keepF','allF'])if(m[k])R[k]=m[k];if(m.next)NX[m.nx]=m.next;

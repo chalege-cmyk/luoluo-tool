@@ -483,7 +483,7 @@ function eval1(units,C,detail,opt){
     for(let a=Math.max(open[i],f);a<120;a+=cy){const b=Math.min(120,a+d),tr=2*Math.min(2,t0+2*(a-rd)/40);tot+=(1+A+tr)*(BASE['玛恩纳'][e]*(b-a)+(C.act('卡西米尔')?L['卡西米尔']||0:0)*Math.max(0,Math.min(b,100)-a));rd=b;t0=0}return tot*k/120})();
   const born=bornAt(C.boss),pend=[],cals=[];
   units.forEach((u,i)=>{const r0=R[i],t=T[i];if(t.zero){cals.push({i,r:r0,z:1});return}
-    let cv;const curve=(A,S)=>{if(cv===undefined){const e=opt&&opt.flat?null:t.tl(A,Math.max(-100,Math.min(500,S)),r0.re,isp[i],lan&&u.n!=='空弦'&&(BASE[u.n]||[])[2]===1);const g=open[i]===null?trig(u.n,u.el):0;cv=e&&g!=='M'&&g!=='P'?skLine(e,born,open[i]):null;if(cv&&cart1[i]&&cv.T>0){const x=cv.s+cv.T-1e-6;cv={...cv,p:cv.p.filter(q=>q[0]<x),T:1e9}}}return cv};
+    let cv;const curve=(A,S)=>{if(cv===undefined){const e=opt&&opt.flat?null:t.tl(A,Math.max(-100,Math.min(500,S)),r0.re,isp[i],lan&&u.n!=='空弦'&&(BASE[u.n]||[])[2]===1);const g=open[i]===null?trig(u.n,u.el):0;cv=e&&g!=='M'&&g!=='P'?skLine(e,born,open[i]):null;if(cv&&cart1[i]&&cv.T>0){const x=cv.s+cv.T-1e-6,p1=cv.p.filter(q=>q[0]<x),p=p1.slice(),st=[cv.s];for(let t=cv.s+cv.T;t<120;t+=cv.T){const g=wk.find((g,j)=>g.t0+g.dt>t+1e-9&&canOpen(u,wr[i][j],'铳',g.p));if(!g)break;t=Math.max(t,g.t0);if(t>=120)break;const d=t-cv.s;st.push(t);for(const q of p1)if(q[0]+d<120)p.push([q[0]+d,Math.min(120,q[1]+d),...q.slice(2)])}cv={...cv,p,T:1e9,st}}}return cv};
     const spw=walk?pointReach(u,[2,8]).t:0,calc=(dA,wu,zs)=>{const burn=zs&&zs.b>=0?zs.b:burnA,tmpV=zs?zs.v:tmpVA,tmpL=zs?zs.l:tmpLA,r=wu||zs&&zs.a>=0?RF(u,i,wu||up,zs?zs.a:-1):r0;let ling=cov[i].includes(LING)?C.ling:0;if(!ling&&C.ling)for(let j=0;j<n;j++)if(j!==i&&cov[j].includes(LING)&&(C.lingR===2?cheb(u.cell,units[j].cell)<=1:manh(u.cell,units[j].cell)<=1)){ling=C.ling;break}
     if(ling)ling+=tmpL;
     let A=r.A+(C.j2&&u.el?.3:0)+(noLuo&&C.share&&isV[i]?u.eq.reduce((a,e)=>a+(e[1]&&EQ[e[0]][1]||ADV6[e[0]]?.8:.4),0):0),S=r.S+ling;const z3=aura(u,i);A+=z3[0]+dA;S+=z3[1];let xm=vm(u.n)*z3[2]*(cold<1&&(cov[i].includes('谢拉格')||cov[i].includes('调和'))?cold:1);
@@ -515,7 +515,7 @@ function eval1(units,C,detail,opt){
     cals.push({i,r:r0,by:new Map(),calc,lp:curve})});
   for(const c of cals)if(!c.z){c.by.set('0',c.calc(0));c.cv=c.lp()}   // 曲线按不带鼓舞时的攻击、攻速取
   // 谁在什么时候共享
-  const shw=up.map((x,j)=>{if(!x||opt&&opt.flat||!units.some((z,i)=>i!==j&&cheb(z.cell,units[j].cell)<=1))return null;const c=cals[j].cv,a=c&&c.s!==undefined?c.s:first(j),T0=c&&c.T||T[j].cyc.T;return spans(a,T0>0?T0:120,dur)});
+  const shw=up.map((x,j)=>{if(!x||opt&&opt.flat||!units.some((z,i)=>i!==j&&cheb(z.cell,units[j].cell)<=1))return null;const c=cals[j].cv,a=c&&c.s!==undefined?c.s:first(j),T0=c&&c.T||T[j].cyc.T;if(c&&c.st)return c.st.map(t=>[t,Math.min(120,t+dur)]);return spans(a,T0>0?T0:120,dur)});
   // 边打边变的加成。tv：每人某一刻的技能倍率（打不到首领是 0）；shAt：某一刻谁在共享
   const flat=!!(opt&&opt.flat),tv=(i,t)=>{const c=cals[i].cv;if(walk){const g=wk.findIndex(g=>g.t0<=t&&t<g.t0+g.dt);if(g<0||!wr[i][g])return 0}if(!c)return 1;const q=c.p.find(x=>x[0]<=t&&t<x[1]);return q?q[2]:c.r},near8=(i,j)=>j!==i&&!!shw[j]&&cheb(units[i].cell,units[j].cell)<=1;
   // 第 i 个人从什么时候起吃到某件装备：自己带的从首领出现起，别人共享的从那人开技能起
@@ -523,7 +523,7 @@ function eval1(units,C,detail,opt){
   // 多功能补剂：每次造成伤害加一层。一个人攒满要的时间取一半，过了这一刻按攒满算，前后总量一样
   const tmpT=flat||!(tmpVA||tmpLA)?[]:units.map((u,i)=>{const r=R[i];if(!r.tmp||T[i].zero||!rch[i])return null;const m=T[i].ratio('g',r.A,Math.min(500,r.S+(cov[i].includes(LING)?C.ling:0)),0,0),full=units.reduce((a,z,j)=>a+(j===i||near8(i,j)?E[j].tmp:0),0),s0=got(i,e=>e.tmp);return s0<120?[s0+(m>0?6/m:120),isV[i]?full:0,cov[i].includes(LING)?full:0]:null}).filter(x=>x);
   // 炎国短刀：吃到以后每开一次技能加一层，最多 10 层；动能加速器：吃到以后按出手数往上叠
-  const dagT=units.map((u,i)=>{if(flat||!R[i].dag||T[i].zero||open[i]===null)return null;const c=cals[i].cv,P=c&&c.T||T[i].cyc.T,o=[];if(!(P>0))return null;const g=got(i,e=>e.dag);for(let t=c&&c.s!==undefined?c.s:first(i);t<120&&o.length<10;t+=P)if(t>=g-1e-9)o.push(t);return o});
+  const dagT=units.map((u,i)=>{if(flat||!R[i].dag||T[i].zero||open[i]===null)return null;const c=cals[i].cv,P=c&&c.T||T[i].cyc.T,o=[];if(!(P>0))return null;const g=got(i,e=>e.dag);if(c&&c.st)return c.st.filter(t=>t>=g-1e-9).slice(0,10);for(let t=c&&c.s!==undefined?c.s:first(i);t<120&&o.length<10;t+=P)if(t>=g-1e-9)o.push(t);return o});
   const accA=units.map((u,i)=>{if(flat||!R[i].acc||T[i].zero)return null;const g=got(i,e=>e.acc);return accT(u.n,R[i].S0).map(x=>g+x)});
   // 时间轴：[起, 止, 首领状态, 哪几个鼓舞开着]。状态：n 平时、h 械减半、s 降攻速，铳、鳍是走到第几段（−1 = 还没动）
   const bw=!flat&&burnA>0&&!(opt&&opt.burn!==undefined)?[]:null;

@@ -1266,7 +1266,7 @@ const SPEC = {
     const imm = /铳|鳍/.test(_bossName), z0 = 1 - Math.pow(0.9, 2 * Math.floor(5 / ni + 1e-9)), dm = z => { _defMul = imm ? 1 : 1 - 0.3 * z; }, aft = k === 1 ? Math.min(1, 5 / Math.max(MIN_CYCLE, c5(L.c) * ni)) : k === 2 ? Math.min(1, 5 / Math.max(1, c5(L.c))) : 0;
     dm(aft + (1 - aft) * z0);
     const E1 = (a, m) => 0.9 * seg0(a, m, 'p') + 0.1 * seg0(a, m * cs, 'p'), nHit = 2 * E1(AN, 1), N = nHit / ni, z = o => base(Object.assign({ normalDPS: N, skillDPS: N, ni }, o)), at = AT();
-    if (k === 0) return z({ extra: 2 * E1(at, (el ? 1.9 : 1.75) * mm) - nHit, costSP: L.c, regen: 1 / ni, full: true, minCyc: ni, plus: ni, atk: at });
+    if (k === 0) return z({ extra: 2 * E1(at, (el ? 1.9 : 1.75) * mm) - nHit, initSP: L.i, costSP: L.c, regen: 1 / ni, full: true, minCyc: ni, plus: ni, atk: at });
     if (k === 1 || k === 2) dm(1);
     if (k === 1) return z({ extra: 2 * seg0(at, (el ? 2.8 : 2.5) * cs * mm, 'p') - nHit, initSP: L.i, costSP: L.c, regen: 1 / ni, full: true, minCyc: Math.max(MIN_CYCLE, ni), plus: ni, atk: at });
     if (k === 2) return z({ skillDPS: (10 * seg0(at, (el ? 2 : 1.8) * cs * mm, 'p') + seg0(at, 3 * cs * mm, 'p')) / 3.5, costSP: L.c, initSP: L.i, dur: 3.5, regen: 1, atk: at });
@@ -1274,7 +1274,7 @@ const SPEC = {
   },
   '迷迭香': o => {
     const { el, k, L, AN, AT, tail, seg, seg0, ni, base, flat, asp, iv0 } = o; if (!L || k === 2) return flat;
-    if (k === 0) return base({ extra: seg0(AT(), el ? 1.2 : 1, 'a'), costSP: L.c, regen: 1 / ni + (_lan ? 0.4 : 0), full: true, minCyc: ni, plus: ni, atk: AT() });
+    if (k === 0) return base({ extra: seg0(AT(), el ? 1.2 : 1, 'a'), initSP: L.i, costSP: L.c, regen: 1 / ni + (_lan ? 0.4 : 0), full: true, minCyc: ni, plus: ni, atk: AT() });
     const sa = AT(L.A / 100), n = (el ? 2 : 1) + 2; return base({ skillDPS: (seg(sa, 1, 'p') + n * seg0(sa, 0.5, 'p')) / interval20(iv0 * 1.5, asp, 3, 'S2'), costSP: L.c, initSP: L.i, dur: L.t, regen: 1, atk: sa });
   },
   '阿米娅': o => {
@@ -1288,7 +1288,7 @@ const SPEC = {
   },
   '薇薇安娜': o => {
     const { el, k, L, AN, AT, seg, ni, base, done, nHit, normal, asp, iv0, cm, swp, eqG } = o; if (!L) return null;
-    if (k === 0) return base({ extra: 2 * seg(AT(), el ? 1.70 : 1.55, 'a') - nHit, costSP: L.c, regen: 1, full: true, minCyc: ni, plus: ni, atk: AT() });
+    if (k === 0) return base({ extra: 2 * seg(AT(), el ? 1.70 : 1.55, 'a') - nHit, initSP: L.i, costSP: L.c, regen: 1, full: true, minCyc: ni, plus: ni, atk: AT() });
     const sa = AT(L.A / 100);
     if (k === 1) { const i0 = VV_IV(asp), i1 = VV_IV(asp + (el ? 30 : 25)), h = 0.8 * seg(sa, 1, 'a') + 0.4 * seg(sa, el ? 1.4 : 1.3, 'a'), w = Math.min(L.t, 5 * i0); return base({ skillDPS: (h / i0 * w + h / i1 * (L.t - w)) / L.t, initSP: L.i, costSP: L.c, dur: L.t, atk: sa, regen: 1 }); }
     const i3 = interval20(iv0 + 0.5, asp, 3, 'S3'), h = seg(sa, 1, 'a'), Tm = 120, c = c5(L.c); let t = 0, D = 0, sp = L.i, n = 0, t0 = Tm;
@@ -1347,7 +1347,7 @@ const SPEC = {
     const fr = (ev, st, z) => Math.max(o.ni, (Math.max(1, Math.ceil(ev * 20 * Math.min(1, 1 / as) - e)) + st + z) / 20);
     const per = (ev, st) => { const v = F.map(x => [fr(ev, st, st > 1 && !BR_D ? x[1] : x[0]), x[2]]); return BR_POS === 'near' ? Math.min(...v.map(x => x[0])) : BR_POS === 'far' ? Math.max(...v.map(x => x[0])) : 1 / v.reduce((a, x) => a + x[1] / x[0], 0); };
     const n1 = per(0.4, 1), n2 = per(1 / 3, 20), N = seg(AN, 1, 'w') / n1, lan = _lan ? 0.4 : 0; if (!L) return Object.assign(done(N), { ni: n1 });
-    if (k === 0) return base({ normalDPS: N, skillDPS: N, extra: seg(AT(), L.I / 100, 'w') - N * n1, costSP: L.c, regen: 1 / n1 + lan, full: true, minCyc: n1, plus: n1, atk: AT(), ni: n1 });
+    if (k === 0) return base({ normalDPS: N, skillDPS: N, extra: seg(AT(), L.I / 100, 'w') - N * n1, initSP: L.i, costSP: L.c, regen: 1 / n1 + lan, full: true, minCyc: n1, plus: n1, atk: AT(), ni: n1 });
     const sa = AT(L.A / 100); return base({ normalDPS: N, skillDPS: 5 * seg(sa, 1, 'w') / n2, initSP: L.i, costSP: L.c, dur: L.t, regen: 1 / n1 + lan, atk: sa, ni: n1 });
   },
   '艾丽妮': o => {

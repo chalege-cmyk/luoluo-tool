@@ -273,13 +273,20 @@ const hitN=(sp,ps,rc,al,sk)=>{const w=[0,0,0,0,0],T=[];for(let i=0;i<5;i++)if(al
   return w};
 /* 打铳时把首领的路再按镜像那只和三辆小车的位置切细：x 是 [镜像铳, 甲车, 乙车, 丙车] 各走到第几个点。找最优时切粗一点 */
 /* MT：队友也在他那边挡铳。开着时，镜像那只停在他那边路线的第一格旁边（每张图都是 (1,7) 的镜像 (1,9)），停法和挡自己这只一样；不开时照旧当没人挡，来回走。每次 evalOne 开头按 opt.mate 设 */
-let MT=0;
-const MG={},gunL=map=>MG[map+MT]||(MG[map+MT]=[walkSim('铳',map,[],MT?DATA.path[map].slice(0,1).map(p=>(4-p[0])*7+p[1]-1):[],null,0,0).map(g=>[g.t0,[g.p[0],16-g.p[1]]]),...(CTM[map]?CTM[map].map(c=>c.map((z,i)=>[3.4+4*i,z])):CT.map(c=>c.map(z=>[z[0],[z[1],z[2]]])))]),
-CG=new Map(),cutGun=(wk,map,rough)=>{const ck=map+MT+(rough?1:0)+wk.map(g=>g.p+','+g.t0+','+g.dt+','+g.b).join('/'),hit=CG.get(ck);if(hit)return hit;if(CG.size>3000)CG.clear();const L=gunL(map),o=[],gap=rough?3:.3;CG.set(ck,o);
+let MT=0,CK=0;
+/* 小车是远程敌人（官方数据：射程 2 格、每 4.5 秒打一下）。身边有人或莫菲丝的影子就停下来打，打完再走；没人就一直走。
+   射程算到对方身体边上，多 0.25 格；停 2.5 秒、隔 4.55 秒；影子约 4.05 秒出来，再过 1.15 秒才会被打：10 局打铳的模拟逐帧记录都一样。维什戴尔天赋的晕眩是碰概率，没算。mid：路线点是每 4 秒那一段的中间（CTM）；雪原的点（CT）是那一刻的位置 */
+const CSTOP=2.5,CINT=4.55,GH0=5.2,CKM=new Map(),CKL=[null],carStop=(L,cs,gs,mid)=>L.map((l,k)=>{if(!k)return l;const P=[...cs.map(c=>[4-(c/7|0),c%7+1,0]),...gs.map(c=>[4-(c/7|0),c%7+1,GH0])],o=[],at=v=>{if(!mid){let i=0;while(i<l.length-2&&l[i+1][0]<=v)i++;const a=l[i],b=l[i+1],f=Math.max(0,Math.min(1,(v-a[0])/(b[0]-a[0])));return[a[1][0]+f*(b[1][0]-a[1][0]),a[1][1]+f*(b[1][1]-a[1][1])]}const x=(v-l[0][0])/4-.5,i=Math.max(0,Math.min(l.length-2,Math.floor(x))),f=Math.max(-.5,Math.min(1,x-i)),a=l[i][1],b=l[i+1][1];return[a[0]+f*(b[0]-a[0]),a[1]+f*(b[1]-a[1])]};
+    let v=l[0][0],t=v,nx=0,j=0;for(;t<120&&j<l.length;){while(j<l.length&&l[j][0]<=v+1e-9){o.push([t,l[j][1]]);j++}if(t>=nx){const q=at(v);if(P.some(p=>t>=p[2]&&Math.hypot(p[0]-q[0],p[1]-q[1])<=2.25)){nx=t+CINT;t+=CSTOP;continue}}v+=.1;t+=.1}return o}),
+/* 小车停几次只看谁站在路边，同样的停法共用一份 */
+setCK=(map,units,gs)=>{const cs=units.filter(u=>u.n!=='维什戴尔').map(u=>u.cell).sort((a,b)=>a-b),g=gs.slice().sort((a,b)=>a-b),y=map+MT+'/'+cs+'/'+g;let i=CKM.get(y);if(i===undefined){CK=0;const L=carStop(gunL(map),cs,g,!!CTM[map]),z=map+MT+'='+L.slice(1).map(l=>l.map(x=>x[0].toFixed(1))).join('/');i=CKM.get(z);if(i===undefined){if(CKL.length>4000){CKM.clear();CKL.length=1;CG.clear();GR.clear()}i=CKL.length;CKL.push(L);CKM.set(z,i)}CKM.set(y,i)}CK=i};
+const MG={},gunL=map=>CK?CKL[CK]:MG[map+MT]||(MG[map+MT]=[walkSim('铳',map,[],MT?DATA.path[map].slice(0,1).map(p=>(4-p[0])*7+p[1]-1):[],null,0,0).map(g=>[g.t0,[g.p[0],16-g.p[1]]]),...(CTM[map]?CTM[map].map(c=>c.map((z,i)=>[3.4+4*i,z])):CT.map(c=>c.map(z=>[z[0],[z[1],z[2]]])))]),
+gun0=map=>{const c=CK;CK=0;const r=gunL(map);CK=c;return r},
+CG=new Map(),cutGun=(wk,map,rough)=>{const ck=CK+'='+map+MT+(rough?1:0)+wk.map(g=>g.p+','+g.t0+','+g.dt+','+g.b).join('/'),hit=CG.get(ck);if(hit)return hit;if(CG.size>3000)CG.clear();const L=gunL(map),o=[],gap=rough?3:.3;CG.set(ck,o);
   for(const g of wk){const e=g.t0+g.dt,c=[g.t0];const a=[];for(const l of L)for(const z of l)if(z[0]>g.t0+gap&&z[0]<e-gap)a.push(z[0]);a.sort((x,y)=>x-y);for(const t of a)if(t-c[c.length-1]>gap)c.push(t);c.push(e);
     for(let i=1;i<c.length;i++){const m=(c[i]+c[i-1])/2;o.push({...g,t0:c[i-1],dt:c[i]-c[i-1],x:L.map(l=>{let p=0;for(let k=1;k<l.length&&l[k][0]<=m;k++)p=k;return p})})}}return o},
 /* 一个人朝一边时，镜像铳和小车走到每个点够不够得着，只算一次 */
-GR=new Map(),gunR=(u,q,map)=>{const k=((((nId(map)*512+nId(u.n))*2+(u.el?1:0))*8+skOf(u.n,u.el))*32+u.cell)*8+(q===undefined?4:q)+(MT?.5:0);let r=GR.get(k);if(!r){if(GR.size>9000)GR.clear();GR.set(k,r=gunL(map).map(l=>l.map(z=>pointReach(u,z[1],q).t)))}return r};
+GR=new Map(),gunR=(u,q,map)=>{const k=(((((nId(map)*512+nId(u.n))*2+(u.el?1:0))*8+skOf(u.n,u.el))*32+u.cell)*8+(q===undefined?4:q))*4100+CK+(MT?.5:0);let r=GR.get(k);if(!r){if(GR.size>9000)GR.clear();GR.set(k,r=gunL(map).map(l=>l.map(z=>pointReach(u,z[1],q).t)))}return r};
 const WK={鳍:[5.2,.4],铳:[3.7,.2]};
 function walkSim(boss,map,units,gs,sp,cold,late){const at5=5/(1-.3*(cold||0));const[t1,v]=WK[boss],P=DATA.path[map||'m09'],o=[],free=new Map(),ner=new Map();const Q0=[2,8];let t=3.4,q=Q0,i=0,d=1;if(!P.length)return o;
   const add=(p,dt,b)=>{dt=Math.min(dt,120-t);if(dt>0)o.push({p,t0:t,dt,b});t+=dt};add([2,8],t1-t,0);
@@ -387,13 +394,13 @@ function lateTeam(units,C,opt){const B=C.boss?[[C.boss]]:BOSS,D=globalThis.BossD
 let EI=null;const GK2=new Set('拜松 矩 风絮 乌有 艾丝黛尔 泡泡 莎草 至简 慕斯 Miss.Christine 哈洛德 水灯心 凯瑟琳 角峰 极光 耶拉 初雪 幽灵鲨 安哲拉 深巡 拉普兰德 复奏 奥斯塔 野鬃 砾 历阵锐枪芬 耀骑士临光 折桠 烈夏 真理 乌啾 深靛 瑰盐 海沫 旅骨 地灵 折光 车尔尼 灰喉 承曦格雷伊 陨星 波登可 青枳 霜叶 云迹 华法琳 摆渡人 蛇屠箱 罗比菈塔 星源 渡桥 寒檀 星极 吉星 阿米娅 锡人 杰克 铸铁 伊桑 宴 风丸 褐果 卡达 截云 诗怀雅 镜匠'.split(' '));   // 通用公式里只有两个技能的人，其余是三个
 const SKF=new Set(['塞雷娅','霍尔海雅','薇薇安娜','夏栎']);   // 固定用一个技能的人，和引擎里的一致
 /* 够不着面前那只铳的人，40 秒里打得到小车或镜像那只也算能用这个技能 */
-const CRC=new Map(),cartRc=(u,map,k)=>{const y=u.n+(u.el?1:0)+'k'+k+'/'+u.cell+'/'+u.dir+map+MT;let r=CRC.get(y);if(r===undefined){if(CRC.size>9000)CRC.clear();CRC.set(y,r=gunL(map).some(l=>l.some(z=>{if(z[0]>40)return false;const t=pointReach(u,z[1]).t;return t===2||t===1&&k>=0&&canOpen(u,1,'铳',z[1])})))}return r};
+const CRC=new Map(),cartRc=(u,map,k)=>{const y=u.n+(u.el?1:0)+'k'+k+'/'+u.cell+'/'+u.dir+map+MT;let r=CRC.get(y);if(r===undefined){if(CRC.size>9000)CRC.clear();CRC.set(y,r=gun0(map).some(l=>l.some(z=>{if(z[0]>40)return false;const t=pointReach(u,z[1]).t;return t===2||t===1&&k>=0&&canOpen(u,1,'铳',z[1])})))}return r};
 const turP=(tur,map)=>(tur||[]).filter(k=>{const z=tileOf(k,map);return!(z&&z.n==='隐匿格')}).map(k=>[4-(k/7|0),k%7+1]);
 const altSk=(u,C,tur)=>{const TP=WALK[C.boss]?turP(tur,C.map):[];const gen=!SKM[u.n]&&(OPSG=OPSG||new Set(DPS.gen())).has(u.n),m=u.sk!==undefined||u.n==='阿米娅'||SKF.has(u.n)?0:SKM[u.n]?SKM[u.n].length:gen?GK2.has(u.n)?2:3:0,o=[],key=u.n+(u.el?1:0),old=SKU[key],{wk,sp}=EI;if(m<2)return o;
   for(let k=gen?-1:0;k<m;k++){SKU[key]=skNo(u.n,k);if(wk?wk.some(g=>{const t=pointReach(u,g.p).t;return t===2||t===1&&k>=0&&canOpen(u,1,C.boss,g.p)})||C.boss==='铳'&&cartRc(u,C.map||'m09',k)||k>=0&&TP.some(p=>canOpen(u,pointReach(u,p).t,C.boss,p)):(t=>t===2||t===1&&k>=0&&canOpen(u,1,C.boss))(reachOf(u,C.boss,C.map,sp)))o.push(k)}   // −1 = 不开技能，只普攻
   SKU[key]=old;return o};
 const M2=us=>us.filter(u=>u.n==='莫菲丝').length>1;
-function evalOne(units,C,detail,opt){MT=opt&&opt.mate?1:0;
+function evalOne(units,C,detail,opt){CK=0;MT=opt&&opt.mate?1:0;
   // 找最优要算几万次：同一个人同一格同样装备，挑过一次就记住，不再重挑；最后显示的结果照样全部重挑
   // 最后显示的结果：Mon3tr 朝哪边，既决定她打不打得到，也决定重构体能放哪些格，四个朝向各算一遍整队伤害，再定死
   if(detail&&!(opt&&(opt.noReach||opt._sk||opt.noStop))){const mi=units.findIndex(u=>u.n==='Mon3tr'&&u.dir===undefined);if(mi>=0){let b=-1,bk=0,bq=0;const d0=DRG,o={...opt,skm:null};for(const q of[0,1,3,2]){const v=evalOne(units.map((u,i)=>i===mi?{...u,dir:q}:u),C,false,o),k=opt&&opt.free?0:EI.drag.filter(x=>x[1]===1).length;if(b<0||k<bk||k===bk&&v>b*(1+1e-9)){b=v;bk=k;bq=q}}DRG=d0;return evalOne(units.map((u,i)=>i===mi?{...u,dir:bq}:u),C,detail,opt)}}
@@ -416,7 +423,7 @@ function evalOne(units,C,detail,opt){MT=opt&&opt.mate?1:0;
     if(!detail&&units[i].dir!==undefined&&(!DRAG.has(units[i].n)||rk(I,i)===3||opt&&opt.free))return;const q0=I.dir[i];let bq=q0;const op=[[rk(I,i),tv(best),q0,best,I]];for(let q=0;q<4;q++){if(q===q0)continue;const us=units.map((z,k)=>k===i?{...z,dir:q}:z),v=eval1(us,C,detail,opt);op.push([rk(EI,i),tv(v),q,v,EI])}
     const r=Math.max(...op.map(z=>z[0])),gd=C.boss==='铳'&&r===3;let w=null;for(const z of op)if((z[0]===r||gd&&z[0]===1)&&(!w||z[1]>w[1]*(1+1e-9)))w=z;bq=w[2];best=w[3];I=w[4];
     if(bq!==undefined){units=units.map((z,k)=>k===i?{...z,dir:bq}:z);if(mem)mem.set(kd[j],bq)}});
-  if(detail&&todoD.length)return evalOne(orig.map((z,k)=>units[k].dir!==undefined?{...z,dir:units[k].dir}:z),C,detail,{...opt,skm:null,_fix:1});   // 朝向定好以后，技能再挑一遍
+  if(detail&&todoD.length){let U=orig.map((z,k)=>units[k].dir!==undefined?{...z,dir:units[k].dir}:z);const go=u=>evalOne(u,C,detail,{...opt,skm:null,_fix:1});let e=go(U);if(C.boss!=='铳')return e;const nd=x=>x.drag.filter(y=>y[1]===1).length;let ch=0;for(const i of todoD)if(DRAG.has(units[i].n)){for(let q=0;q<4;q++){if(q===U[i].dir)continue;const V=U.map((z,k)=>k===i?{...z,dir:q}:z),y=go(V);ch=1;if(nd(y)<=nd(e)&&y.tot>e.tot*(1+1e-9)){e=y;U=V}}}return ch?go(U):e}   // 朝向定好以后，技能再挑一遍
   EI=I;DRG+=I.drag.filter(x=>x[1]===1).length;return best}
 // 一个人朝一边时，首领每一段路在不在范围里（2 平时就够得着，1 开技能才够得着）。走法和范围都记住，不重算
 const RV=new WeakMap(),reachV=(u,wk,q)=>{let m=RV.get(wk);if(!m)RV.set(wk,m=new Map());const k=(((nId(u.n)*2+(u.el?1:0))*8+skOf(u.n,u.el))*32+u.cell)*8+(q===undefined?4:q);let z,v=m.get(k);if(!v)m.set(k,v=wk.map((g,j)=>j&&g.p===wk[j-1].p?z:z=pointReach(u,g.p,q).t));return v};
@@ -446,6 +453,7 @@ function eval1(units,C,detail,opt){
   const rch=units.map(u=>opt&&opt.noReach?2:reachOf(u,C.boss,C.map,sp));const walk=WALK[C.boss]&&!(opt&&opt.noReach);
   const heal=C.boss==='鳍'&&(C.cnt['聚合']||0)>=(NEED['聚合']||2)?Math.max(0,...units.map((u,i)=>cov[i].includes('聚合')&&BASE[u.n]?Math.round(BASE[u.n][u.el?1:0]*(1+E[i].A)*(.08+.0006*L9(L['聚合']))/5)*5:0)):0;
   const lev=C.boss==='鳍'?(i=>i<0||!rch[i]||T[i].sk!==0||!(T[i].cyc.T>0)?null:[Math.max(7.1,T[i].cyc.t0+(opt&&opt.flat?0:depOf(units)[i])),T[i].cyc.T])(units.findIndex(u=>u.n==='霍尔海雅')):null;
+  if(walk&&C.boss==='铳'&&!(opt&&opt.noCS))setCK(C.map||'m09',units,gs);
   const wk=walk?C.boss==='鳍'?walkFin(C.map,units,gs,opt&&opt._cold||0,heal,lev,sp,opt&&opt.late):cutGun(walkSim(C.boss,C.map,units,gs,sp,opt&&opt._cold||0,opt&&opt.late),C.map||'m09',!detail&&!(opt&&opt.fine)):null,GL=wk&&C.boss==='铳'?gunL(C.map||'m09'):null,turHit=(u,q)=>opt.tur.some(k=>{const p=[4-(k/7|0),k%7+1],z=tileOf(k,C.map);return!(z&&z.n==='隐匿格')&&canOpen(q===undefined?u:{...u,dir:q},pointReach(u,p,q).t,C.boss,p)}),fd=units.map((u,i)=>{   // 没定朝向的人：四个朝向里，挑首领在范围内时间最长的（有护盾的时间按 3 成算，只有开技能才够得着的按 7 成算）
     if(!wk||u.dir!==undefined||MEDIC.has(u.n))return u.dir;if(u.n==='莫菲丝'&&sp&&(mm||sp.solo))return mq instanceof Map?mq.get(u):mq;if(u.n==='怒潮凛冬')return faceOf(u,C.boss,C.map,sp);
     let b=0,bq;for(const q of[0,1,3,2]){let w=0;const V=reachV(u,wk,q);for(let j=0;j<wk.length;j++){const x=V[j];if(!x)continue;const g=wk[j];if(g.s&&g.s.has(i)||g.air&&NOAIR.has(u.n))continue;w+=g.dt*(C.boss==='铳'||(g.sh===undefined?g.b:!g.sh)?1:.3)*(x===2?1:.7)}if(GL&&!(w>0)){const G=gunR(u,q,C.map||'m09'),v={...u,dir:q};let op=!!(opt&&opt.tur)&&turHit(u,q),z=op?20:0;for(const g of wk)for(let k=0;k<4;k++){const x=G[k][g.x[k]];if(!x)continue;z+=g.dt*(x===2?1:.7)*(k?g.t0>40?.01:1:.2);op=op||canOpen(v,x,'铳',GL[k][g.x[k]][1])}w=1e-3*z*(op?1:.3)}if(w>b+1e-9){b=w;bq=q}}if(bq===undefined&&opt&&opt.tur)bq=[0,1,3,2].find(q=>turHit(u,q));return bq===undefined&&GL?0:bq}),wr=wk&&units.map((u,i)=>{const V=reachV(u,wk,fd[i]);return wk.map((g,j)=>sp&&sp.by==='影子'&&u.n==='莫菲丝'&&(u.dir!==undefined||sp.solo)&&g.b?2:V[j])});

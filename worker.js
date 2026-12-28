@@ -1,4 +1,4 @@
-importScripts('data.js?v=4fb0193c','engine.js?v=4fb0193c','core.js?v=4fb0193c','delay.js?v=4fb0193c','opt.js?v=4fb0193c');
+importScripts('data.js?v=e5b1bc23','engine.js?v=e5b1bc23','core.js?v=e5b1bc23','delay.js?v=e5b1bc23','opt.js?v=e5b1bc23');
 const pack=(units,inp)=>{const d=val(units,inp,true);const C=ctx(units,inp.L,inp.boss,inp.map),late=mayDrag(units,inp.boss)?lateTeam(units,C,inp):null;
   return{units,tur:inp.tur,tot:d.tot,burn:d.burn,vic:C.cnt[VIC]||0,share:C.share,cnt:C.cnt,gs:d.gs,crash:d.crash,sp:d.sp,face:d.face,cf:d.cf,mech:d.mech||0,drag:d.drag,walk:d.walk,late,face6:d.face6,kill:d.kill||[[inp.boss,d.sec,d.dead]],out:d.out.map(o=>({v:o.v,cl:o.cl,up:o.up||0,from:o.r.from,A:o.A||0,S:o.S||0,bad:o.bad||0,reach:o.reach,sk:o.sk,mf:o.mf===undefined?1:o.mf,miss:o.miss,ling:!!o.ling}))}};
 const next=(units,inp)=>({add:nextItems(units,inp).slice(0,8),swap:swapItems(units,inp).slice(0,8),conv:convList(units,inp)});

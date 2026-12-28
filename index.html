@@ -99,7 +99,8 @@ main[data-p=fill] #res,main[data-p=res] #fill{display:none}
 <div class="row" id="pend" hidden><button class="pri" data-p="over">替换掉现在的</button><button data-p="add">补进现在的</button><button data-p="no">不用</button></div>
 <p class="mut" id="shoth">休整期截一张全场，再点开每个干员各截一张，一起选。战斗中的认不了。首次下载约 39 MB，截图不上传。</p></section>
 <ul class="need" id="need"></ul>
-<section><h2>地图和首领</h2><button id="mapb"></button><select id="boss" aria-label="首领" style="width:100%"></select></section>
+<section><h2>地图和首领</h2><button id="mapb"></button><select id="boss" aria-label="首领" style="width:100%"></select>
+<div id="mateL" hidden style="margin-top:10px"><label style="display:flex;align-items:center;gap:8px;min-height:44px"><input type="checkbox" id="mate" style="width:20px;height:20px;flex:none">队友也挡铳</label><p class="mut">同图队友在他那边最靠中间的格子，(1,7) 的对面，也挡住一只铳。打开后两只铳都按停在中间算，队友自己的伤害不算。</p></div></section>
 <section><h2>干员和装备</h2><div id="units"></div>
 <button id="addop" style="width:100%;margin-top:10px">加干员</button></section>
 <section><h2>盟约层数</h2><div class="L" id="Ls"></div></section>
@@ -117,7 +118,7 @@ main[data-p=fill] #res,main[data-p=res] #fill{display:none}
 <p><b>首领体型：</b>胄、管、械、茧是大体型，约 5 格宽 3 格高；铳、鳍是小体型，会走动。不选首领时，六个各算一遍取平均。同一套洛洛摆法各模拟一局，按满 120 秒算，工具比模拟：胄低 2%，管低 14%，茧低 11%。</p>
 <p><b>首领机制：</b>时间从开战算起，首领约 3.4 秒才出现。械的 0–28 秒和 77–97 秒，站在左边 5 列的人伤害减半；28–75 秒和 97–120 秒，除了最下面一排，攻速 −100，最低减到 20。莫菲丝开技能会打断这段减速。茧有两段各 25 秒的酸雨，攻速 −50；血掉到 75%、50%、25% 时，各有 15 秒躲掉 80% 的物理和法术伤害，还没躲完又掉到下一条线，就从那时起再躲 15 秒。胄剩 20% 血以下，物理和法术伤害减半。管剩一半血以下，躲掉 10%。真实伤害不减。骨刀、奥术这类附带的伤害会跟着主伤害一起被躲掉。这些都按时间排，只算到首领被打死。</p>
 <p><b>朝向：</b>默认自动：能打到首领的人朝首领，医疗朝能罩住最多队友的一边（Mon3tr 有伤害，按整队伤害最高挑朝向，会写明治不到谁），其余朝右。在“现在的摆法”里点一个人，棋盘下面可以改朝向，点“自动”恢复。改完按新朝向重算够不够得着首领，莫菲丝的影子出在哪也跟着变。共享永远是周围 8 格，转朝向不会变。医疗的治疗量没算，转了伤害不变。推荐的摆法都由工具自动定朝向。</p>
-<p><b>铳和鳍：</b>站在它们路线上的人都算能挡，近战远程都行，高台不行；莫菲丝的影子也能挡。被谁先挡住，就停在谁旁边。鳍约 3.35 秒出场，先放 1.67 秒护盾，加上起步加速约 5.2 秒走起来，铳约 3.7 秒（起步时刻来自模拟的逐帧记录，各局相差不到两帧；起步加速用的是多数地面敌人的数，铳、鳍没单独查），没被挡住时有护盾，物理和法术伤害按只吃 3 成算；它每 5 秒攻击一次（身上有寒冷时约 7 秒），每次附带 300 点神经损伤，还会跳到旁边两个人身上；谁攒满 1000 就晕 10 秒，这段时间不挡也不出手，鳍先停下放护盾，再接着往前走。凑齐聚合时，会给大家回复神经损伤，晕得更少。霍尔海雅开技能时鳍会浮空 2 秒，近战和维什戴尔、迷迭香、承曦格雷伊那时打不到它。影子不会晕，一直挡得住。但莫菲丝要等首领进了技能范围才开技能，开技能后第 11 帧（每秒 20 帧，模拟里 5 局都一样）才放出影子，这段时间首领照走，会停过头一点。进范围后隔几帧才开技能没查清，没算，所以实际还会再往前走一点，刚好擦着边的人可能打不到。莫菲丝站得让首领一出场就在范围里，影子就不会晚。铳靠近左边的小车一出场就被很快打掉时，车里出来的敌人会把铳堵在半路，没算。铳、鳍停在离挡它的人约 0.7 格的地方，手短的人差一点就够不着，所以站位影响很大。平时的攻击范围够不着它，只要技能范围够得着、技力攒满，就开得出技能。这样算的有 37 个技能范围比平时大的技能：逻各斯 3、凛御银灰 3、铃兰 3、酒神 3、贝洛内 2、维娜 2 在本地战斗模拟里试过（维娜 2 是攒满自动开），其余 31 个没逐个试，是照同一条规则推的；另有 10 个技能游戏单独定了范围，按那个范围算，没试过。平时打不到、首领又刚好擦在技能范围边上的，开不出（模拟里凛御银灰 3 有 9 局都是这样）。锏 1、2 和艾丽妮 2、3 的技力靠出手攒，平时打不到时照理攒不了，工具仍按开得出算，可能算高；挡着首领的锏在模拟里照样能开很多次，别的站法没查清。开不出技能，装备也共享不了。白铁的炮台能被我方打到、不掉血、不挡路，够不着首领的人打着它也能开技能，所以打铳、鳍时会自动把两个炮台放到让整队伤害最高的地面格。没选首领、六个一起平均时没算这一条。打铳时，够得着左边头两辆小车的人也开得出技能。平时只够得着小车、够不着铳停下那格的人，小车没了就开不出下一次，所以只算第一次（没人挡住铳时，等铳绕回能开的范围里再开）；小车几秒被打掉每局不同，掉得太早时，第一次也可能开不出；掉得晚时，技能转得快的人（比如酒神）会算低。鳍一直在走，每次开技能都等它又走进能开的范围才算。精锐逻各斯平时打不到首领时，技力只按每秒回的算，开得慢。铳有 3 辆小车连着，物理和法术伤害只吃 2 成；小车被打掉后减伤还在。小车掉的血会按 1 比 1 变成真实伤害传给一只铳，不打折，所以打小车也算进总伤害（41 局模拟里，铳掉的血正好等于直接打铳加上打小车）。每辆小车 250 万血，打光就没了，头两辆停在铳旁边，第三辆在右边。群攻和溅射按同时罩住几个算：两只铳和三辆小车各算各的。右半场还有一只铳，打得到也算。模拟里两只铳的血是分开的，小车传血多半传给右边那只；联机时按全队共用一管血算，这是照录像推的，没直接验证过，要是不共用，实际会比这里慢。小车的走法：雪原是照模拟记录核对过的，别的地图按关卡文件里的路线推，没逐张核对；大约 25 秒以后铳会把小车叫回去，这一步没算。真实伤害和元素伤害打铳不减，所以维娜、烛煌、塔露拉这类打铳相对划算。塔露拉一次三个火球，打铳、鳍按只中一个算。铳冲锋推不开挡它的人。</p>
+<p><b>铳和鳍：</b>站在它们路线上的人都算能挡，近战远程都行，高台不行；莫菲丝的影子也能挡。被谁先挡住，就停在谁旁边。鳍约 3.35 秒出场，先放 1.67 秒护盾，加上起步加速约 5.2 秒走起来，铳约 3.7 秒（起步时刻来自模拟的逐帧记录，各局相差不到两帧；起步加速用的是多数地面敌人的数，铳、鳍没单独查），没被挡住时有护盾，物理和法术伤害按只吃 3 成算；它每 5 秒攻击一次（身上有寒冷时约 7 秒），每次附带 300 点神经损伤，还会跳到旁边两个人身上；谁攒满 1000 就晕 10 秒，这段时间不挡也不出手，鳍先停下放护盾，再接着往前走。凑齐聚合时，会给大家回复神经损伤，晕得更少。霍尔海雅开技能时鳍会浮空 2 秒，近战和维什戴尔、迷迭香、承曦格雷伊那时打不到它。影子不会晕，一直挡得住。但莫菲丝要等首领进了技能范围才开技能，开技能后第 11 帧（每秒 20 帧，模拟里 5 局都一样）才放出影子，这段时间首领照走，会停过头一点。进范围后隔几帧才开技能没查清，没算，所以实际还会再往前走一点，刚好擦着边的人可能打不到。莫菲丝站得让首领一出场就在范围里，影子就不会晚。铳靠近左边的小车一出场就被很快打掉时，车里出来的敌人会把铳堵在半路，没算。铳、鳍停在离挡它的人约 0.7 格的地方，手短的人差一点就够不着，所以站位影响很大。平时的攻击范围够不着它，只要技能范围够得着、技力攒满，就开得出技能。这样算的有 37 个技能范围比平时大的技能：逻各斯 3、凛御银灰 3、铃兰 3、酒神 3、贝洛内 2、维娜 2 在本地战斗模拟里试过（维娜 2 是攒满自动开），其余 31 个没逐个试，是照同一条规则推的；另有 10 个技能游戏单独定了范围，按那个范围算，没试过。平时打不到、首领又刚好擦在技能范围边上的，开不出（模拟里凛御银灰 3 有 9 局都是这样）。锏 1、2 和艾丽妮 2、3 的技力靠出手攒，平时打不到时照理攒不了，工具仍按开得出算，可能算高；挡着首领的锏在模拟里照样能开很多次，别的站法没查清。开不出技能，装备也共享不了。白铁的炮台能被我方打到、不掉血、不挡路，够不着首领的人打着它也能开技能，所以打铳、鳍时会自动把两个炮台放到让整队伤害最高的地面格。没选首领、六个一起平均时没算这一条。打铳时，够得着左边头两辆小车的人也开得出技能。平时只够得着小车、够不着铳停下那格的人，小车没了就开不出下一次，所以只算第一次（没人挡住铳时，等铳绕回能开的范围里再开）；小车几秒被打掉每局不同，掉得太早时，第一次也可能开不出；掉得晚时，技能转得快的人（比如酒神）会算低。鳍一直在走，每次开技能都等它又走进能开的范围才算。精锐逻各斯平时打不到首领时，技力只按每秒回的算，开得慢。铳有 3 辆小车连着，物理和法术伤害只吃 2 成。第二、第三辆小车都被打掉后，往队友那边走的那只就不减伤了，同样一下变成 5 倍（游戏数据，两局模拟逐条核对过）；往你这边走的那只一直减。第三辆在队友那边，单靠自己很晚才打得掉，两局模拟里都到 88 秒以后，所以一般用不上。打开“队友也挡铳”，往队友那边走的铳就停在 (1,7) 的对面；不开时按没人挡、来回走算。开着时和模拟对过一局：打掉一人份血，工具 14.9 秒，模拟 15.7 秒。小车掉的血会按 1 比 1 变成真实伤害传给一只铳，不打折，所以打小车也算进总伤害（41 局模拟里，铳掉的血正好等于直接打铳加上打小车）。每辆小车 250 万血，打光就没了，头两辆停在铳旁边，第三辆在右边。群攻和溅射按同时罩住几个算：两只铳和三辆小车各算各的。右半场还有一只铳，打得到也算。模拟里两只铳的血是分开的，小车传血多半传给右边那只；联机时按全队共用一管血算，这是照录像推的，没直接验证过，要是不共用，实际会比这里慢。小车的走法：雪原是照模拟记录核对过的，别的地图按关卡文件里的路线推，没逐张核对；大约 25 秒以后铳会把小车叫回去，这一步没算。真实伤害和元素伤害打铳不减，所以维娜、烛煌、塔露拉这类打铳相对划算。塔露拉一次三个火球，打铳、鳍按只中一个算。铳冲锋推不开挡它的人。</p>
 <p><b>拖住首领：</b>承曦格雷伊、逻各斯、溯光星源、异客、伊桑、真理、地灵、安洁莉娜、铃兰、星源、波登可这 11 人，要是在铳、鳍走过来的路上就打到它，它会晚几秒才到位，全队跟着少打几秒。这是在本地战斗模拟里看到的：前三人看了 82 局打铳，后八人每人只单独测了一局。平时打不到、开技能才打得到来路的也算，技能开得晚的其实不一定会拖。推荐的摆法先保证不拖首领，再比伤害；要是不避开能算出更高的数，会并排写出来让你选。自己摆成这样会提醒。晚几秒是按游戏数据里的移速、停顿时长、几率和攻速推的，和模拟比：承曦格雷伊打铳 8 局，算晚 9.7 秒、模拟 7.4 秒，打鳍 4 局，算 5.3、模拟 5.5；逻各斯打铳 10 局，填上模拟里的开技能时间算 1.9、模拟 2.3。工具不知道实际的开技能时间，按技能周期估，再等敌人（打铳时含小车）进范围；逻各斯 3 要攒十几秒，平时的范围早早照得到首领或小车、靠普攻回技力，才会在路上开出来，所以只有这种站法算会拖。开打前技力攒了多少没查清，所以逻各斯、溯光星源晚几秒算不准。出手到命中隔几帧也没查清，按 0 算。三辆小车给铳的减伤当作一直在。快到位时才被打到的，算下来几乎不晚，模拟里铳还是晚 0 到 1.2 秒、鳍晚 0.7 到 2.3 秒，原因没查清，所以这种也不断定哪套更快。单局靠运气，早晚能差几秒，所以两套差得少时写分不出。拿最强阵容的铳、鳍局比打死用时（当时打铳只算面前那只）：没拖住的 108 局，工具平均是模拟的 1.00 倍；拖住的 20 局，不算晚到是 1.02 倍，算进去是 1.08 倍。局数少，差距在误差以内，不知道晚到是不是算重了，“哪套更快”只能当参考。显示的每秒伤害没扣晚到，扣掉后的数另外写。仇白、深靛、1 技能的霜叶和酒神照技能描述也会拖，测的那一局没触发，说不准，只提醒、不避开。水灯心 2 技能也会拖约 1 秒，影响小，没避开。胄、茧、管、械不走路，不受影响。</p>
 <p>洛洛摆法各对过 3 局本地战斗模拟，按满 120 秒算，每秒（工具 / 模拟）：鳍 73 / 79、41 / 23、23 / 13 万。铳换了算法，准不准看上面那 41 局。鳍按它每一步走到哪、谁在挡、护盾在不在、谁晕着逐段算。鳍免疫晕眩、冻结和恐惧。停顿让它走得慢，这个没算。挡的人会不会死没算。</p>
 <p><b>特殊地面：</b>沼泽约 10 秒后攻速减半，在本地战斗模拟里核对过。蓝箭头攻速 +25，红地板攻击 +20%、攻速 +20，没核对过。都算进总数了。红地板每秒掉 70 血，会不会因此死人没算。</p>
@@ -139,7 +140,7 @@ main[data-p=fill] #res,main[data-p=res] #fill{display:none}
 </main>
 <div id="dock"><button data-pg="fill">填阵容</button><button data-pg="res">看结果</button><button class="pri" data-go>算出最优分法</button></div>
 <dialog id="dlg" aria-labelledby="dt"><div class="sh"><div class="row"><h2 id="dt"></h2><button id="dx">完成</button></div><div id="dh"></div></div><div class="sb" id="db"></div></dialog>
-<script src="data.js?v=4fb0193c"></script><script src="core.js?v=4fb0193c"></script>
+<script src="data.js?v=e5b1bc23"></script><script src="core.js?v=e5b1bc23"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),KEYS='luoluo-tool-1',cp=o=>JSON.parse(JSON.stringify(o));
 const SH={涤火杰西卡:'涤火','维娜·维多利亚':'维娜',隐德来希:'隐德'},sn=n=>SH[n]||n.replace(/^.*[·.]/,'').slice(0,3);
@@ -186,9 +187,9 @@ function edit(f){hist.push(cp(S));if(hist.length>50)hist.shift();note='';f();cha
 function changed(){rid++;R={};NX={};view='now';alt=false;sel=tsel=null;if(S.tur)S.tur.forEach((t,j)=>{if(t&&(!turOk(t.c)||S.units.some(u=>u.cell===t.c)))setTur(j,null)});save();draw();clearTimeout(timer);timer=setTimeout(()=>ask('now'),120)}
 /* W 算显示用的结果，WS 是一起搜最优的几个（W 也在里面）。手机、电脑有几个核心就多开几个，最多 4 个 */
 let WS=[],SK=null,alt=false;   // alt：在看不避开的那套
-const vk=()=>alt&&R[view+'F']?view+'F':view,secs=()=>S.boss==='铳'?mayDrag(S.units,S.boss)?45:40:mayDrag(S.units,S.boss)?S.boss?25:45:S.boss?15:27;
+const vk=()=>alt&&R[view+'F']?view+'F':view,secs=()=>S.boss==='铳'?55:mayDrag(S.units,S.boss)?S.boss?25:60:S.boss?15:45;
 const stopW=()=>{WS.forEach(w=>w.terminate());WS=[];W=null};
-function spawn(){let w;try{w=new Worker('worker.js?v=4fb0193c')}catch(e){if(!WS.length)err='这个浏览器跑不了计算，换 Chrome 或 Safari 再试。';return}
+function spawn(){let w;try{w=new Worker('worker.js?v=e5b1bc23')}catch(e){if(!WS.length)err='这个浏览器跑不了计算，换 Chrome 或 Safari 再试。';return}
   WS.push(w);if(!W)W=w;
   w.onmessage=e=>{const m=e.data;if(m.id!==rid)return;if(m.mid){if(SK&&SK.id===rid)SK.mid.push(m.mid);return got()}if(m.seek)return got(m.seek,m.r,m.f);if(m.err){err='计算出错：'+m.err;busy=false}
     for(const k of['now','keep','all','keepF','allF'])if(m[k])R[k]=m[k];if(m.next)NX[m.nx]=m.next;
@@ -203,7 +204,7 @@ function got(k,r,f){if(!SK||SK.id!==rid)return;if(k)SK[k].push({r,f});
     if(q==='all'&&SK.done.keepF)F.push(SK.done.keepF);if(F.length&&!b.drag){const z=F.reduce((a,x)=>x.f.v>a.f.v?x:a);SK.done[q+'F']=z;if(z.f.drag&&z.f.v>b.v*1.001)W.postMessage({id:rid,cmd:'fin',k:q+'F',units:z.units,bag:z.bag,inp:SK.inp})}
     if(q==='all')W.postMessage({id:rid,cmd:'next',inp:SK.inp})}}
 function ask(cmd){if(busy)stopW();if(!W)spawn();if(!W)return draw();rid++;busy=cmd==='opt';err='';
-  const cells=all().filter(c=>!S.off.includes(c)),inp={units:S.units,bag:S.bag,cells,L:S.L,boss:S.boss||null,high:cells.filter(hi),lockPos:S.lockPos,map:S.map,noCrash:!S.crash,noLuo:!S.share,free:S.free?1:undefined,...(S.tur&&S.units.some(u=>u.n==='白铁')?{tur:S.tur.filter(Boolean).map(t=>t.c)}:{})};
+  const cells=all().filter(c=>!S.off.includes(c)),inp={units:S.units,bag:S.bag,cells,L:S.L,boss:S.boss||null,high:cells.filter(hi),lockPos:S.lockPos,map:S.map,noCrash:!S.crash,noLuo:!S.share,free:S.free?1:undefined,mate:S.mate&&S.boss==='铳'?1:undefined,...(S.tur&&S.units.some(u=>u.n==='白铁')?{tur:S.tur.filter(Boolean).map(t=>t.c)}:{})};
   if(!busy||!S.units.length)W.postMessage({id:rid,cmd:'now',inp});
   else{const n=Math.max(1,Math.min(4,(navigator.hardwareConcurrency||2)-1));while(WS.length<n){const c=WS.length;spawn();if(WS.length===c)break}
     SK={id:rid,inp,n:WS.length,keep:[],all:[],mid:[],done:{}};W.postMessage({id:rid,cmd:'pre',inp});WS.forEach((w,i)=>w.postMessage({id:rid,cmd:'seek',seed:[11,2,3,7][i],inp}))}
@@ -220,7 +221,7 @@ function draw(light){
   const m=[];if(note)m.push(note);if(err)m.push(err);else if(!us.length)m.push('还没有干员。先在填写区上传截图，或手动加。');else if(c.vic!==undefined&&!c.share)m.push(`只有 ${c.vic} 名维多利亚，满 6 名才${S.share?'会共享装备':'有每件装备加攻击力的效果'}。`);if(!S.share&&us.length)m.push('没选洛洛时结果比较粗。');
   if(c.kill&&c.tot>0){const f=([b,t,d])=>d?`${b} ${t<10?t.toFixed(1):Math.round(t)} 秒`:`${b} 120 秒打不死`;m.push(S.boss?(c.kill[0][2]?`按一人份血量，约 ${f(c.kill[0]).slice(2)}打死${S.boss}。`:`按一人份血量，120 秒打不死${S.boss}。`):c.kill.some(x=>x[2])?`按一人份血量，打死要：${c.kill.map(f).join('、')}。`:'按一人份血量，六个首领 120 秒都打不死。','每秒伤害只算到首领被打死，和 12 月 26 日以前的数不能直接比。')}
   if(c.mech>.005)m.push(!S.boss?`六个首领各自的机制已经扣掉，平均让整队少约 ${Math.round(c.mech*100)}%。`:`${({械:'械会让左边 5 列伤害减半、上面 3 排减攻速',茧:'茧有酸雨减攻速，掉血时还会躲伤害',胄:'胄剩 20% 血以下，物理和法术伤害减半',管:'管剩一半血以下会闪避一部分伤害'})[S.boss]}，整队共少约 ${Math.round(c.mech*100)}%，已经扣掉。`);
-  if(WALK[S.boss])m.push((c.sp?`${S.boss}按被${c.sp.by==='影子'?'莫菲丝的影子':c.sp.by.replace('维娜·维多利亚','维娜')}挡在${rc(c.sp.k)}旁边算。${c.sp.by==='影子'?'橙色虚线格留空，影子要出在那里才挡得住，和实战可能有出入。':''}`:`没人挡${S.boss}，它会来回走${S.boss==='鳍'?'，还带护盾，物理和法术伤害只吃 3 成':''}。放一个人到红虚线格上就能挡住。`)+(S.boss==='铳'?'直接打铳，物理和法术伤害只剩 2 成；打小车掉的血会全额传给铳，也算在总数里。':'')+(c.tur&&c.tur.length>(S.tur&&view==='now'?S.tur.filter(Boolean).length:0)?'炮台自动放在让整队伤害最高的格，够不着首领的人打着它也能开技能。':''));
+  if(WALK[S.boss])m.push((c.sp?`${S.boss}按被${c.sp.by==='影子'?'莫菲丝的影子':c.sp.by.replace('维娜·维多利亚','维娜')}挡在${rc(c.sp.k)}旁边算。${c.sp.by==='影子'?'橙色虚线格留空，影子要出在那里才挡得住，和实战可能有出入。':''}`:`没人挡${S.boss}，它会来回走${S.boss==='鳍'?'，还带护盾，物理和法术伤害只吃 3 成':''}。放一个人到红虚线格上就能挡住。`)+(S.boss==='铳'?'直接打铳，物理和法术伤害只剩 2 成；打小车掉的血会全额传给铳，也算在总数里。'+(S.mate?'现在按队友也挡住一只铳算。':''):'')+(c.tur&&c.tur.length>(S.tur&&view==='now'?S.tur.filter(Boolean).length:0)?'炮台自动放在让整队伤害最高的格，够不着首领的人打着它也能开技能。':''));
   else if(!c.cf&&us.some(u=>u.n==='莫菲丝')&&c.gs&&S.crash)m.push(c.crash?'橙色虚线格留空，别站人也别放炮台。莫菲丝的影子出在那里会反复撞首领，这部分和实战可能有出入。':'莫菲丝的影子出不到首领旁边，她的伤害会少两三成，带骨刀少得更多。');
   if(c.cf){const n=us.filter(u=>u.n==='莫菲丝').length,s=c.cf.reduce((a,b)=>a+b,0),g=(c.gs||[]).filter(k=>c.sp?nearP(k,c.sp.p):!WALK[S.boss]&&nearBoss(k,S.boss)).length;
     m.push((g&&!(c.sp&&c.sp.by==='影子')?'橙色虚线格留空给影子。':'')+`${n} 个莫菲丝：先上场的先占影子格，这里按莫菲丝 1 先上场算。`+(!s?'现在都撞不到首领，伤害偏低。':s<n-.01?`只有 ${s} 个人有影子能撞首领，其他人没有格子可用。${S.boss==='管'?'想让两个人都有，就让各人能出影子的格错开。':''}`:'每人都有影子能撞首领。'))}
@@ -292,6 +293,7 @@ function form(){
   const c={},one=new Set();S.units.forEach(u=>covOf(u).filter(b=>!one.has(u.n+b)&&one.add(u.n+b)).forEach(b=>c[b]=(c[b]||0)+1));if(tiao())CORE10.forEach(b=>c[b]=(c[b]||0)+1);const bs=Object.keys(NEED).filter(b=>KEY[b]&&(c[b]>=NEED[b]||S.L[b]));if(!bs.includes(VIC))bs.unshift(VIC);bs.sort((a,b)=>(b===VIC)-(a===VIC));
   $('Ls').innerHTML=bs.map(b=>`<label>${b}<input type="number" inputmode="numeric" min="0" max="999" data-l="${b}" class="${S.units.length&&!S.L[b]?'miss':''}" value="${S.L[b]||''}" placeholder="0"></label>`).join('');
   $('mapb').innerHTML=mimg(S.map,'')+`<span><b>${mname(S.map)}</b><br><span class="mut" style="padding:0">点这里换地图</span></span>`;
+  $('mateL').hidden=S.boss!=='铳';$('mate').checked=!!S.mate;
   $('boss').innerHTML='<option value="">六个首领平均</option>'+BOSS.map(b=>`<option value="${b[0]}" ${b[0]===S.boss?'selected':''}>${b[0]}${BODY[b[0]].big?'（大体型）':'（小体型）'}</option>`).join('');
   sheet()}
 // 底部弹出的选择面板：选人、选装备。点了不关掉页面位置，也不跳屏
@@ -348,6 +350,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
   if(d.l)edit(()=>S.L[d.l]=Math.max(0,Math.min(999,Math.round(+t.value)||0)));
   
+  else if(t.id==='mate')edit(()=>{t.checked?S.mate=1:delete S.mate});
   else if(t.id==='boss')edit(()=>S.boss=t.value)});
 document.addEventListener('change',e=>{if(e.target.id==='covf'){$('find').value='';sheet()}});document.addEventListener('input',e=>{if(e.target.id==='find')sheet()});
 $('dlg').addEventListener('close',()=>{dlg=null});$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});

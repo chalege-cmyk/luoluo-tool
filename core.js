@@ -238,7 +238,7 @@ function multiMo(units,M,boss,map,tur,noGhost,noStop){const P=DATA.path[map||'m0
   const own=M.map((u,i)=>{face.set(u,pick[i]);return G[i][pick[i]]||[]}),near=k=>sp?nearP(k,sp.p):!walk&&nearBoss(k,boss),hit=M.map(u=>walk?!!sp&&pointReach(u,sp.p,face.get(u)).t>0:boxReach(u,boss).t>0);
   const took=new Set(),f=new Map(M.map((u,i)=>{const mine=hit[i]?own[i].filter(k=>near(k)&&!took.has(k)):[];mine.forEach(k=>took.add(k));return[u,mine.length?1:0]}));
   return{gs:[...new Set(own.flat())],sp,face,f}}
-/* 减伤：鳍没被挡住时有护盾，只吃 3 成伤害（游戏数据），挡住就没了。铳只吃 2 成，小车死了也不解除。
+/* 减伤：鳍没被挡住时有护盾，只吃 3 成伤害（游戏数据），挡住就没了。铳只吃 2 成，条件是身上还有自己标记的敌人（游戏数据）：先出场、往队友那边走的那只标记乙、丙两车，两车都死了就不减伤了（本地战斗模拟 2 局逐条记录：同样一下正好变成 5 倍）；后出场、往这边走的那只还标记了另一只铳，一直减。
    铳的血是整局一管。能让它掉血的：挡在面前的那只、镜像过来的那只（都吃 2 成），还有三辆小车。小车受到多少伤害，就按真实伤害传给一只铳多少（游戏数据；本地战斗模拟 4 局逐条记录都对得上），不打 2 成的折。
    小车一辆 250 万血，防御、法抗和铳一样，死了不再来。各有一种护盾，破了 25 秒后再有：
      甲车 (3,7)：12500 点法术屏障，屏障在时物理只吃 1 成；
@@ -272,12 +272,14 @@ const hitN=(sp,ps,rc,al,sk)=>{const w=[0,0,0,0,0],T=[];for(let i=0;i<5;i++)if(al
     if(sp.j){const seen=new Set([i]);let a=i,z=q;for(let h=1;h<sp.j;h++){let b=-1,e=1.8;for(let k=0;k<5;k++)if(al[k]&&!seen.has(k)&&d(a,k)<e){e=d(a,k);b=k}if(b<0)break;z*=.85;w[b]+=z;seen.add(b);a=b}}}
   return w};
 /* 打铳时把首领的路再按镜像那只和三辆小车的位置切细：x 是 [镜像铳, 甲车, 乙车, 丙车] 各走到第几个点。找最优时切粗一点 */
-const MG={},gunL=map=>MG[map]||(MG[map]=[walkSim('铳',map,[],[],null,0,0).map(g=>[g.t0,[g.p[0],16-g.p[1]]]),...(CTM[map]?CTM[map].map(c=>c.map((z,i)=>[3.4+4*i,z])):CT.map(c=>c.map(z=>[z[0],[z[1],z[2]]])))]),
-CG=new Map(),cutGun=(wk,map,rough)=>{const ck=map+(rough?1:0)+wk.map(g=>g.p+','+g.t0+','+g.dt+','+g.b).join('/'),hit=CG.get(ck);if(hit)return hit;if(CG.size>3000)CG.clear();const L=gunL(map),o=[],gap=rough?3:.3;CG.set(ck,o);
+/* MT：队友也在他那边挡铳。开着时，镜像那只停在他那边路线的第一格旁边（每张图都是 (1,7) 的镜像 (1,9)），停法和挡自己这只一样；不开时照旧当没人挡，来回走。每次 evalOne 开头按 opt.mate 设 */
+let MT=0;
+const MG={},gunL=map=>MG[map+MT]||(MG[map+MT]=[walkSim('铳',map,[],MT?DATA.path[map].slice(0,1).map(p=>(4-p[0])*7+p[1]-1):[],null,0,0).map(g=>[g.t0,[g.p[0],16-g.p[1]]]),...(CTM[map]?CTM[map].map(c=>c.map((z,i)=>[3.4+4*i,z])):CT.map(c=>c.map(z=>[z[0],[z[1],z[2]]])))]),
+CG=new Map(),cutGun=(wk,map,rough)=>{const ck=map+MT+(rough?1:0)+wk.map(g=>g.p+','+g.t0+','+g.dt+','+g.b).join('/'),hit=CG.get(ck);if(hit)return hit;if(CG.size>3000)CG.clear();const L=gunL(map),o=[],gap=rough?3:.3;CG.set(ck,o);
   for(const g of wk){const e=g.t0+g.dt,c=[g.t0];const a=[];for(const l of L)for(const z of l)if(z[0]>g.t0+gap&&z[0]<e-gap)a.push(z[0]);a.sort((x,y)=>x-y);for(const t of a)if(t-c[c.length-1]>gap)c.push(t);c.push(e);
     for(let i=1;i<c.length;i++){const m=(c[i]+c[i-1])/2;o.push({...g,t0:c[i-1],dt:c[i]-c[i-1],x:L.map(l=>{let p=0;for(let k=1;k<l.length&&l[k][0]<=m;k++)p=k;return p})})}}return o},
 /* 一个人朝一边时，镜像铳和小车走到每个点够不够得着，只算一次 */
-GR=new Map(),gunR=(u,q,map)=>{const k=((((nId(map)*512+nId(u.n))*2+(u.el?1:0))*8+skOf(u.n,u.el))*32+u.cell)*8+(q===undefined?4:q);let r=GR.get(k);if(!r){if(GR.size>9000)GR.clear();GR.set(k,r=gunL(map).map(l=>l.map(z=>pointReach(u,z[1],q).t)))}return r};
+GR=new Map(),gunR=(u,q,map)=>{const k=((((nId(map)*512+nId(u.n))*2+(u.el?1:0))*8+skOf(u.n,u.el))*32+u.cell)*8+(q===undefined?4:q)+(MT?.5:0);let r=GR.get(k);if(!r){if(GR.size>9000)GR.clear();GR.set(k,r=gunL(map).map(l=>l.map(z=>pointReach(u,z[1],q).t)))}return r};
 const WK={鳍:[5.2,.4],铳:[3.7,.2]};
 function walkSim(boss,map,units,gs,sp,cold,late){const at5=5/(1-.3*(cold||0));const[t1,v]=WK[boss],P=DATA.path[map||'m09'],o=[],free=new Map(),ner=new Map();const Q0=[2,8];let t=3.4,q=Q0,i=0,d=1;if(!P.length)return o;
   const add=(p,dt,b)=>{dt=Math.min(dt,120-t);if(dt>0)o.push({p,t0:t,dt,b});t+=dt};add([2,8],t1-t,0);
@@ -385,13 +387,13 @@ function lateTeam(units,C,opt){const B=C.boss?[[C.boss]]:BOSS,D=globalThis.BossD
 let EI=null;const GK2=new Set('拜松 矩 风絮 乌有 艾丝黛尔 泡泡 莎草 至简 慕斯 Miss.Christine 哈洛德 水灯心 凯瑟琳 角峰 极光 耶拉 初雪 幽灵鲨 安哲拉 深巡 拉普兰德 复奏 奥斯塔 野鬃 砾 历阵锐枪芬 耀骑士临光 折桠 烈夏 真理 乌啾 深靛 瑰盐 海沫 旅骨 地灵 折光 车尔尼 灰喉 承曦格雷伊 陨星 波登可 青枳 霜叶 云迹 华法琳 摆渡人 蛇屠箱 罗比菈塔 星源 渡桥 寒檀 星极 吉星 阿米娅 锡人 杰克 铸铁 伊桑 宴 风丸 褐果 卡达 截云 诗怀雅 镜匠'.split(' '));   // 通用公式里只有两个技能的人，其余是三个
 const SKF=new Set(['塞雷娅','霍尔海雅','薇薇安娜','夏栎']);   // 固定用一个技能的人，和引擎里的一致
 /* 够不着面前那只铳的人，40 秒里打得到小车或镜像那只也算能用这个技能 */
-const CRC=new Map(),cartRc=(u,map,k)=>{const y=u.n+(u.el?1:0)+'k'+k+'/'+u.cell+'/'+u.dir+map;let r=CRC.get(y);if(r===undefined){if(CRC.size>9000)CRC.clear();CRC.set(y,r=gunL(map).some(l=>l.some(z=>{if(z[0]>40)return false;const t=pointReach(u,z[1]).t;return t===2||t===1&&k>=0&&canOpen(u,1,'铳',z[1])})))}return r};
+const CRC=new Map(),cartRc=(u,map,k)=>{const y=u.n+(u.el?1:0)+'k'+k+'/'+u.cell+'/'+u.dir+map+MT;let r=CRC.get(y);if(r===undefined){if(CRC.size>9000)CRC.clear();CRC.set(y,r=gunL(map).some(l=>l.some(z=>{if(z[0]>40)return false;const t=pointReach(u,z[1]).t;return t===2||t===1&&k>=0&&canOpen(u,1,'铳',z[1])})))}return r};
 const turP=(tur,map)=>(tur||[]).filter(k=>{const z=tileOf(k,map);return!(z&&z.n==='隐匿格')}).map(k=>[4-(k/7|0),k%7+1]);
 const altSk=(u,C,tur)=>{const TP=WALK[C.boss]?turP(tur,C.map):[];const gen=!SKM[u.n]&&(OPSG=OPSG||new Set(DPS.gen())).has(u.n),m=u.sk!==undefined||u.n==='阿米娅'||SKF.has(u.n)?0:SKM[u.n]?SKM[u.n].length:gen?GK2.has(u.n)?2:3:0,o=[],key=u.n+(u.el?1:0),old=SKU[key],{wk,sp}=EI;if(m<2)return o;
   for(let k=gen?-1:0;k<m;k++){SKU[key]=skNo(u.n,k);if(wk?wk.some(g=>{const t=pointReach(u,g.p).t;return t===2||t===1&&k>=0&&canOpen(u,1,C.boss,g.p)})||C.boss==='铳'&&cartRc(u,C.map||'m09',k)||k>=0&&TP.some(p=>canOpen(u,pointReach(u,p).t,C.boss,p)):(t=>t===2||t===1&&k>=0&&canOpen(u,1,C.boss))(reachOf(u,C.boss,C.map,sp)))o.push(k)}   // −1 = 不开技能，只普攻
   SKU[key]=old;return o};
 const M2=us=>us.filter(u=>u.n==='莫菲丝').length>1;
-function evalOne(units,C,detail,opt){
+function evalOne(units,C,detail,opt){MT=opt&&opt.mate?1:0;
   // 找最优要算几万次：同一个人同一格同样装备，挑过一次就记住，不再重挑；最后显示的结果照样全部重挑
   // 最后显示的结果：Mon3tr 朝哪边，既决定她打不打得到，也决定重构体能放哪些格，四个朝向各算一遍整队伤害，再定死
   if(detail&&!(opt&&(opt.noReach||opt._sk||opt.noStop))){const mi=units.findIndex(u=>u.n==='Mon3tr'&&u.dir===undefined);if(mi>=0){let b=-1,bk=0,bq=0;const d0=DRG,o={...opt,skm:null};for(const q of[0,1,3,2]){const v=evalOne(units.map((u,i)=>i===mi?{...u,dir:q}:u),C,false,o),k=opt&&opt.free?0:EI.drag.filter(x=>x[1]===1).length;if(b<0||k<bk||k===bk&&v>b*(1+1e-9)){b=v;bk=k;bq=q}}DRG=d0;return evalOne(units.map((u,i)=>i===mi?{...u,dir:bq}:u),C,detail,opt)}}
@@ -635,10 +637,10 @@ function eval1(units,C,detail,opt){
       for(let t=x0;t<x1-1e-9&&!dead;){for(let j=0;j<3;j++)if(hp[j]>0&&!sh[j]&&t>=re[j]-1e-9){sh[j]=1;lf[j]=[CBAR,1,5][j]}for(let j=0;j<5;j++)if(bn>>j&1&&t>=be[j]-1e-9){bn^=1<<j;eg[j]=0}
         const ms=(hp[0]>0?1:0)|(hp[1]>0?2:0)|(hp[2]>0?4:0),ky=ms+'/'+sh+first+'/'+bn;let a=mem[ky];
         if(!a){a=mem[ky]={v:[],q:[],l:[0,0,0],f:[0,0,0],g:[0,0,0,0,0]};for(const p of pend){const c=p.c[k],G=c.gun,g=p.gx[k],e=p.gpt(g.st,g.sk,ms),nz=e.w.some(x=>x);let x=e.any?g.x2:g.sk?g.x1<0?-g.x1*G.only(e.p):g.x1:0;if(!nz||!(x>0)){a.v.push(0);a.q.push(null);continue}
-            const w=G.cr&&g.sk!==undefined?e.w.map((y,k)=>y*(1-G.cr)+(e.near?e.near[k]:0)*G.cr):e.w,cb=p.c1[k],cj=j=>p.cs[k]&&p.cs[k][j]?p.cs[k][j][(bn>>j&1)+(e.fr[j]?2:0)]:bn>>j&1?e.fr[j]?p.cf1[k]:cb:e.fr[j]?p.cf[k]:c,sg=j=>{const z=cj(j);return x*z.raw*w[j]*(.2+.8*z.tr)},g0=sg(0),g1=sg(1),gd=g0*cj(0).cl+g1*cj(1).cl,
+            const w=G.cr&&g.sk!==undefined?e.w.map((y,k)=>y*(1-G.cr)+(e.near?e.near[k]:0)*G.cr):e.w,cb=p.c1[k],cj=j=>p.cs[k]&&p.cs[k][j]?p.cs[k][j][(bn>>j&1)+(e.fr[j]?2:0)]:bn>>j&1?e.fr[j]?p.cf1[k]:cb:e.fr[j]?p.cf[k]:c,f1=!(ms&6),sg=(j,c)=>{const z=cj(j);return x*z.raw*w[j]*(c+(1-c)*z.tr)},g0=sg(0,.2),g1=sg(1,f1?1:.2),gd=g0*cj(0).cl+g1*(f1?cj(1).gun.c5:cj(1).cl),
               A=cj(2),B=cj(3),K=cj(4),xa=x*A.raw*w[2],xb=x*B.raw*w[3],xc=x*K.raw*w[4],mg=G.mg,la=xa*(sh[0]?A.tr+(1-A.tr)*(1-mg)*.1*A.gun.c05:A.gun.c5),lb=xb*(sh[1]?B.tr+(1-B.tr)*.1*B.gun.c05:B.gun.c5),lc=xc*(sh[2]?0:K.gun.c5),pb=(sh[1]&&first?lb:xb*B.gun.c5)/G.vm,fr=mg*fire[p.i];
             a.l[0]+=la;a.l[1]+=lb;a.l[2]+=lc;if(sh[0])a.f[0]+=xa*(1-A.tr)*mg*A.gun.c5;if(sh[2]&&w[4])a.f[2]+=G.n*w[4];if(fr){a.g[0]+=x*cj(0).raw*w[0]*fr;a.g[1]+=x*cj(1).raw*w[1]*fr;a.g[2]+=xa*fr;a.g[3]+=xb*fr;if(!sh[2])a.g[4]+=xc*fr}
-            a.v.push(gd+la+pb+lc/G.vm);a.q.push([gd,la,lb,lc,gd/Math.max(.01,c.cl)+(la+lb+lc)/Math.max(.01,G.c5),gd])}}
+            a.v.push(gd+la+pb+lc/G.vm);a.q.push([gd,la,lb,lc,(f1?g0+g1:gd/Math.max(.01,c.cl))+(la+lb+lc)/Math.max(.01,G.c5),gd])}}
         let dt=x1-t,D=0;const m0=noHp?1:1+.36*Math.min(1,(1-Math.max(0,h/H))/.8);pend.forEach((p,z)=>{D+=a.v[z]+(p.bel&&a.q[z]?a.q[z][0]*(m0*p.c[k].bk(m0,1)-1):0)});if(!noHp&&pend.some(p=>p.bel))dt=Math.min(dt,.25);
         for(let j=0;j<3;j++)if(hp[j]>0){if(a.l[j]>0)dt=Math.min(dt,hp[j]/a.l[j]);if(sh[j]){if(a.f[j]>0)dt=Math.min(dt,lf[j]/a.f[j])}else dt=Math.min(dt,Math.max(1e-6,re[j]-t))}for(let j=0;j<5;j++){if(j>1&&!(hp[j-2]>0))continue;if(bn>>j&1)dt=Math.min(dt,Math.max(1e-6,be[j]-t));else if(a.g[j]>0)dt=Math.min(dt,Math.max(1e-6,(lim[j]-eg[j])/a.g[j]))}
         if(!full&&D*dt>=h){dt=h/D;dead=true}

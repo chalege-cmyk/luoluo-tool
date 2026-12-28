@@ -43,7 +43,7 @@ function applyRes0(dmg, noAdd) {
   if (byId('a3').checked) res -= 30 + 0.05 * _arcL;
   res -= _resCut + RESCUT + (_X.rs || 0);
   res = Math.min(Math.max(res, 0), 100) * _resMul * (_X.rm || 1) * (byId('p3').checked ? 0.7 : 1);
-  return Math.max(dmg * (1 - res / 100), dmg * 0.05);
+  return Math.max(dmg * (1 - res / 100), dmg * 0.05) * (_X.mv || 1);
 }
 
 const V311 = (typeof process !== 'undefined') && process.env && process.env.WS_VER === '311';

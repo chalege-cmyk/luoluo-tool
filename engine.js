@@ -22,10 +22,12 @@ let _lan = false;
 const DEFMUL = Number(_E.WS_DEFMUL || 1), _xiag = Number(_E.WS_XIAG || 0);
 let _mainCut = false;
 function capHit(v) { if (v > HIT_M) HIT_M = v; const c = CAP && Math.round(v) >= CAP; _mainCut = !!c; return c ? 0 : v; }
-function applyDef(dmg) { return capHit(_X.weak ? Math.max(applyDef0(dmg), applyRes0(dmg)) : applyDef0(dmg)); }
+let NO_MAG = 0;
+function noMagW(dmg) { const p = applyDef0(dmg); return applyRes0(dmg) >= p ? 0 : p; }
+function applyDef(dmg) { if (NO_MAG) return _X.weak ? noMagW(dmg) : applyDef0(dmg); return capHit(_X.weak ? Math.max(applyDef0(dmg), applyRes0(dmg)) : applyDef0(dmg)); }
 function c5(c) { return byId('j5').checked ? Math.ceil(c * 0.7 - 1e-9) : c; }
-function applyRes(dmg) { return capHit(_X.weak ? Math.max(applyDef0(dmg), applyRes0(dmg)) : applyRes0(dmg)); }
-function applyWeak(dmg) { return capHit(Math.max(applyDef0(dmg), applyRes0(dmg))); }
+function applyRes(dmg) { if (NO_MAG) return _X.weak ? noMagW(dmg) : 0; return capHit(_X.weak ? Math.max(applyDef0(dmg), applyRes0(dmg)) : applyRes0(dmg)); }
+function applyWeak(dmg) { if (NO_MAG) return noMagW(dmg); return capHit(Math.max(applyDef0(dmg), applyRes0(dmg))); }
 function applyDef0(dmg) {
   let def = Math.max(Number(byId('enemy-def').value) || 0, 0) * DEFMUL * (_X.dm || 1);
   if (byId('p3').checked) def *= 0.7;
@@ -770,7 +772,7 @@ const WEB_OPS = [
       const el = !!s._ver, b0 = SV(VER['仇白'].init.atk, VER['仇白'].elite.atk), atk = b0 * (1 + d.atkBonus), mod = el ? 0.10 : 0, da = d.aspd + (el ? 5 : 0);
       const H = (x, m) => m > 0 ? applyRes(x * m * d.dmgMult) + arcExtra(1, x) : 0, ni = interval20(1.3, da, 3);
       const cov = (iv, ex) => 1 - (1 - ex) * Math.pow(0.77, 1 + Math.floor(1.5 / iv + 1e-9));
-      const base = (x, iv, arts, ex) => (arts ? H(x, 1) : applyDef(x * d.dmgMult) + arcExtra(1, x)) + H(x, mod) + cov(iv, ex) * H(x, 0.43);
+      const base = (x, iv, arts, ex) => (arts ? H(x, 1) : applyDef(x * 0.8 * d.dmgMult) + arcExtra(1, x)) + H(x, mod) + cov(iv, ex) * H(x, 0.43);
       if (s._alt !== 1) {
         const n = base(atk, ni, false, Math.min(1, SV(2, 2.5) / (6 * ni))) / ni;
         return { normalDPS: n, skillDPS: n, extra: H(atk, SV(2.1, 2.4)) + H(atk, mod), initSP: 0, costSP: 5, dur: 0, atk, regen: 1 / ni, ni, full: true, minCyc: ni, plus: ni, recT: true };
@@ -904,7 +906,7 @@ const WEB_OPS = [
       const drones = (s3 ? 3 : 4) + 1;
       const bonus = s3 ? SV(0.45, 0.60) : SV(0.60, 0.80);
       const sAtk = atk + (VER['荒芜拉普兰德'] ? VER['荒芜拉普兰德'][s._ver ? 'elite' : 'init'].atk : 392) * bonus;
-      const dphS = drones * capHit(applyRes0(sAtk * cap * d.dmgMult)) + arcExtra(drones, sAtk);
+      const dphS = (NO_MAG ? 0 : drones * capHit(applyRes0(sAtk * cap * d.dmgMult))) + arcExtra(drones, sAtk);
       let skillDPS = dphS / ni;
       if (s3) skillDPS += applyRes(atk * 1.00 * d.dmgMult);
       const s6 = 0;
@@ -1193,6 +1195,7 @@ function iberiaDot(op, d, r, atk) {
   const iv = (HWEB && r.ni) ? r.ni : interval20(BASE_IV[op.id] || 1, d.aspd, 3);
   const stacks = Math.max(1, Math.min(10, Math.floor(10 / iv + 1e-9)));
   const i6 = (st.x && st.x.i6) ? 2 : 1;
+  if (NO_MAG) return 0;
   return capHit(applyRes0(stacks * (0.11 + 0.0006 * st.L.iberia) * atk * i6, true));
 }
 
@@ -1366,15 +1369,15 @@ const PAS = {
   '野鬃': { S: [0, 3] }, '历阵锐枪芬': { S: [0, 3] }, '海沫': { S: [0, 4] }, '初雪': { S: [0, 4] }, '白铁': { S: [0, 5] }, '渡桥': { S: [8, 8] }, '安洁莉娜': { S: [8, 8] }, '深靛': { S: [0, 3] },
   '星源': { S: [9.4, 12.5] }, '星极': { S: [7.5, 12.5] },
   '溯光星源': { S: [18, 18] }, '真理': { S: [0, 24] }, '可露希尔': { S: [8, 8] }, '卡达': { S: [12, 18] }, '黍': { S: [12, 12] }, '山': { S: [0, 10], c: [[0.20, 1.65], [0.20, 1.65]] },
-  '拉普兰德': { S: [0, 4], X: [0, 0.10] }, '霜叶': { S: [8, 8], X: [0, 0.10] }, '棘刺': { S: [0, 5], X: [0, 0.10] }, '车尔尼': { X: [0, 0.10] },
+  '拉普兰德': { S: [0, 4], X: [0, 0.10], M: [0.8, 0.8], MX: [1] }, '霜叶': { S: [8, 8], X: [0, 0.10], M: [0.8, 0.8] }, '烈夏': { M: [0.8, 0.8], MX: [1] }, '棘刺': { S: [0, 5], X: [0, 0.10], M: [0.8, 0.8], MX: [2] }, '车尔尼': { X: [0, 0.10] },
   '灰喉': { S: [6, 14], c: [null, [0.15, 1.5]] }, '安哲拉': { S: [8, 14], M: [1, 1.086], all: 1, post: 1 }, '远牙': { S: [0, 5], A: [0.18, 0.18], M: [1, 1.10], all: 1, post: 1 },
   '艾丽妮': { S: [21, 21], F: [0, 70], half: 1 }, '铃兰': { S: [0, 4], G: [0.4, 0.6] }, '异客': { S: [0, 5], A: [0.10, 0.10] }, '引星棘刺': { S: [10, 10], A: [0.14, 0.19], G: [0, 0.1] },
   '帕拉斯': { A: [0.25, 0.30], M: [1.2, 1.3], all: 1 }, '诗怀雅': { M: [1.2, 1.3], all: 1 }, '耶拉': { A: [0.19, 0.19] }, '忍冬': { A: [0, 0.08] }, '魔王': { A: [0, 0.08] }, '青枳': { A: [0, 0.08] },
   '塞雷娅': { A: [0.15, 0.15] }, '寒檀': { A: [0.18, 0.18] }, '斯卡蒂': { A: [0.16, 0.16] }, '波登可': { A: [0.07, 0.11], G: [0, 0.2] }, '截云': { A: [0.10, 0.15], F: [0, 100] },
   '蕾缪安': { A: [0.10 * 100 / 120, 0.18 * 105 / 120], M: [1.18, 1.18], all: 1, post: 1 },
-  '摆渡人': { M: [1.09, 1.12] }, '森蚺': { M: [1.17, 1.17], G: [0.2, 0.2] }, '幽灵鲨': { M: [1, 1.1] }, '赫德雷': { M: [1.1, 1.1] }, '克莱门莎': { c: [[0.25, 1.5], [0.25, 1.5]] }, '至简': { c: [[0.30, 1.5], [0.30, 1.5]] },
+  '摆渡人': { M: [1.09, 1.12] }, '森蚺': { M: [1.17, 1.17], G: [0.2, 0.2] }, '赫德雷': { M: [1.1, 1.1] }, '克莱门莎': { c: [[0.25, 1.5], [0.25, 1.5]] }, '至简': { c: [[0.30, 1.5], [0.30, 1.5]] },
   '陨星': { u: [[0.15, 0.6], [0.30, 0.6]], F: [0, 100] }, '迷迭香': { F: [175, 175], T: [[1, 0.5, 'p'], [2, 0.5, 'p']] }, '承曦格雷伊': { T: [[1, 0.5, 'p'], [2, 0.5, 'p']] }, '水月': { T: [[1, 0.5, 'a'], [1, 0.5, 'a']] },
-  '耀骑士临光': { R: [0.23, 0.31] }, '史尔特尔': { r: [22, 22] }, '霍尔海雅': { r: [0, 10] }, '隐德来希': { D: [250, 250] }, '深巡': { D: [90, 90] }, '余': { Q: [0.4, 0.4] }, '慕斯': { H: [1.13, 1.23], S: [0, 8] },
+  '耀骑士临光': { R: [0.23, 0.31] }, '史尔特尔': { r: [22, 22] }, '霍尔海雅': { r: [0, 10] }, '隐德来希': { D: [250, 250] }, '深巡': { D: [90, 90] }, '慕斯': { H: [1.13, 1.23], S: [0, 8] },
 
   '薇薇安娜': { M: [1.18, 1.18], all: 1 },
   'Mon3tr': { A: [0.20, 0.20], S: [22, 22] },
@@ -1397,15 +1400,17 @@ require('fs').readFileSync(__dirname + '/gen_ops.txt', 'utf8').split('\n').filte
       const cm = byId('j5').checked ? 0.7 : 1, ni = interval20(iv0, asp, 3);
       let crit = p('c', null); const up = p('u', null);
 
+      let Mc = M;
       let pm = 1;
       const seg0 = (at, m, ty) => { const q0 = _dmgM; _dmgM = q0 * pm; const v = genDmg(at * g.tm * m, ty); _dmgM = q0; if (_mainCut && CAPATT) { _mainCut = false; return 0; } let x = 0; if (X) { x = genDmg(at * X, 'a'); _mainCut = false; } return v + x + arcExtra(1, at); };
       const segH = (at, m, ty) => { if (!P.half) return seg0(at, m, ty); const f = seg0(at, m, ty), q = _defMul; _defMul = q * 0.5; const h = seg0(at, m, ty); _defMul = q; return (f + h) / 2; };
-      const seg = (at, m, ty) => { if (P.post) pm = M; else m *= M; let v = crit ? (1 - crit[0]) * segH(at, m, ty) + crit[0] * segH(at, m * crit[1], ty) : segH(at, m, ty); if (up) v = (1 - up[0]) * v + up[0] * segH(at + A * up[1], m, ty); pm = 1; return v; };
+      const seg = (at, m, ty) => { if (P.post) pm = Mc; else m *= Mc; let v = crit ? (1 - crit[0]) * segH(at, m, ty) + crit[0] * segH(at, m * crit[1], ty) : segH(at, m, ty); if (up) v = (1 - up[0]) * v + up[0] * segH(at + A * up[1], m, ty); pm = 1; return v; };
       const tail = (at, m, tt) => { const t = tt || T; return t ? t[0] * seg0(at, t[1] * m, t[2]) : 0; };
       const hit = (at, m, ty, h) => H * ((h || 1) * g.th * seg(at, m, ty) + tail(at, 1));
       const dps0 = at => { const dd = nm === '棘刺' ? (/鳍/.test(_bossName) ? 140 : 280) : p('D', 0), q = p('Q', 0); return (dd ? applyRes(dd * _dmgM) : 0) + (q ? applyRes(at * q * _dmgM) : 0); };
       const noAtk = nm === '浊心斯卡蒂' || nm === '卡涅利安' || nm === '魔王' || g.heal;
       const nHit = noAtk ? 0 : hit(AN, 1, g.typ), normal = noAtk ? 0 : nHit / ni + dps0(AN);
+      if ((P.MX || []).includes(op._sk)) Mc = 1;
       const eqG = (derive.eqRegen || 0) + RE_X, swp = swRet(state[id]);
       const flat = { normalDPS: normal, skillDPS: normal, initSP: 0, costSP: 0, dur: 0, atk: AN, atkN: AN, ni };
       const done = (v, win) => Object.assign({}, flat, { normalDPS: v, skillDPS: v, win: win || null });
@@ -1484,4 +1489,4 @@ runCase = function (c) {
 };
 
 OPS.find(o=>o.id==="zh").extras.push({id:"burst"});
-return{run:c=>runCase(c),last:()=>runCase.lastCyc,brig:v=>{BRX=v},hbx:v=>{HBX=v},lan:v=>{_lan=!!v},noArc:v=>{NO_ARC=v},xs:v=>{_X=v||{}},iv:(b,a,n)=>{const o=_ivN;_ivN=n;const v=interval20(b,a,3);_ivN=o;return v},resCut:v=>{RESCUT=v},cap:v=>{CAP=v},sk:v=>{if(v===null||v===undefined)delete _E.SK;else _E.SK=String(v)},lastSk:()=>runCase.lastSkill,seg:v=>{SEG_K=v},noN:v=>{NO_N=v},re:v=>{RE_X=v},nsk:v=>{NSK=v},llo:v=>{LLOFF=v},wk:()=>_wk,hit:()=>{const v=HIT_M;HIT_M=0;return v},bone:n=>{BONE_X=n*.25},names:()=>OPS.map(o=>o.name),gen:()=>OPS.filter(o=>o.gen).map(o=>o.name)};})();
+return{run:c=>runCase(c),last:()=>runCase.lastCyc,brig:v=>{BRX=v},hbx:v=>{HBX=v},lan:v=>{_lan=!!v},noArc:v=>{NO_ARC=v},noMag:v=>{NO_MAG=v},xs:v=>{_X=v||{}},iv:(b,a,n)=>{const o=_ivN;_ivN=n;const v=interval20(b,a,3);_ivN=o;return v},resCut:v=>{RESCUT=v},cap:v=>{CAP=v},sk:v=>{if(v===null||v===undefined)delete _E.SK;else _E.SK=String(v)},lastSk:()=>runCase.lastSkill,seg:v=>{SEG_K=v},noN:v=>{NO_N=v},re:v=>{RE_X=v},nsk:v=>{NSK=v},llo:v=>{LLOFF=v},wk:()=>_wk,hit:()=>{const v=HIT_M;HIT_M=0;return v},bone:n=>{BONE_X=n*.25},names:()=>OPS.map(o=>o.name),gen:()=>OPS.filter(o=>o.gen).map(o=>o.name)};})();

@@ -1,12 +1,13 @@
-importScripts('data.js?v=c7734a00','engine.js?v=c7734a00','core.js?v=c7734a00','delay.js?v=c7734a00','opt.js?v=c7734a00');
+importScripts('data.js?v=11991eb3','engine.js?v=11991eb3','core.js?v=11991eb3','delay.js?v=11991eb3','opt.js?v=11991eb3');
 const pack=(units,inp)=>{const d=val(units,inp,true);const C=ctx(units,inp.L,inp.boss,inp.map),late=mayDrag(units,inp.boss)?lateTeam(units,C,inp):null;
   return{units,tur:inp.tur,tot:d.tot,burn:d.burn,vic:C.cnt[VIC]||0,share:C.share,cnt:C.cnt,gs:d.gs,crash:d.crash,sp:d.sp,face:d.face,cf:d.cf,mech:d.mech||0,drag:d.drag,walk:d.walk,late,face6:d.face6,kill:d.kill||[[inp.boss,d.sec,d.dead]],out:d.out.map(o=>({v:o.v,cl:o.cl,up:o.up||0,from:o.r.from,A:o.A||0,S:o.S||0,bad:o.bad||0,reach:o.reach,sk:o.sk,mf:o.mf===undefined?1:o.mf,miss:o.miss,ling:!!o.ling}))}};
 const next=(units,inp)=>({add:nextItems(units,inp).slice(0,8),swap:swapItems(units,inp).slice(0,8),conv:convList(units,inp)});
 /* now 只算现在的摆法；seek 搜一遍最优（几个 Worker 用不同的种子各搜一遍）；fin 把页面挑出来的最好一份算细 */
 onmessage=e=>{const{id,cmd,inp,seed,k,units,bag}=e.data,sk2=cmd==='seek2';try{
   const say=x=>postMessage({id,...x}),I=lockEq=>({...inp,lockEq,tur:undefined,free:undefined});
-  if(cmd==='seek'||sk2){const ev=(u,J0)=>{const J={...J0,tur:bestTur(u,J0,1)};DRG=0;const v=val(u,J,true).tot;return{v,drag:DRG}},two=mayDrag(inp.units,inp.boss);
-    for(const[k,lockEq,ms,m2]of sk2?[['all',false,6000,2500]]:[['keep',true,3000,1500],['all',false,9000,2500]]){const J=I(lockEq);let r=optimize(sk2?{...J,units,bag}:J,two&&!sk2?ms-500:ms,seed);
+  if(cmd==='seek'||sk2){const ev=(u,J0)=>{const J={...J0,tur:bestTur(u,J0,g?0:1)};DRG=0;const v=val(u,J,true).tot;return{v,drag:DRG}},two=mayDrag(inp.units,inp.boss),g=inp.boss==='铳';   // g：打铳这几步只用来互相比，炮台粗放就够，最后 fin 再细放
+
+    for(const[k,lockEq,ms,m2]of sk2?[['all',false,6000,2500]]:g?[['keep',true,3000,1500],['all',false,9000,2500]]:[['keep',true,3000,1500],['all',false,9000,2500]]){const J=I(lockEq);let r=optimize(sk2?{...J,units,bag}:J,two&&!sk2?ms-500:ms,seed);
       // 打铳：先各搜各的，页面收齐以后挑最好的一份发回来，大家从它接着搜（seek2）
       if(inp.boss==='铳'&&k==='all'&&!sk2)return say({mid:{units:r.units,bag:r.bag,...ev(r.units,J)}});let o={units:r.units,bag:r.bag,...ev(r.units,J)};
       // 有人会拖住首领时，再搜一遍不管拖不拖的，给页面并排写

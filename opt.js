@@ -3,7 +3,7 @@ const val=(units,inp,detail)=>evalTeam(units,ctx(units,inp.L,inp.boss,inp.map),d
 const OFF=1e12;   // 会拖住铳、鳍的摆法一律排在不拖的后面（inp.free 时不管），两边各自再比伤害
 /* 打铳、鳍时白铁的两个炮台放哪：一个一个加，取整队伤害最高的空地面格。炮台不挡路（阻挡数 0，游戏数据）。
    sure：先用搜索时的粗算挑 3 格（每格重挑技能，不然会记住没炮台时的技能），再用显示用的细算比一遍，比不放低就不放 */
-function bestTur(units,inp,sure){if(!WALK[inp.boss]||!units.some(u=>u.n==='白铁'))return inp.tur;const T=(inp.tur||[]).slice(),I={...inp,skm:new Map()},hi=new Set(inp.high||[]),v=t=>val(units,{...I,...(sure?{skm:new Map()}:{}),tur:t}),w=t=>sure?val(units,{...inp,skm:null,tur:t.length?t:undefined},true).tot:v(t);if(T.length>1)return T;
+function bestTur(units,inp,sure){if(!WALK[inp.boss]||!units.some(u=>u.n==='白铁'))return inp.tur;const T=(inp.tur||[]).slice(),I={...inp,skm:new Map()},hi=new Set(inp.high||[]),v=t=>val(units,{...I,...(sure?{skm:new Map()}:{}),tur:t}),w=t=>sure?val(units,{...inp,_tm:1,skm:null,tur:t.length?t:undefined},true).tot:v(t);if(T.length>1)return T;
   const cs=inp.cells.filter(c=>{const z=tileOf(c,inp.map);return!hi.has(c)&&!T.includes(c)&&!units.some(u=>u.cell===c)&&!(z&&z.n==='隐匿格')});let b=w(T);
   while(T.length<2){const L=cs.filter(c=>!T.includes(c)).map(c=>{const x=v([...T,c]);return[x+c%7*1e-6*x,c]}).sort((x,y)=>y[0]-x[0]).slice(0,sure?3:1);let m=null;for(const[x,c]of L){const y=sure?w([...T,c]):x;if(y>=b*.9999&&(!m||y>m[0]*1.0001))m=[y,c]}if(!m)break;b=m[0];T.push(m[1])}
   return T.length?T:undefined}

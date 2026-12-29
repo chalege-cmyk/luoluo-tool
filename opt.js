@@ -45,7 +45,7 @@ function optimize(inp,ms,seed){
   // 两个人的装备整套对调
   const swapEq=it=>{const a=pairU[rnd()*pairU.length|0],b=pairU[rnd()*pairU.length|0];if(a===b)return false;for(let k=0;k<2;k++){const t=it[a[k]];it[a[k]]=it[b[k]];it[b[k]]=t}return true};
   const step=(p,it)=>{const x=rnd();if(canPos&&x<.06)return shift(p);if(canEq&&pairU.length>1&&x<.12)return swapEq(it);if(!mut(p,it))return false;if(rnd()<.25)mut(p,it);return true};
-  if(canPos||canEq){const R=5,t0=Date.now();for(let r=0;r<R;r++){if(r===3)BL=null;RI.skm.clear();RI.skm.loose=inp.boss==='铳'&&r<R-1;if((r||inp.boss==='铳')&&WALK[inp.boss]){RI.tur=undefined;const t=bestTur(build(bp,bi),inp);RI.tur=t;ban=t||[];RI.skm.clear()}if(r)best=score(bp,bi);   // 记住的技能是在当时的摆法下挑的，摆法变好以后可能就不对了，每轮重挑
+  if(canPos||canEq){const R=inp.boss==='铳'?2:5,t0=Date.now();for(let r=0;r<R;r++){if(r===3)BL=null;RI.skm.clear();RI.skm.loose=inp.boss==='铳'&&r<R-1;if((r||inp.boss==='铳')&&WALK[inp.boss]){RI.tur=undefined;const t=bestTur(build(bp,bi),inp);RI.tur=t;ban=t||[];RI.skm.clear()}if(r)best=score(bp,bi);   // 记住的技能是在当时的摆法下挑的，摆法变好以后可能就不对了，每轮重挑
     const lo=r%2||r===R-1;let p=(lo?bp:p0).slice(),it=(lo?bi:i0).slice(),cur=score(p,it);const te=t0+ms*(r+1)/R,ts=t0+ms*r/R;let T=1;
     for(let k=0;;k++){if(k%32===0){const x=(Date.now()-ts)/(te-ts);if(x>=1)break;T=(lo?.03:.12)*(inp.boss==='铳'?2:1)*Math.pow(.004,x)}
       const p2=p.slice(),i2=it.slice();if(!step(p2,i2))continue;const v=score(p2,i2);ev++;

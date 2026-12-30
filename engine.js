@@ -21,14 +21,15 @@ const _E = (typeof process !== 'undefined' && process.env) || {};
 let _lan = false;
 const DEFMUL = Number(_E.WS_DEFMUL || 1), _xiag = Number(_E.WS_XIAG || 0);
 let _mainCut = false;
+let _rawMag = false;
 let _raw = -1;
 function capHit(v) { if (v > HIT_M) HIT_M = v; const c = CAP && Math.round(v) >= CAP; _mainCut = !!c; return c ? 0 : v; }
 let NO_MAG = 0;
 function noMagW(dmg) { const p = applyDef0(dmg); return applyRes0(dmg) >= p ? 0 : p; }
-function applyDef(dmg) { _raw = dmg / _dmgM; if (NO_MAG) return _X.weak ? noMagW(dmg) : applyDef0(dmg); return capHit(_X.weak ? Math.max(applyDef0(dmg), applyRes0(dmg)) : applyDef0(dmg)); }
+function applyDef(dmg) { _raw = dmg / _dmgM; _rawMag = !!_X.weak && !!_X.ta && applyRes0(dmg) > applyDef0(dmg); if (NO_MAG) return _X.weak ? noMagW(dmg) : applyDef0(dmg); return capHit(_X.weak ? Math.max(applyDef0(dmg), applyRes0(dmg)) : applyDef0(dmg)); }
 function c5(c) { return byId('j5').checked ? Math.ceil(c * 0.7 - 1e-9) : c; }
-function applyRes(dmg) { _raw = dmg / _dmgM; if (NO_MAG) return _X.weak ? noMagW(dmg) : 0; return capHit(_X.weak ? Math.max(applyDef0(dmg), applyRes0(dmg)) : applyRes0(dmg)); }
-function applyWeak(dmg) { _raw = dmg / _dmgM; if (NO_MAG) return noMagW(dmg); return capHit(Math.max(applyDef0(dmg), applyRes0(dmg))); }
+function applyRes(dmg) { _raw = dmg / _dmgM; _rawMag = !_X.weak || !_X.ta || applyRes0(dmg) >= applyDef0(dmg); if (NO_MAG) return _X.weak ? noMagW(dmg) : 0; return capHit(_X.weak ? Math.max(applyDef0(dmg), applyRes0(dmg)) : applyRes0(dmg)); }
+function applyWeak(dmg) { _raw = dmg / _dmgM; _rawMag = !!_X.ta && applyRes0(dmg) > applyDef0(dmg); if (NO_MAG) return noMagW(dmg); return capHit(Math.max(applyDef0(dmg), applyRes0(dmg))); }
 function applyDef0(dmg) {
   let def = Math.max(Number(byId('enemy-def').value) || 0, 0) * DEFMUL * (_X.dm || 1);
   if (byId('p3').checked) def *= 0.7;
@@ -86,10 +87,10 @@ function arcExtra(segs, atk, raw) {
   if (!(segs > 0)) return 0;
   if (CAPATT && _mainCut) { _mainCut = false; return 0; }
   if (raw === undefined) raw = _raw < 0 ? atk : _raw;
-  _raw = -1; let v = SEG_K;
+  _raw = -1; let v = SEG_K; const ta = _rawMag ? _X.ta || 0 : 0; _rawMag = false;
   if (_arcR > 0) v += capHit(applyRes0(atk * _arcR * _arcMul * _dmgM));
   if (_boneM > 0) v += capHit(applyRes0(atk * _boneM * _arcMul * _dmgM));
-  if (_truM > 0) v += capHit(raw * _truM);
+  if (_truM > 0) v += capHit((raw + ta) * _truM);
   if (_kzc > 0) v += capHit(atk * KAZ6 * _dmgM) * _kzc;
   v += _s6;
   _mainCut = false; return segs * v;
@@ -700,7 +701,7 @@ const WEB_OPS = [
     extras: [{ id: 'kaz6', label: '6 卡西米尔（攻击附带 55% 真伤）' }, { id: 'sira6', label: '6 叙拉古（异常每秒真伤 1400+12×层；隐匿期攻击 3% 概率 5000+50×层 真伤）' }, { id: 'vic6', label: '6 维多利亚（每件装备 +40% 攻）' }],
     compute(s, d) {
 
-      const arcL = (s._on && s._on.arc) ? s.arc : 0, leyL = (s._on && s._on.ley) ? s.ley : 0, A0 = SV(VER['艾雅法拉'].init.atk, VER['艾雅法拉'].elite.atk);
+      const arcL = s.arc || 0, leyL = s.ley || 0, A0 = SV(VER['艾雅法拉'].init.atk, VER['艾雅法拉'].elite.atk);
       const lay = s._ver ? leyL + arcL : Math.floor((leyL + arcL) / 2), rg = 1 + 0.02 * lay;
       const atk = A0 * (1 + d.atkBonus + 0.16 + 0.01 * lay);
       if (s._ver) _resCut += 10;

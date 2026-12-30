@@ -68,10 +68,21 @@ const AURA=[['艾雅法拉','a',0,.16,.16],['奥尔佳','a','near',.05,.05],['�
 const TEAMX={"瑕光":{"艾丝黛尔":[1.078,1.08],"镜匠":[1.316,1.393]}};
 const L9=x=>Math.min(999,x||0);
 const AIV={"拜松":1.2,"截云":2.8,"风絮":2.85,"诗怀雅":1.05,"余":1.6,"仇白":1.3,"黍":1.2,"老鲤":1.0,"烛煌":1.6,"夕":2.9,"艾丝黛尔":1.2,"泡泡":1.2,"莎草":2.85,"卡涅利安":2.0,"至简":1.3,"森蚺":1.6,"异客":2.3,"佩佩":1.8,"鸿雪":1.6,"真言":1.6,"慕斯":1.25,"Miss.Christine":1.6,"哈洛德":2.85,"水灯心":1.0,"凯瑟琳":1.5,"涤火杰西卡":1.2,"白铁":1.5,"维娜·维多利亚":1.25,"酒神":1.6,"角峰":1.2,"雪猎":1.6,"极光":1.6,"耶拉":1.3,"初雪":1.6,"灵知":1.6,"圣聆初雪":2.0,"凛御银灰":1.2,"锏":1.3,"幽灵鲨":1.2,"安哲拉":2.7,"深巡":1.2,"斯卡蒂":1.5,"归溟幽灵鲨":1.2,"水月":3.5,"歌蕾蒂娅":1.8,"乌尔比安":2.5,"浊心斯卡蒂":1.3,"克莱门莎":1.2,"拉普兰德":1.3,"复奏":2.9,"忍冬":1.05,"奥斯塔":2.3,"伺夜":1.0,"斥罪":1.6,"安洁莉娜":1.9,"铃兰":1.9,"贝洛内":0.78,"荒芜拉普兰德":1.3,"野鬃":1.0,"砾":0.93,"瑕光":1.2,"历阵锐枪芬":1.0,"远牙":2.7,"玛恩纳":1.2,"薇薇安娜":1.25,"焰尾":1.05,"耀骑士临光":1.5,"折桠":1.6,"烈夏":1.3,"真理":1.9,"乌啾":2.85,"奥尔佳":1.05,"赫拉格":1.2,"维伊":3.0,"怒潮凛冬":1.8,"冻河":2.1,"塔露拉":1.2,"深靛":3.0,"蓝毒":1.0,"瑰盐":2.85,"海沫":1.3,"旅骨":1.5,"温蒂":1.2,"流明":2.85,"艾丽妮":1.3,"棘刺":1.3,"引星棘刺":1.5,"地灵":1.9,"折光":1.6,"车尔尼":1.6,"黑键":3.0,"艾雅法拉":1.6,"纯烬艾雅法拉":2.85,"灰喉":1.0,"承曦格雷伊":2.1,"空弦":1.0,"霍尔海雅":1.6,"迷迭香":2.1,"蕾缪安":2.7,"陨星":2.8,"波登可":1.9,"青枳":1.05,"W":2.8,"妮芙":1.6,"霜叶":1.3,"云迹":1.5,"华法琳":2.85,"隐德来希":1.3,"帕拉斯":1.05,"摆渡人":1.2,"蛇屠箱":1.2,"罗比菈塔":1.5,"塞雷娅":1.2,"机械师":1.2,"夏栎":1.6,"星源":2.3,"淬羽赫默":1.6,"渡桥":1.0,"寒檀":2.9,"逻各斯":1.6,"星极":1.25,"吉星":2.3,"阿米娅":1.6,"遥":1.6,"锡人":1.5,"山":0.78,"可露希尔":1.0,"杰克":0.78,"铸铁":1.25,"伊桑":3.5,"赫德雷":2.5,"史尔特尔":1.25,"宴":1.2,"风丸":1.2,"魔王":1.3,"夜莺":2.85,"Mon3tr":2.85,"“暴躁铁皮”":1.6,"缪尔赛思":1.0,"褐果":2.85,"卡达":1.3,"溯光星源":1.9,"赤刃明霄陈":1.25,"维什戴尔":2.1,"镜匠":1.6,"莫菲丝":1.6};   // 基础攻击间隔
-/* 动能加速器：每次出手攻速 +2，叠到 60 层。按这个人的出手间隔一下一下数，返回 117 秒的平均攻速 */
-const accC={};const accS=(n,S)=>{S=Math.round(S/5)*5;const k=n+S;if(accC[k]!==undefined)return accC[k];const b=AIV[n]||1.2;let t=0,v=0;for(let i=0;i<60&&t<117;i++){const d=Math.min(117-t,b*100/Math.max(20,Math.min(600,100+S+2*i)));v+=2*i*d;t+=d}return accC[k]=(v+120*Math.max(0,117-t))/117};
-// 加速器从开始出手起，第 15、30、45、60 下各是第几秒；每一段按段中间的层数算
-const ACS=[15,45,75,105,120],accTC={},accT=(n,S)=>{S=Math.round(S/5)*5;const k=n+S;if(accTC[k])return accTC[k];const b=AIV[n]||1.2,o=[];let t=0;for(let i=0;i<60;i++){t+=b*100/Math.max(20,Math.min(600,100+S+2*i));if(i%15===14)o.push(t)}return accTC[k]=o};
+/* 动能加速器、动能轰击弩：游戏数据写的是「能力开始」加一层，每层攻速 +2，最多 60 层，一次出手打几段都只算一次。贝洛内、维什戴尔、迷迭香、塔露拉的普攻外面套了一层能力组，组和普攻各触发一次，所以一下加两层；贝洛内每第 5 下是 1 技能，没套组，加一层 */
+const KW=5,KIN2={贝洛内:1,维什戴尔:1,迷迭香:1,塔露拉:1};
+/* 一下一下数：每次出手先加层，再按加完的攻速定下一下。w：开技能的几段时间 [起, 止]，sk：第几个技能（从 0 数），t0：从哪一刻起吃到。返回叠到 15、30、45、60 层的时刻和 117 秒的平均攻速 */
+const accC={},accRun=(n,el,S,sk,w,t0,tw)=>{S=Math.round(S/5)*5;const L=n==='荒芜拉普兰德',W=sk===1&&(L||n==='维什戴尔')?w:null,ky=n+(el?1:0)+'/'+S+'/'+sk+'/'+(W||L?t0.toFixed(2)+'~'+(L?tw.toFixed(1):'')+(W?W.map(x=>x[0].toFixed(2)+'-'+x[1].toFixed(2)).join():''):'');if(accC[ky])return accC[ky];
+  const b=AIV[n]||1.2,o=[],E=117;let t=0,k=0,j=0,v=0,last=-1;
+  while(t<E&&k<60){const at=t0+t,q=W?W.findIndex(x=>x[0]<=at+1e-9&&at<x[1]):-1,p=k;let g=1,B=b,N=n;
+    if(L){const f=at>=tw?2:1;if(q<0)g=1+f;else if(q!==last){last=q;g=2+f+3}}   // 荒芜拉普兰德：平时本体 1 层，每个浮游 1 层，上场 48 秒后多一个浮游；2 技能期间每下 1 层，开的那一下另加技能 1 层、浮游各 1 层
+    else if(n==='贝洛内'&&sk===0){if(j%5===4)N='';else g=2}
+    else if(q>=0){B=b-(el?.7:.5);N=''}   // 维什戴尔 2 技能：间隔短 0.5 秒，精锐 0.7 秒，换出来的攻击只触发一次
+    else if(KIN2[n])g=2;
+    k=Math.min(60,k+g);j++;for(let x=KW;x<=60;x+=KW)if(p<x&&k>=x)o.push(t);
+    const d=Math.min(E-t,DPS.iv(B,Math.min(500,S+2*k),N));v+=2*k*d;t+=d}
+  while(o.length<60/KW)o.push(E+9);return accC[ky]={o,v:(v+120*Math.max(0,E-t))/E}},accS=(n,S)=>accRun(n,1,S,-1,null,0,48).v;
+// 0–15、15–30、30–45、45–60 层和叠满，每一段按段中间的层数算
+const ACS=[...Array(60/KW).keys()].map(i=>(2*i+1)*KW).concat(120);
 /* 技能时间，来自游戏技能表：[普通, 精锐] → [平时, 场上 5 名精锐时] → [一轮几秒, 第一次几秒开, 第几个技能, 开多少秒] */
 const WIN={"凛御银灰":[[[103,16,2,48.0],[87,0,2,48.0]],[[103,13,2,48.0],[87,0,2,48.0]]],"铃兰":[[[37.286,14.286,0,23.0],[33,10,0,23.0]],[[38.5,12.5,0,26.0],[34.75,8.75,0,26.0]]],"耶拉":[[[72,32,1,25.0],[58,18,1,25.0]],[[69,24,1,25.0],[56,11,1,25.0]]],"雪猎":[[[20,13,null,0.0],[14,7,null,0.0]],[[14,7,null,0.0],[10,3,null,0.0]]],"寒檀":[[[62,27,1,15.0],[48,13,1,15.0]],[[59,24,1,15.0],[46,11,1,15.0]]],"Mon3tr":[[[44.5,13.0,2,25.0],[39.3,7.8,2,25.0]],[[44.5,10.4,2,25.0],[39.3,5.2,2,25.0]]]};
 const HP={胄:10773000,铳:8073000,管:14079000,械:8229375,茧:10644750,鳍:8196875};   // 首领血量，一人一份
@@ -100,7 +111,7 @@ const LLX=[5,10,15,20,30,45,60,90];
    （本地战斗模拟 LG01–LG04 四局逐帧记录都是这样，上场次序另有 223 局一致；实战里是不是同样的间隔没核对过） */
 const depOf=us=>{const o=us.map((u,i)=>[u.cell%7*7+(u.cell/7|0),i]).sort((a,b)=>a[0]-b[0]),d=[];o.forEach((x,k)=>d[x[1]]=.6+.15*k);return d};
 function skLine(e,born,op,dl){dl=dl||0;
-  if(e.ll){const o=[],a=e.t0,b=Math.max(a+dl,born,op===null?0:op),X=[...e.lx,120];let x0=0,g0=0,m0=0;X.forEach((x,i)=>{const g=i<e.ll.length?e.ll[i]:1,m=(g-g0)/(x-x0)*120;if(x<=a+1e-9){o.push([x0,x,m,null]);m0=m}else{if(x0<=a+1e-9&&b>x0+1e-9){const l=o[o.length-1];if(l)l[1]=b;else o.push([0,b,0,null])}const y=x0-a+b,z=Math.min(120,x-a+b);if(y<120)o.push([y,z,m,null])}x0=x;g0=g});return{r:0,ll:1,p:o}}
+  if(e.ll){const o=[],a=e.t0,b=Math.max(a+dl,born,op===null?0:op),X=[...e.lx,120];let x0=0,g0=0,m0=0;X.forEach((x,i)=>{const g=i<e.ll.length?e.ll[i]:1,m=(g-g0)/(x-x0)*120;if(x<=a+1e-9){o.push([x0,x,m,null]);m0=m}else{if(x0<=a+1e-9&&b>x0+1e-9){const l=o[o.length-1];if(l)l[1]=b;else o.push([0,b,0,null])}const y=x0-a+b,z=Math.min(120,x-a+b);if(y<120)o.push([y,z,m,null])}x0=x;g0=g});const w=[];for(let t=b;t<120;t+=e.T0)w.push([t,t+e.du]);return{r:0,ll:1,p:o,w}}
   const{r,T,dur}=e,n0=e.atk?born+e.t0:Math.max(e.t0,born),s=op===null?120:e.atk?Math.max(op,born)+e.t0:Math.max(e.t0+dl,born,op),p=[];if(n0>=120||s>=120)return null;
   if(e.quick)p.push([s,120,1,1-r]);
   else if(dur<0){if(s<120)p.push([s,120,(120-r*n0)/(120-n0)]);}
@@ -141,7 +152,7 @@ function table(u,on,L,el5,bosses,fl){            // 一名干员在这套盟约�
   // 这个人用的技能：r 不开技能时是平均的几成，t0 攒满要几秒，T 一轮几秒，dur 开多久（0 瞬发，-1 开到结束），atk 技力靠出手或受击回。排不了的返回 null
   T.tl=(a,s,re,isp,lan,bn)=>{bn=bn>0&&u.n==='维什戴尔'?Math.round(bn*4)/4:0;a=Math.round(a*2.5)/2.5;s=Math.round(s/20)*20;re=Math.round(re*20)/20;const k='t'+a+'/'+s+'/'+re+'/'+isp+(lan?'l':'')+(bn?'b'+bn:'');let v=T.memo.get(k);if(v!==undefined)return v;
     DPS.re(re);DPS.xs(isp?{isp}:null);if(lan)DPS.lan(1);DPS.sk(null);let v0=T.raw(a,s,0);const c={...DPS.last()};if(bn){DPS.sk(DPS.lastSk());DPS.bone(bn);v0=T.raw(a,s,0);DPS.sk(null)}const fix=f=>{const k0=DPS.lastSk();DPS.sk(k0);const x=f();DPS.sk(null);return x};v=null;let lx;
-    if(v0>0){if(c.win){if(u.n==='荒芜拉普兰德')v={ll:fix(()=>(lx=[...new Set([...LLX,...[0,1,2,3,4,5].flatMap(q=>[c.t0+q*c.T,c.t0+q*c.T+(u.el?18:15)])])].filter(x=>x>0&&x<120).sort((a,b)=>a-b)).map(x=>{DPS.llo(x*20);const y=T.raw(a,s,0);DPS.llo(0);return Math.min(1,Math.max(0,1-y/v0))})),lx,t0:c.t0}}
+    if(v0>0){if(c.win){if(u.n==='荒芜拉普兰德')v={ll:fix(()=>(lx=[...new Set([...LLX,...[0,1,2,3,4,5].flatMap(q=>[c.t0+q*c.T,c.t0+q*c.T+(u.el?18:15)])])].filter(x=>x>0&&x<120).sort((a,b)=>a-b)).map(x=>{DPS.llo(x*20);const y=T.raw(a,s,0);DPS.llo(0);return Math.min(1,Math.max(0,1-y/v0))})),lx,t0:c.t0,T0:c.T>0?c.T:1e3,du:u.el?18:15}}
       else if(c.T>3&&!(c.dur>0&&c.dur<119&&c.dur>=c.T)){const wk=u.n==='维什戴尔'?DPS.wk():0,r=fix(()=>{DPS.nsk(1);const y=T.raw(a,s,0);DPS.nsk(0);return Math.min(1,y/v0)});if(r<.9999)v={r,t0:c.t0,T:c.T,dur:c.dur>=119?-1:c.dur,atk:c.atk,wk}}
       else if(c.T>0&&c.T<=3&&!c.dur){const r=fix(()=>{DPS.nsk(1);const y=T.raw(a,s,0);DPS.nsk(0);return Math.min(1,y/v0)});if(r<.9999)v={r,t0:c.t0,T:c.T,dur:0,atk:c.atk,quick:1}}}   // quick：一轮不到 3 秒，第一次攒满以后每下都算带着技能
     if(bn)DPS.bone(0);if(lan)DPS.lan(0);DPS.xs(null);DPS.re(0);T.memo.set(k,v);return v};
@@ -516,9 +527,11 @@ function eval1(units,C,detail,opt){
     wins=(i,L,hit)=>{const u=units[i],R=gunR(u,fd[i],C.map||'m09'),O=hit?null:gunO(u,fd[i],C.map||'m09'),o=[];for(let j=0;j<wk.length;j++){const g=wk[j],e=g.t0+g.dt;if(hit?wr[i][j]===2||R[0][g.x[0]]===2:canOpen(dq(u,i),wr[i][j],'铳',g.p)||O[0][g.x[0]]){mrg(o,g.t0,e);continue}let b=0;for(let k=1;k<4;k++)if(hit?R[k][g.x[k]]===2:O[k][g.x[k]])b=Math.max(b,L[k-1]);mrg(o,g.t0,Math.min(e,b))}return o},
     opW=[],htW=[],nxW=(w,t)=>{for(const x of w)if(x[1]>t+1e-9)return Math.max(t,x[0]);return 1e9},
     chg=(w,t,d)=>{if(d<=0)return t;for(const x of w){const a=Math.max(t,x[0]);if(x[1]<=a)continue;if(x[1]-a>=d)return a+d;d-=x[1]-a}return 1e9},
+    /* 同 chg，但攒得快慢跟着叠层变：rt 是 [从哪一刻起, 快慢是平均的几倍]，按时间排好 */
+    chgR=(w,t,d,rt)=>{if(d<=0)return t;for(const x of w){let a=Math.max(t,x[0]);if(x[1]<=a)continue;for(let k=0;k<rt.length;k++){const b=Math.min(x[1],k+1<rt.length?rt[k+1][0]:1e9);if(b<=a)continue;const q=(b-a)*rt[k][1];if(q>=d)return a+d/rt[k][1];d-=q;a=b}}return 1e9},
     /* 从开战起每次开技能的时刻：s0 是只看技力最早几秒能开；靠出手攒技力的（atk）只有打得到东西时才攒 */
-    opens=(i,L,s0,t0,T,dur,atk)=>{const w=L===LF?opW[i]||(opW[i]=wins(i,L)):wins(i,L),h=atk?L===LF?htW[i]||(htW[i]=wins(i,L,1)):wins(i,L,1):null,o=[],d=dur>0?Math.min(dur,T||0):0;if(!w.length)return o;
-      for(let t=nxW(w,atk?chg(h,Math.max(w[0][0],0),t0):s0);t<120;t=nxW(w,atk?chg(h,t+d,T-d):t+T)){o.push(t);if(!(T>0))break}return o};
+    opens=(i,L,s0,t0,T,dur,atk,rt)=>{const w=L===LF?opW[i]||(opW[i]=wins(i,L)):wins(i,L),h=atk?L===LF?htW[i]||(htW[i]=wins(i,L,1)):wins(i,L,1):null,o=[],d=dur>0?Math.min(dur,T||0):0;if(!w.length)return o;
+      for(let t=nxW(w,atk?rt?chgR(h,Math.max(w[0][0],0),t0,rt[0]):chg(h,Math.max(w[0][0],0),t0):s0);t<120;t=nxW(w,atk?rt?chgR(h,t+d,T-d,rt[1]):chg(h,t+d,T-d):t+T)){o.push(t);if(!(T>0))break}return o};
   const dq=(u,i)=>fd[i]===undefined?u:{...u,dir:fd[i]};
   const open=units.map((u,i)=>{if(!wk)return canOpen(u,rch[i],C.boss)?bornAt(C.boss):null;if(isG){const w=opW[i]=wins(i,LF);return w.length?w[0][0]:null}const j=wk.findIndex((g,j)=>canOpen(dq(u,i),wr[i][j],C.boss,g.p));return j<0?null:wk[j].t0});
   // 白铁的炮台：队友打得到（游戏里的描述），够得着炮台的人技力满就能开；放在草丛里的隐匿，打不到
@@ -617,9 +630,9 @@ function eval1(units,C,detail,opt){
     if(w.length)sar.push({k:e?1.4:1.3,w,inn})});
   const sarK=(j,t,g)=>{let m=1;for(const s of sar)if(s.k>m&&(wk?s.inn[g<0?0:g][j]:s.inn)&&s.w.some(x=>x[0]<=t&&t<x[1]))m=s.k;return m},s5=[],sar5=(k,t,g)=>s5[k]!==undefined?s5[k]:s5[k]=(l=>l.some(x=>x>1)?l:null)([0,1,2,3,4].map(j=>sarK(j,t,g)));
   units.forEach((u,i)=>{const r0=R[i],t=T[i];if(t.zero){cals.push({i,r:r0,z:1});return}
-    let cv,e0,A0,S0;const tlOf=(A,S)=>t.tl(A,Math.max(-100,Math.min(500,S)),r0.re,isp[i],lan&&u.n!=='空弦'&&(BASE[u.n]||[])[2]===1,BN),slowSp=(c,e)=>{const e2=t.tl(A0,Math.max(-100,Math.min(500,S0)),r0.re+.5,isp[i]),n1=e.T-e.dur,n2=e2?e2.T-e2.dur:0,rg=n1>n2&&n2>0?.5*n2/(n1-n2):0,f=rg/(1+r0.re);if(!(f>1)||!c.p.length)return c;
+    let cv,e0,A0,S0,S1,cB;const tlOf=(A,S)=>t.tl(A,Math.max(-100,Math.min(500,S)),r0.re,isp[i],lan&&u.n!=='空弦'&&(BASE[u.n]||[])[2]===1,BN),slowSp=(c,e)=>{const e2=t.tl(A0,Math.max(-100,Math.min(500,S0)),r0.re+.5,isp[i]),n1=e.T-e.dur,n2=e2?e2.T-e2.dur:0,rg=n1>n2&&n2>0?.5*n2/(n1-n2):0,f=rg/(1+r0.re);if(!(f>1)||!c.p.length)return c;
       const s=Math.max(e.t0*f+dep[i],born,open[i]),T=e.dur+n1*f,p=[];for(let x=s;x<120;x+=T)p.push([x,Math.min(120,x+e.dur),...c.p[0].slice(2)]);return{...c,p,s,T}},   // 精锐逻各斯普攻打中精英、首领才多回技力；平时够不着，就只按每秒回的算
-    curve=(A,S)=>{S0=S;if(cv===undefined){A0=A;const e=e0=opt&&opt.flat?null:tlOf(A,S);const g=open[i]===null?trig(u.n,u.el):0;cv=e&&g!=='M'&&g!=='P'?skLine(e,born,open[i],dep[i]):null;if(cv&&open[i]!==null&&u.n==='逻各斯'&&u.el&&e.dur===30&&(wk?wr[i][wk.length-1]:rch[i])===1)cv=slowSp(cv,e);if(cv&&isG&&cart1[i]&&!cv.ll&&!e.quick&&open[i]!==null){const c0=cv,T0=cv.T>0?cv.T:0,x=T0?cv.s+T0-1e-6:1e9,p1=cv.p.filter(q=>q[0]<x),mk=L=>opens(i,L,c0.s,e.t0,T0,e.dur,e.atk),st=mk(LF),p=[];
+    curve=(A,S)=>{S0=S;if(cv===undefined){A0=A;S1=S;const e=e0=opt&&opt.flat?null:tlOf(A,S);const g=open[i]===null?trig(u.n,u.el):0;cv=e&&g!=='M'&&g!=='P'?skLine(e,born,open[i],dep[i]):null;if(cv&&open[i]!==null&&u.n==='逻各斯'&&u.el&&e.dur===30&&(wk?wr[i][wk.length-1]:rch[i])===1)cv=slowSp(cv,e);cB=cv;if(cv&&isG&&cart1[i]&&!cv.ll&&!e.quick&&open[i]!==null){const c0=cv,T0=cv.T>0?cv.T:0,x=T0?cv.s+T0-1e-6:1e9,p1=cv.p.filter(q=>q[0]<x),mk=L=>opens(i,L,c0.s,e.t0,T0,e.dur,e.atk),st=mk(LF),p=[];
         for(const t of st)for(const q of p1){const d=t-c0.s;if(q[0]+d<120)p.push([q[0]+d,Math.min(120,q[1]+d),...q.slice(2)])}cv={...cv,p,T:1e9,st,s:st.length?st[0]:120,mk}}
       else if(cv&&cart1[i]&&cv.T>0){const x=cv.s+cv.T-1e-6,p1=cv.p.filter(q=>q[0]<x),p=p1.slice(),st=[cv.s];for(let t=cv.s+cv.T;t<120;t+=cv.T){const g=wk.find((g,j)=>g.t0+g.dt>t+1e-9&&(canOpen(dq(u,i),wr[i][j],C.boss,g.p)||g.x&&canOpen(dq(u,i),pointReach(u,GL[0][g.x[0]][1],fd[i]).t,C.boss,GL[0][g.x[0]][1])));if(!g)break;t=Math.max(t,g.t0);if(t>=120)break;const d=t-cv.s;st.push(t);for(const q of p1)if(q[0]+d<120)p.push([q[0]+d,Math.min(120,q[1]+d),...q.slice(2)])}cv={...cv,p,T:1e9,st}}}return cv};
     const spw=walk?pointReach(u,[2,8]).t:0,calc=(dA,wu,zs)=>{const burn=zs&&zs.b>=0?zs.b:burnA,tmpV=zs?zs.v:tmpVA,tmpL=zs?zs.l:tmpLA,r=wu||zs&&zs.a>=0?RF(u,i,wu||up,zs?zs.a:-1):r0;BN=r.bone;PL=C.boss==='胄'||C.boss==='管'?(r.pal||0)*(zs&&zs.p>=0?zs.p:1):0;let ling=cov[i].includes(LING)?C.ling:0;if(!ling&&C.ling)for(let j=0;j<n;j++)if(j!==i&&cov[j].includes(LING)&&(C.lingR===2?cheb(u.cell,units[j].cell)<=1:manh(u.cell,units[j].cell)<=1)){ling=C.ling;break}
@@ -636,7 +649,7 @@ function eval1(units,C,detail,opt){
     const col=u.cell%7+1,row=4-(u.cell/7|0),slow=slowW.length&&(C.boss==='茧'||row>1)&&v>0?at(Math.max(-100,S-(C.boss==='茧'?50:100)))/v:1;   // 茧的酸雨攻速 −50；械除了最下面一排攻速 −100
     const only=p=>u.sk!==-1&&(cartO[i]||canOpen(u,1,C.boss,p))?t.ratio('n',A,Math.min(500,S),0,0):0;   // 平时够不着、技能范围够得着：开得出技能的人只算技能期的伤害
     const tr=1-(1-(burn&&t.burn?t.tr*(1-burn)+t.trb*burn:t.tr||0))/(C.boss==='管'||C.boss==='茧'?tP:tT),TR0=tr,onlyM={},onl=(x,p)=>x===2?1:x!==1?0:onlyM[p]===undefined?onlyM[p]=only(p):onlyM[p];
-    const cu=curve(A,S),MS=p=>u.sk!==-1&&(cartO[i]||open[i]!==null&&cu||canOpen(u,1,C.boss,p))?3:0;let kd=2,km=null;if(zs&&zs.a>=0&&cu&&!cu.ll&&cu.p.length){const e=tlOf(A0,S),c=e&&e.dur===e0.dur&&!e.atk===!e0.atk?skLine(e,born,Math.min(open[i],born),dep[i]):null,a=cu.p[0],b=c&&c.p&&c.p[0];if(b&&cu.r>0)km=[c.r/cu.r,b[2]/a[2],a[3]?b[3]/a[3]:1]}   // km：叠到这几层时，不开技能、开技能的倍率各是平均攻速时的几倍
+    const cu=curve(A,S),MS=p=>u.sk!==-1&&(cartO[i]||open[i]!==null&&cu||canOpen(u,1,C.boss,p))?3:0;let kd=2,km=null;if(zs&&zs.a>=0&&cu&&!cu.ll&&cu.p.length){const e=tlOf(A0,S),c=e&&e.dur===e0.dur&&!e.atk===!e0.atk&&!e.quick===!e0.quick?skLine(e,born,Math.min(open[i],born),dep[i]):null,a=cu.p[0],b=c&&c.p&&c.p[0];if(b&&cu.r>0)km=[c.r/cu.r,b[2]/a[2],a[3]?b[3]/a[3]:1]}   // km：叠到这几层时，不开技能、开技能的倍率各是平均攻速时的几倍。一轮跨过 3 秒那条线的（一边算每下都带技能、一边算一次次开）没法这么比，就不换
     // kd：2 平时就够得着，3 只算技能期，0 打不到，1 没排时间、按平均算
     if(!walk&&rch[i]<2){if(!rch[i])v=0;else if(cu&&!cu.ll)kd=MS();else v*=only()}
     // 首领在这个状态下，这个人的伤害是平时的几倍。铳有小车连着只吃 2 成；鳍放好护盾以后没被挡住时有护盾，只吃 3 成；真实伤害不减
@@ -657,8 +670,18 @@ function eval1(units,C,detail,opt){
     // 法术伤害多 k 倍：整份伤害多几成按这个人的法术占比重算一遍，30 万上限跟着重判；真伤不变
     if(sar.length){const q={},ym={};o.sv=(k,g)=>{g=Math.round(g*100)/100;const ky=k*1e4+g;if(q[ky])return q[ky];let y=ym[k];if(!y){const b={};if(bel&&u.n!=='贝洛内')b.dm=.65;if(lgs&&u.n!=='逻各斯'){b.ma=165;b.rs=10}if(R[i].weak>=.5)b.weak=1;const m=t.xr(A,s2,cb&&burn>=.5?1:0,{...b,mv:k})/(Object.keys(b).length?t.xr(A,s2,cb&&burn>=.5?1:0,b):1)*(1-bx)+bx*k;y=ym[k]=Math.max(1,Math.round(m*200)/200)}const z=o.fl(Math.round(g*y*100)/100);const D=ph>1e-9?g*y*(1-ph)+ph:0,nt=D?(ph+(tr-ph)*g)/D:tr/y;return q[ky]={...z,tr:nt,ex:Math.min(1-nt,D?ex*g*k/D:ex*k/y),gun:z.gun&&{...z.gun,mg:Math.min(1,z.gun.mg*k/y)}}}}
     return o};
-    cals.push({i,r:r0,by:new Map(),calc,lp:curve})});
+    cals.push({i,r:r0,by:new Map(),calc,lp:curve,wp:(ac,g0)=>{   // ac：叠到各段层数的时刻，g0：从哪刻起吃到。每段层数各算一遍攒满要几秒，和平均攻速时比
+      const e=e0,c=cB;if(!c||c.ll||!e||!e.atk||e.quick||!c.p.length||!c.p[0]||open[i]===null)return;const d=e.dur>0?e.dur:0,g=r0.acc*accS(u.n,r0.S0),rt=[[],[]];
+      for(let k=-1;k<=ac.length;k++){const z=tlOf(A0,S1-g+r0.acc*(k<0?0:ACS[k]));if(!z||!z.atk||z.quick||z.dur!==e.dur)return;const a=k<0?-1e9:k?ac[k-1]:g0;if(a>=120)break;rt[0].push([a,z.t0>0?e.t0/z.t0:1]);rt[1].push([a,z.T>d?(e.T-d)/(z.T-d):1])}
+      const T0=c.T>0?c.T:0,x=T0?c.s+T0-1e-6:1e9,p1=c.p.filter(q=>q[0]<x),mk=L=>opens(i,L,c.s,e.t0,T0,e.dur,1,rt),st=[],p=[],W=[[0,1e9]],ed=e.dur<0;
+      if(isG&&cart1[i])st.push(...mk(LF));else for(let t=chgR(W,Math.max(open[i],born),e.t0,rt[0]);t<120;t=chgR(W,t+d,T0-d,rt[1])){
+        if(st.length&&cart1[i]){const g=wk.find((g,j)=>g.t0+g.dt>t+1e-9&&(canOpen(dq(u,i),wr[i][j],C.boss,g.p)||g.x&&canOpen(dq(u,i),pointReach(u,GL[0][g.x[0]][1],fd[i]).t,C.boss,GL[0][g.x[0]][1])));if(!g)break;t=Math.max(t,g.t0);if(t>=120)break}st.push(t);if(!(T0>0)||ed)break}
+      for(const t of st)for(const q of p1){const v=t-c.s;if(q[0]+v<120)p.push([q[0]+v,ed?120:Math.min(120,q[1]+v),...q.slice(2)])}
+      return{...cv,p,st,s:st.length?st[0]:120,...(cv.mk?{mk}:{})}}})});
   for(const c of cals)if(!c.z){c.by.set('0',c.calc(0));c.cv=c.lp()}   // 曲线按不带鼓舞时的攻击、攻速取
+  // 自己带动能装备、靠出手攒技力的：开技能的时刻跟着叠层走（吃别人共享的，要等算出共享时刻，在下面）
+  const accO=(i,g)=>accRun(units[i].n,!!units[i].el,R[i].S0,T[i].sk===null?skOf(units[i].n,units[i].el)-1:T[i].sk,(c=>c&&c.p?(c.w||c.p).map(x=>[x[0],x[1]]):null)(cals[i].cv),g,dep[i]+48).o.map(x=>g+x),acU=(i,ac,g)=>{const v=cals[i].wp(ac,g);if(v)cals[i].cv=v;return ac};
+  const accE=units.map((u,i)=>opt&&opt.flat||!R[i].acc||T[i].zero||!E[i].acc?null:acU(i,accO(i,born),born));
   // 谁在什么时候共享
   const shw=up.map((x,j)=>{if(!x||opt&&opt.flat||!units.some((z,i)=>i!==j&&cheb(z.cell,units[j].cell)<=1))return null;const c=cals[j].cv,a=c&&c.s!==undefined?c.s:first(j),T0=c&&c.T||T[j].cyc.T;if(c&&c.st)return c.st.map(t=>[t,Math.min(120,t+dur)]);return spans(a,T0>0?T0:120,dur)});
   // 边打边变的加成。tv：每人某一刻的技能倍率（打不到首领是 0）；shAt：某一刻谁在共享
@@ -668,8 +691,8 @@ function eval1(units,C,detail,opt){
   // 多功能补剂：每次造成伤害加一层。一个人攒满要的时间取一半，过了这一刻按攒满算，前后总量一样
   const tmpT=flat||!(tmpVA||tmpLA)?[]:units.map((u,i)=>{const r=R[i];if(!r.tmp||T[i].zero||!rch[i])return null;const m=T[i].ratio('g',r.A,Math.min(500,r.S+(cov[i].includes(LING)?C.ling:0)),0,0),full=units.reduce((a,z,j)=>a+(j===i||near8(i,j)?E[j].tmp:0),0),s0=got(i,e=>e.tmp);return s0<120?[s0+(m>0?6/m:120),isV[i]?full:0,cov[i].includes(LING)?full:0]:null}).filter(x=>x);
   // 炎国短刀：吃到以后每开一次技能加一层，最多 10 层；动能加速器：吃到以后按出手数往上叠
+  const accA=units.map((u,i)=>accE[i]||(flat||!R[i].acc||T[i].zero?null:(g=>acU(i,accO(i,g),g))(got(i,e=>e.acc))));
   const dagT=units.map((u,i)=>{if(flat||!R[i].dag||T[i].zero||open[i]===null)return null;const c=cals[i].cv,P=c&&c.T||T[i].cyc.T,o=[];if(!(P>0))return null;const g=got(i,e=>e.dag);if(c&&c.st)return c.st.filter(t=>t>=g-1e-9).slice(0,10);for(let t=c&&c.s!==undefined?c.s:first(i);t<120&&o.length<10;t+=P)if(t>=g-1e-9)o.push(t);return o});
-  const accA=units.map((u,i)=>{if(flat||!R[i].acc||T[i].zero)return null;const g=got(i,e=>e.acc);return accT(u.n,R[i].S0).map(x=>g+x)});
   // 竞技旗：fgs 是每面旗子的 [谁带的, 数值, 自己从哪刻算, 共享出去从哪几刻算]；fgF：某人某一刻所有旗子乘起来
   const fgs=[];if(!flat)units.forEach((u,j)=>{for(const f of E[j].fl){const st=[];let e=-1;for(const x of shw[j]||[]){if(x[0]>e+1e-6)st.push([x[0],x[1]]);else st[st.length-1][1]=Math.max(st[st.length-1][1],x[1]);e=Math.max(e,x[1])}fgs.push([j,f,st])}});
   const fgF=(i,t)=>{let m=1;for(const[j,f,st]of fgs){if(j===i)m*=1+flagV(f,t-dep[i]);else if(st.length&&near8(i,j)){const x=st.find(x=>x[0]<=t&&t<x[1]);if(x)m*=1+flagV(f,t-x[0])}}return m};

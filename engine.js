@@ -1186,9 +1186,9 @@ function cycleOf(op, r) {
     if (r.extraE !== undefined && need <= 1e-9) { per = r.niChain || r.minCyc; cyc = r.normalDPS + r.extraE / per; }
     T = per;
   } else {
-    cyc = cycle120(r.normalDPS, r.skillDPS, r.initSP, costNow, r.dur, rg, refund, r.extra, op.overlap, auto ? 0 : MIN_CYCLE);
+    cyc = cycle120(r.normalDPS, r.skillDPS, r.initSP, costNow, r.dur, rg, refund, r.extra, op.overlap, Math.max(auto ? 0 : MIN_CYCLE, r.endLock ? (r.dur || 0) + r.endLock : 0));
     if (costNow > 0) {
-      const nd = Math.max(need, auto ? 0 : MIN_CYCLE - r.dur); T = op.overlap ? Math.max(need, r.dur || 0) : nd + (r.dur || 0);
+      const nd = Math.max(need, auto ? 0 : MIN_CYCLE - r.dur, r.endLock || 0);    T = op.overlap ? Math.max(need, r.dur || 0) : nd + (r.dur || 0);
       if (r.dead > 0 && T > 0) cyc -= (r.normalDPS - (r.deadDPS || 0)) * Math.min(r.dead, nd) / T;
     }
   }
@@ -1493,7 +1493,7 @@ require('fs').readFileSync(__dirname + '/gen_ops.txt', 'utf8').split('\n').filte
       if (L.p) return base({ normalDPS: sd, skillDPS: sd, atk: sat, atkN: sat });
       if (!regen || !L.c || !L.t) return flat;
       const rgS = nm === '蕾缪安' && op._sk === 0 ? (el ? 2 : 1) / ni + lan : regen + (nm === '蕾缪安' && op._sk >= 1 && el ? 1 / ni : 0);
-      return base({ normalDPS: L.n ? 0 : normal, skillDPS: sd, initSP: L.i, costSP: L.c, dur: L.t, atk: sat, regen: rgS, dead: L.Z, deadDPS: L.z ? genDmg(sat * L.z / 100, 'a') + arcOnly(1, sat) : 0 });
+      return base({ normalDPS: L.n ? 0 : normal, skillDPS: sd, initSP: L.i, costSP: L.c, dur: L.t, atk: sat, regen: rgS, dead: nm === '蕾缪安' && op._sk === 2 ? 2 : L.Z, endLock: nm === '蕾缪安' && op._sk === 2 ? 2 : 0, deadDPS: L.z ? genDmg(sat * L.z / 100, 'a') + arcOnly(1, sat) : 0 });
     } };
   BASE_IV[id] = g.ive;
   OPS.push(op); GEN_OPS.push(op);

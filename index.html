@@ -128,7 +128,7 @@ main[data-p=fill] #res,main[data-p=res] #fill{display:none}
 <p><b>上场和开技能：</b>开战 0.6 秒上第一个人，之后每 0.15 秒一个，从左边一列往右、同一列从下往上，技力从上场才开始攒（本地战斗模拟四局逐帧记录都这样，实战没核对过）。</p>
 <p><b>多目标溅射：</b>打铳时，溅射会同时算两只铳和三辆小车，每个目标各看自己的距离、减伤和灼燃爆发。莫菲丝 3 技能一次打两个目标，各自再溅射周围；影子撞人一次只撞一个，挨着的铳、小车、炮台平分。小车打掉以后基本只剩一只铳能打。写明「随机攻击」的技能，够得着炮台时有一份会被炮台分走，这个算了；其他攻击有时也会被炮台引走，还有炮台中途没了，都没算。维什戴尔 2 技能后半（过载）每次 4 发，随机打范围里的铳、小车和炮台，按平均分；和模拟比，维什戴尔打铳加小车平均低一成多，没查清。维什戴尔的残影爆炸会让小车晕 1 秒、走不动，按官方写的 15% 几率算平均，实战里有时晕得多、有时晕得少。佩佩 3 技能每下让溅射到的目标晕 0.8 秒、直接打的那个晕 1.5 秒（普通 1 秒），攻速够快时，走到铳身边 2 格内的小车会一直晕着、停在那里，这也算了（按溅射叠满 2 格算，79 局不带洛洛的模拟里有 18 局第三辆小车正是停在这个距离上）。别人技能带的晕眩、沉睡、浮空、束缚让小车走不动，没算。</p>
 <p><b>打铳先打谁：</b>自己挡住的铳最先；其余先打走得最远的那只铳，再打面前这只，最后按甲、乙、丙的次序打小车。荒芜拉普兰德 2 技能在开技能那一刻，从够得着的目标里随机锁定，锁到技能结束，锁定的倒了才重选，这里按平均算，她自己那一下照常打。凛御银灰 3 技能打一条直线，长宽没查到游戏数据，只算打一个，所以他打小车偏低。蕾缪安能打到所有被通缉的目标，目标要在她范围里连着待满 6 秒。荒芜拉普兰德 1 技能能锁全场不动的敌人，只算了够得着的，而且按上面的先后打。</p>
-<p><b>小车被减速：</b>逻各斯这类带停顿的人打到小车，小车会慢到每秒 0.05 格，平时是 0.15 格，按几率算平均。只算「拖住首领」里那 11 人平时攻击带的停顿、束缚，技能带的停顿、减速没算（奥尔佳 2、仇白 2、水灯心 2、铃兰 3、波登可 2、塞雷娅 3 等，这些没对过模拟）。寒冷不减速。</p>
+<p><b>小车被减速：</b>逻各斯这类带停顿的人打到小车，小车会慢到每秒 0.05 格，平时是 0.15 格；打到另一只铳，它也会慢下来，小车被叫去的位置跟着变；铳被 (1,7) 挡住时，第二次被叫的小车按 (2,8) 找路，这是从模拟记录看出来的，没查到游戏文件，只在雪原图见过；都按几率算平均。只算「拖住首领」里那 11 人平时攻击带的停顿、束缚，技能带的停顿、减速没算（奥尔佳 2、仇白 2、水灯心 2、铃兰 3、波登可 2、塞雷娅 3 等，这些没对过模拟）。寒冷不减速。</p>
 <p><b>打铳带灼燃锤：</b>拿四套阵容比过带锤快多少，技能和模拟一样，小车每辆 1000 万血，打掉一人份血：艾雅法拉在模拟里快 9% 和 1%，这里快 10% 和 2%；逻各斯在模拟里快 67% 和 59%，这里快 29% 和 75%。让工具自己挑技能时，艾雅法拉带锤会算成快 64% 和 54%，因为它挑的是 2 技能；用 2 技能的模拟快 53% 和 37%，所以这个数偏高。</p>
 <p><b>电流维式重锤：</b>带锤的人和共享到锤的人，打身上有麻痹层的目标时无视 30% 防御和法抗。铳、械、茧、鳍免疫麻痹（游戏数据），只有胄、管和三辆小车会吃。每下有 5% 挂一层，最多 3 层，敌人每次普攻消耗一层。这里按有层的几率算平均：胄约 4 秒出手一次，小车约 4.6 秒一次，管约 15 秒一次（敌人表攻速写 0，按游戏的攻速下限 20 算）。只有出手慢的人带锤时，胄和小车基本挂不住。</p>
 <p><b>法术附加伤害：</b>奥术和骨刺刀附带的伤害是法术，也能打掉第一辆小车的护盾、攒灼燃。骨刺刀那段单独算，不跟着天马之耀这类附加伤害一起放大。天马之耀和玛恩纳附带的真伤不吃铳、小车护盾、鳍护盾和胄残血时的减伤。茧和管躲得掉物理和法术，躲不掉天马之耀的真伤（按游戏数据的触发条件推的，没拿模拟核对过）。</p>
@@ -148,7 +148,7 @@ main[data-p=fill] #res,main[data-p=res] #fill{display:none}
 </main>
 <div id="dock"><button data-pg="fill">填阵容</button><button data-pg="res">看结果</button><button class="pri" data-go>算出最优分法</button></div>
 <dialog id="dlg" aria-labelledby="dt"><div class="sh"><div class="row"><h2 id="dt"></h2><button id="dx">完成</button></div><div id="dh"></div></div><div class="sb" id="db"></div></dialog>
-<script src="data.js?v=0ba4f7ac"></script><script src="core.js?v=0ba4f7ac"></script>
+<script src="data.js?v=1ea30b0c"></script><script src="core.js?v=1ea30b0c"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),KEYS='luoluo-tool-1',cp=o=>JSON.parse(JSON.stringify(o));
 const SH={涤火杰西卡:'涤火','维娜·维多利亚':'维娜',隐德来希:'隐德'},sn=n=>SH[n]||n.replace(/^.*[·.]/,'').slice(0,3);
@@ -200,7 +200,7 @@ const MEM=new Map(),FIN=new Map(),better=(x,a)=>((x.drag?0:1)-(a.drag?0:1)||x.v-
 const memK=i=>JSON.stringify([i.units.map(u=>[u.n,u.el?1:0]),[...i.units.flatMap(u=>u.eq),...i.bag].map(e=>e[0]+(e[1]?1:0)).sort(),{...i,units:0,bag:0,tur:0,free:0},i.lockPos?i.units.map(u=>u.cell):0]);
 const hiF=()=>R[view]&&R[view+'F']&&R[view+'F'].tot>R[view].tot&&wan(R[view+'F'].tot)!==wan(R[view].tot),vk=()=>alt&&hiF()?view+'F':view,secs=()=>S.boss==='铳'?42:mayDrag(S.units,S.boss)?S.boss?25:60:S.boss?15:45;
 const stopW=()=>{WS.forEach(w=>w.terminate());WS=[];W=null};
-function spawn(){let w;try{w=new Worker('worker.js?v=0ba4f7ac')}catch(e){if(!WS.length)err='这个浏览器跑不了计算，换 Chrome 或 Safari 再试。';return}
+function spawn(){let w;try{w=new Worker('worker.js?v=1ea30b0c')}catch(e){if(!WS.length)err='这个浏览器跑不了计算，换 Chrome 或 Safari 再试。';return}
   WS.push(w);if(!W)W=w;
   w.onmessage=e=>{const m=e.data;if(m.id!==rid)return;if(m.mid){if(SK&&SK.id===rid)SK.mid.push(m.mid);return got()}if(m.seek)return got(m.seek,m.r,m.f);if(m.err){err='计算出错：'+m.err;busy=false}
     // 搜的时候比的是炮台粗放的数，显示的是细放的：细算完再和上次显示的比一次，留高的

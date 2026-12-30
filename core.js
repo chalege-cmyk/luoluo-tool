@@ -121,8 +121,8 @@ function skLine(e,born,op,dl){dl=dl||0;
   return{r,p,s,T}}
 const tabCache=new Map();
 function table(u,on,L,el5,bosses,fl){            // 一名干员在这套盟约下的伤害表：[攻击力加成 × 攻速加成] → 每秒
-  const{p3,a3,k6,s6,sw,i6,nc,br,hb}=fl||{};let key=(br?br.join('_'):'')+(hb?'h'+hb:'')+(u.sk===undefined?'':'k'+u.sk)+u.n+u.el+(el5?1:0)+(p3?'p':'')+(a3?'a'+a3:'')+(k6?'k':'')+(s6?'s':'')+(i6?'i':'')+(nc?'n':'')+(sw?'w':'')+(bosses.length>1?'*':bosses[0][0]);for(const k in on)key+=k+L[k];let T=tabCache.get(key);if(T)return T;
-  const RUN=c=>{if(br)DPS.brig(br);if(hb)DPS.hbx(hb);if(u.sk!==undefined)DPS.sk(u.sk);const v=DPS.run(c);if(br)DPS.brig(null);if(hb)DPS.hbx(null);if(u.sk!==undefined)DPS.sk(null);return v};   // u.sk：只在核对时用，指定第几个技能
+  const{p3,a3,k6,s6,sw,i6,nc,br,hb,px}=fl||{};let key=(br?br.join('_'):'')+(px?'P'+px.fr+'_'+px.un+'_'+px.me+'P':'')+(hb?'h'+hb:'')+(u.sk===undefined?'':'k'+u.sk)+u.n+u.el+(el5?1:0)+(p3?'p':'')+(a3?'a'+a3:'')+(k6?'k':'')+(s6?'s':'')+(i6?'i':'')+(nc?'n':'')+(sw?'w':'')+(bosses.length>1?'*':bosses[0][0]);for(const k in on)key+=k+L[k];let T=tabCache.get(key);if(T)return T;
+  const RUN=c=>{if(br)DPS.brig(br);if(px)DPS.px(px);if(hb)DPS.hbx(hb);if(u.sk!==undefined)DPS.sk(u.sk);const v=DPS.run(c);if(br)DPS.brig(null);if(px)DPS.px(null);if(hb)DPS.hbx(null);if(u.sk!==undefined)DPS.sk(null);return v};   // u.sk：只在核对时用，指定第几个技能
   const B=bosses.map(b=>({name:b[0],def:b[1],res:b[2]}));
   const X=x=>({...(x&&x.burst?{burst:1}:{}),...(k6?{kaz6:1}:{}),...(s6?{sira6:1}:{}),...(i6?{i6:1}:{}),...(nc?{mfnc:1}:{})});if(a3&&!on.arc)L={...L,arc:a3};
   const run=(a,s,x)=>RUN({name:DN[u.n]||u.n,elite:u.el,on,L,sx:{atk:a,aspd:s},g:{j2:false,j5:el5,p3,a3:!!a3},sw,x:X(x),eq:(x&&x.eq)||[],bosses:B})||0;
@@ -211,8 +211,11 @@ const BC=b=>(BODY[b]||BODY.械).at;
 /* 攻击范围的格子（1×1）和碰撞框有重叠就算够得着。t: 2 平时、1 只有开技能、0 够不着；q 朝向 0 右 1 上 3 下 */
 const BR={};
 function boxReach(u,boss){const B=(BODY[boss]||BODY.械).box,el=u.el?1:0,k=u.n+el+'k'+skOf(u.n,el)+'/'+u.cell+B+DK(u);if(BR[k])return BR[k];const b=rgOf(u.n,el,0),s=rgOf(u.n,el,1),r=4-(u.cell/7|0),c=u.cell%7+1;if(!b)return BR[k]={t:2,q:u.dir||0};
-  const f=g=>{for(const q of DQ(u,[0,1,3]))if(g.some(([x,y])=>{for(let i=0;i<q;i++)[x,y]=[-y,x];return c+x+.5>B[2]&&c+x-.5<B[3]&&r+y+.5>B[0]&&r+y-.5<B[1]}))return q;return-1};
+  const f=g=>{let z=-1;for(const q of DQ(u,[0,1,3]))if(g.some(([x,y])=>{for(let i=0;i<q;i++)[x,y]=[-y,x];return c+x+.5>B[2]&&c+x-.5<B[3]&&r+y+.5>B[0]&&r+y-.5<B[1]})){if(!FRC[u.n]||front(u,q,B))return q;if(z<0)z=q}return z};
   const a=f(b),z=f(s);return BR[k]={t:a>=0?2:z>=0?1:0,q:u.dir===undefined?Math.max(0,a>=0?a:z):u.dir}}
+/* 正前方有额外倍率的人（技能、特性文字）：鸿雪 3 技能对正前方 3 格，奥斯塔、吉星对自己前方一横排（特性范围 1-3：紧挨着自己的前面三格，加自己脚下）。格子和首领碰到就算。数字是倍率差多少，只用来在几个都够得着的朝向里挑 */
+const FRC={鸿雪:[[[1,0],[2,0],[3,0]],2.15/1.7],奥斯塔:[[[0,0],[1,-1],[1,0],[1,1]],1.6],吉星:[[[0,0],[1,-1],[1,0],[1,1]],1.6]},PXN={鸿雪:1,奥斯塔:1,吉星:1,森蚺:1,极光:1};
+const front=(u,q,B,p)=>{const r=4-(u.cell/7|0),c=u.cell%7+1;return FRC[u.n][0].some(([x,y])=>{for(let i=0;i<q;i++)[x,y]=[-y,x];return p?Math.hypot(Math.max(0,Math.abs(c+x-p[1])-.5),Math.max(0,Math.abs(r+y-p[0])-.5))<=.1:c+x+.5>B[2]&&c+x-.5<B[3]&&r+y+.5>B[0]&&r+y-.5<B[1]})};
 /* 莫菲丝 3 技能溅射：圆心是弹打中的位置，半径 1.5 格，碰到首领碰撞框就算（游戏数据） */
 const splashHit=(k,boss)=>{const B=(BODY[boss]||BODY.械).box,r=4-(k/7|0),c=k%7+1;return Math.hypot(Math.max(0,B[0]-r,r-B[1]),Math.max(0,B[2]-c))<=1.5};
 /* 特殊地面（游戏关卡数据的格子）。优化模块攻速 +25、活性源石攻击 +20% 攻速 +20，数值在关卡文件里；沼泽每秒攻速 −5%、最多 10 层，数值来自 arknights.wiki.gg，和游戏效果数据（每秒叠一层、乘算）对得上。隐匿格不改输出 */
@@ -488,12 +491,12 @@ function eval1(units,C,detail,opt){
   const n=units.length,ham=new Set();units.forEach(u=>u.eq.forEach(e=>HAMS.includes(e[0])&&ham.add(e[0])));
   const E=units.map(u=>fx(u,C,ham)),cov=units.map(covOf),isV=cov.map(c=>c.includes(VIC));
   const L=C.L,Lv=L[VIC]||0,dur=Math.min(200,30+.1*Lv);
-  const hbF=new Map(),brF=new Map();if(C.boss&&!WALK[C.boss])units.forEach(u=>{if(FLYN[u.n])brF.set(u,[[...FLYN[u.n](u.cell,BC(C.boss)),1]])});
+  const hbF=new Map(),brF=new Map(),pxF=new Map();if(C.boss&&!WALK[C.boss])units.forEach(u=>{if(PXN[u.n])pxF.set(u,{fr:FRC[u.n]&&front(u,boxReach(u,C.boss).q,(BODY[C.boss]||BODY.械).box)?1:0,un:1,me:null});if(FLYN[u.n])brF.set(u,[[...FLYN[u.n](u.cell,BC(C.boss)),1]])});
   // 每个人的伤害表和共享时间占比
   const tb=(u,i,nc)=>{const on={},l={};(cov[i].includes('调和')?[...new Set([...cov[i],...CORE10])]:cov[i]).forEach(b=>{const k=KEY[b];if(k&&C.act(b)&&b!==LING&&!(b===VIC&&!E[i].n)){on[k]=true;l[k]=L[b]||0}});
     if(C.p3&&!OPI[u.n].melee&&!on.precise){on.precise=true;l.precise=L['精准']||0}
     const sw=on.swift?1:0;if(C.sw40&&!on.swift){on.swift=true;l.swift=L['迅捷']}   // 迅捷 40 层起，全队放完技能都有机会回技力
-    return table(u,on,l,C.j5&&!!u.el,C.bosses,{p3:C.p3&&!!on.precise,a3:C.a3?(L['奥术']||0)+1e-3:0,k6:!!on.kaz&&(C.cnt['卡西米尔']||0)>=6,s6:false,sw,i6:!!on.iberia&&(C.cnt['伊比利亚']||0)>=6,nc,br:brF.get(u),hb:hbF.get(u)})},T=units.map((u,i)=>tb(u,i));
+    return table(u,on,l,C.j5&&!!u.el,C.bosses,{p3:C.p3&&!!on.precise,a3:C.a3?(L['奥术']||0)+1e-3:0,k6:!!on.kaz&&(C.cnt['卡西米尔']||0)>=6,s6:false,sw,i6:!!on.iberia&&(C.cnt['伊比利亚']||0)>=6,nc,br:brF.get(u),hb:hbF.get(u),px:pxF.get(u)})},T=units.map((u,i)=>tb(u,i));
   units.forEach((u,i)=>{const k=opt&&opt._sk&&opt._sk[i];SKU[u.n+(u.el?1:0)]=k||skNo(u.n,T[i].sk)});
   const M=units.filter(u=>u.n==='莫菲丝'),mm=M.length>1?multiMo(units,M,C.boss,C.map,opt&&opt.tur,!!(opt&&opt.noGhost),!!(opt&&opt.noStop)):null;
   let gs=mm?mm.gs:opt&&opt.noGhost?[]:ghosts(units,C.boss,C.map,opt&&opt.tur),sp=mm?mm.sp:WALK[C.boss]&&!(opt&&opt.noStop)?stopAt(gs,C.map,units,undefined,undefined,C.boss,opt&&opt.tur):null,mq=mm?mm.face:0;
@@ -517,7 +520,10 @@ function eval1(units,C,detail,opt){
     setCK(C.map||'m09',units,gs,w,sp)}
   const wk=walk?C.boss==='鳍'?walkFin(C.map,units,gs,opt&&opt._cold||0,heal,lev,sp,opt&&opt.late):cutGun(walkSim(C.boss,C.map,units,gs,sp,opt&&opt._cold||0,opt&&opt.late),C.map||'m09',!detail&&!(opt&&opt.fine)):null,GL=wk&&C.boss==='铳'?gunL(C.map||'m09'):null,turHit=(u,q)=>opt.tur.some(k=>{const p=[4-(k/7|0),k%7+1],z=tileOf(k,C.map);return!(z&&z.n==='隐匿格')&&canOpen(q===undefined?u:{...u,dir:q},pointReach(u,p,q).t,C.boss,p)}),fd=units.map((u,i)=>{   // 没定朝向的人：四个朝向里，挑首领在范围内时间最长的（有护盾的时间按 3 成算，只有开技能才够得着的按 7 成算）
     if(!wk||u.dir!==undefined||MEDIC.has(u.n))return u.dir;if(u.n==='莫菲丝'&&sp&&(mm||sp.solo))return mq instanceof Map?mq.get(u):mq;if(u.n==='怒潮凛冬')return faceOf(u,C.boss,C.map,sp);
-    let b=0,bq;for(const q of[0,1,3,2]){let w=0;const V=reachV(u,wk,q);for(let j=0;j<wk.length;j++){const x=V[j];if(!x)continue;const g=wk[j];if(g.s&&g.s.has(i)||g.air&&NOAIR.has(u.n))continue;w+=g.dt*(C.boss==='铳'||(g.sh===undefined?g.b:!g.sh)?1:.3)*(x===2?1:.7)}if(GL&&!(w>0)){const G=gunR(u,q,C.map||'m09'),v={...u,dir:q};let op=!!(opt&&opt.tur)&&turHit(u,q),z=op?20:0;for(const g of wk)for(let k=0;k<4;k++){const x=G[k][g.x[k]];if(!x)continue;z+=g.dt*(x===2?1:.7)*(k?g.t0>40?.01:1:.2);op=op||canOpen(v,x,'铳',GL[k][g.x[k]][1])}w=1e-3*z*(op?1:.3)}if(w>b+1e-9){b=w;bq=q}}if(bq===undefined&&opt&&opt.tur)bq=[0,1,3,2].find(q=>turHit(u,q));return bq===undefined&&GL?0:bq}),wr=wk&&units.map((u,i)=>{const V=reachV(u,wk,fd[i]);return wk.map((g,j)=>sp&&sp.by==='影子'&&u.n==='莫菲丝'&&(u.dir!==undefined||sp.solo)&&g.b?2:V[j])});
+    let b=0,bq;for(const q of[0,1,3,2]){let w=0;const V=reachV(u,wk,q);for(let j=0;j<wk.length;j++){const x=V[j];if(!x)continue;const g=wk[j];if(g.s&&g.s.has(i)||g.air&&NOAIR.has(u.n))continue;w+=g.dt*(C.boss==='铳'||(g.sh===undefined?g.b:!g.sh)?1:.3)*(x===2?1:.7)*(FRC[u.n]&&front(u,q,0,g.p)?FRC[u.n][1]:1)}if(GL&&!(w>0)){const G=gunR(u,q,C.map||'m09'),v={...u,dir:q};let op=!!(opt&&opt.tur)&&turHit(u,q),z=op?20:0;for(const g of wk)for(let k=0;k<4;k++){const x=G[k][g.x[k]];if(!x)continue;z+=g.dt*(x===2?1:.7)*(k?g.t0>40?.01:1:.2);op=op||canOpen(v,x,'铳',GL[k][g.x[k]][1])}w=1e-3*z*(op?1:.3)}if(w>b+1e-9){b=w;bq=q}}if(bq===undefined&&opt&&opt.tur)bq=[0,1,3,2].find(q=>turHit(u,q));return bq===undefined&&GL?0:bq}),wr=wk&&units.map((u,i)=>{const V=reachV(u,wk,fd[i]);return wk.map((g,j)=>sp&&sp.by==='影子'&&u.n==='莫菲丝'&&(u.dir!==undefined||sp.solo)&&g.b?2:V[j])});
+  // 铳、鳍会走：正前方、有没有被挡住，按够得着首领的那些时间折算；森蚺、极光自己挡住首领才正常回技力
+  if(wk){const dp=opt&&opt.flat?units.map(()=>0):depOf(units);units.forEach((u,i)=>{if(!PXN[u.n])return;let a=0,b=0,w=0;const q=fd[i]===undefined?0:fd[i];wk.forEach((g,j)=>{if(!wr[i][j])return;w+=g.dt;if(FRC[u.n]&&front(u,q,0,g.p))a+=g.dt;if(!g.b)b+=g.dt});const z=x=>w?Math.round(x/w*20)/20:0,g=sp&&sp.k===u.cell?wk.find(g=>g.b):null;
+    pxF.set(u,{fr:z(a),un:u.n==='奥斯塔'?w?z(b):1:1,me:g?Math.round(Math.max(0,g.t0-dp[i])*2)/2:null});T[i]=tb(u,i);if(!(opt&&opt._sk&&opt._sk[i]))SKU[u.n+(u.el?1:0)]=skNo(u.n,T[i].sk)})}
   if(wk)units.forEach((u,i)=>{if(!FLYN[u.n])return;const m={};let w=0;wk.forEach((g,j)=>{if(!wr[i][j])return;const f=FLYN[u.n](u.cell,g.p)+'';m[f]=(m[f]||0)+g.dt;w+=g.dt});if(w){brF.set(u,Object.keys(m).map(k=>[...k.split(',').map(Number),Math.round(m[k]/w*20)/20]).filter(x=>x[2]>0));const q=brF.get(u).reduce((a,x)=>a+x[2],0);brF.get(u).forEach(x=>x[2]/=q);T[i]=tb(u,i)}});
   const moI=C.boss==='械'?units.findIndex((u,i)=>u.n==='莫菲丝'&&rch[i]>0):-1,slowW=C.boss==='械'?slowWin(moI>=0?T[moI].cyc:null):C.boss==='茧'?[[28,53],[83,108]]:[];
   // 第一次能开技能的时间；开不出来是 null

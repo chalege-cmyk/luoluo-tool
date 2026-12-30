@@ -147,7 +147,7 @@ main[data-p=fill] #res,main[data-p=res] #fill{display:none}
 </main>
 <div id="dock"><button data-pg="fill">填阵容</button><button data-pg="res">看结果</button><button class="pri" data-go>算出最优分法</button></div>
 <dialog id="dlg" aria-labelledby="dt"><div class="sh"><div class="row"><h2 id="dt"></h2><button id="dx">完成</button></div><div id="dh"></div></div><div class="sb" id="db"></div></dialog>
-<script src="data.js?v=82ef3753"></script><script src="core.js?v=82ef3753"></script>
+<script src="data.js?v=6c0ab712"></script><script src="core.js?v=6c0ab712"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),KEYS='luoluo-tool-1',cp=o=>JSON.parse(JSON.stringify(o));
 const SH={涤火杰西卡:'涤火','维娜·维多利亚':'维娜',隐德来希:'隐德'},sn=n=>SH[n]||n.replace(/^.*[·.]/,'').slice(0,3);
@@ -199,14 +199,19 @@ const MEM=new Map(),FIN=new Map(),better=(x,a)=>((x.drag?0:1)-(a.drag?0:1)||x.v-
 const memK=i=>JSON.stringify([i.units.map(u=>[u.n,u.el?1:0]),[...i.units.flatMap(u=>u.eq),...i.bag].map(e=>e[0]+(e[1]?1:0)).sort(),{...i,units:0,bag:0,tur:0,free:0},i.lockPos?i.units.map(u=>u.cell):0]);
 const hiF=()=>R[view]&&R[view+'F']&&R[view+'F'].tot>R[view].tot&&wan(R[view+'F'].tot)!==wan(R[view].tot),vk=()=>alt&&hiF()?view+'F':view,secs=()=>S.boss==='铳'?42:mayDrag(S.units,S.boss)?S.boss?25:60:S.boss?15:45;
 const stopW=()=>{WS.forEach(w=>w.terminate());WS=[];W=null};
-function spawn(){let w;try{w=new Worker('worker.js?v=82ef3753')}catch(e){if(!WS.length)err='这个浏览器跑不了计算，换 Chrome 或 Safari 再试。';return}
+function spawn(){let w;try{w=new Worker('worker.js?v=6c0ab712')}catch(e){if(!WS.length)err='这个浏览器跑不了计算，换 Chrome 或 Safari 再试。';return}
   WS.push(w);if(!W)W=w;
   w.onmessage=e=>{const m=e.data;if(m.id!==rid)return;if(m.mid){if(SK&&SK.id===rid)SK.mid.push(m.mid);return got()}if(m.seek)return got(m.seek,m.r,m.f);if(m.err){err='计算出错：'+m.err;busy=false}
     // 搜的时候比的是炮台粗放的数，显示的是细放的：细算完再和上次显示的比一次，留高的
     for(const k of['now','keep','all','keepF','allF'])if(m[k]){const h=SK&&SK.id===rid&&SK.mk&&SK.mk[k]&&FIN.get(SK.mk[k]);if(h&&((h.d?0:1)-(SK.done[k].drag?0:1)||h.p.tot-m[k].tot)>0){R[k]=h.p;SK.old2[k]=h}else R[k]=m[k];if(k!=='now'&&R[k].units.length===S.units.length)R[k]={...R[k],units:R[k].units.map((u,i)=>({...u,q:S.units[i].q}))}}
-    if(m.next){const k=m.nx,o=SK&&SK.id===rid&&SK.old2[k];NX[k]=o?o.nx:m.next;if(!o&&SK&&SK.id===rid&&SK.mk[k]&&R[k]){FIN.delete(SK.mk[k]);FIN.set(SK.mk[k],{p:R[k],nx:m.next,d:SK.done[k].drag});if(FIN.size>40)FIN.delete(FIN.keys().next().value)}}
+    if(m.next){const k=m.nx,o=SK&&SK.id===rid&&SK.old2[k];NX[k]=o?o.nx:m.next;if(!o&&SK&&SK.id===rid&&SK.mk[k]&&R[k]&&!(SK.alt&&SK.alt[k])){FIN.delete(SK.mk[k]);FIN.set(SK.mk[k],{p:R[k],nx:m.next,d:SK.done[k].drag});if(FIN.size>40)FIN.delete(FIN.keys().next().value)}}
+    keepNow();
     if(m.keep&&view==='now')view='keep';if(SK&&SK.id===rid&&SK.fin){if(m.nx){SK.fin=SK.fin.filter(x=>x[0]!==w||x[1]!==m.nx);if(!SK.fin.length)busy=false}}else if(m.end){busy=false;pdN=0}$('pg').hidden=!busy;draw(true)};
   w.onerror=()=>{if(w!==W){WS=WS.filter(x=>x!==w);w.terminate();if(SK&&SK.fin){for(const x of SK.fin)if(x[0]===w){x[0]=W;W.postMessage(x[2])}return}if(SK){SK.n--;got()}return}err='计算部分没载入，刷新页面再试。';busy=false;$('pg').hidden=true;draw()}}
+/* 推荐的摆法细算完，比现在的摆法（或“穿上的不动”那份）还低，就直接换成更高的那份 */
+const drg=p=>(p.walk||[p]).some(x=>(x.drag||[]).some(y=>y[1]===1));
+function keepNow(){if(!SK||SK.id!==rid||!R.now||R.now.rough||S.units.some(u=>S.off.includes(u.cell)))return;SK.alt=SK.alt||{};
+  for(const[k,q]of[['keep','now'],['all','keep']]){const a=R[k],b=R[q];if(a&&b&&(drg(b)?0:1)>=(drg(a)?0:1)&&b.tot>a.tot*1.0001){R[k]=q==='now'?{...b,units:cp(S.units),bag:cp(S.bag)}:b;SK.alt[k]=q}if(SK.alt[k]&&NX[SK.alt[k]])NX[k]=NX[SK.alt[k]]}}
 /* 每个 Worker 搜完报一份，到齐了挑最好的；全部重分不会比不动装备的那份差 */
 function got(k,r,f){if(!SK||SK.id!==rid)return;if(k)SK[k].push({r,f});
   if(SK.mid.length&&SK.mid.length>=SK.n&&!SK.two){SK.two=1;const b=SK.mid.reduce((a,x)=>better(x,a)?x:a);WS.forEach((w,i)=>w.postMessage({id:rid,cmd:'seek2',seed:[1011,1002,1003,1007][i]+rid*100,inp:SK.inp,units:b.units,bag:b.bag}))}   // 打铳：几份交换一次，都从最好的那份接着搜

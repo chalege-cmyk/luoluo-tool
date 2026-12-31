@@ -117,13 +117,20 @@ function ivOff(baseSec, a, mode) {
   const e = m.find(x => Math.abs(x[0] - baseSec) < 1e-6); if (!e) return null;
   const g = e[1].find(x => a >= x[0] && a <= x[1]); return g ? g[2] : 0;
 }
+function ivOffS(baseSec, s, mode) {
+  const r = Math.round(s), k = a => { const x = baseSec * 2000 / a, n = Math.floor(x + 1e-9), q = x - n; return n * 3 + (q < 1 / 3 - 1e-9 ? 0 : q <= 0.5 + 1e-9 ? 1 : 2); }, o = ivOff(baseSec, r, mode);
+  if (o === null || Math.abs(s - r) < 1e-6) return o;
+  const w = k(s), t = s < r ? -1 : 1;
+  for (let d = 0; d <= 8; d++) for (const a of [r + t * d, r - t * d]) if (a >= 20 && a <= 600 && Math.abs(baseSec * 12000 / a - Math.round(baseSec * 12000 / a)) > 1e-6 && k(a) === w) return ivOff(baseSec, a, mode);
+  return o;
+}
 function interval20(baseSec, aspd, minF, mode) {
   const s = Math.max(20, Math.min(600, 100 + aspd)) / 100;
   if (STEP2) {
     const x = baseSec * 20 / s, n = Math.floor(x + 1e-9), q = x - n;
-    const v = q < 1 / 3 - 1e-9 ? n : q <= 0.5 + 1e-9 ? n + 2 : n + 1, a = Math.max(20, Math.min(600, Math.round(100 + aspd))), o = ivOff(baseSec, a, mode);
+    const v = q < 1 / 3 - 1e-9 ? n : q <= 0.5 + 1e-9 ? n + 2 : n + 1, o = ivOffS(baseSec, s * 100, mode);
     if (o === null) return Math.max(minF || 3, v) / 20;
-    const x1 = baseSec * 2000 / a, n1 = Math.floor(x1 + 1e-9), q1 = x1 - n1;
+    const x1 = baseSec * 20 / s, n1 = Math.floor(x1 + 1e-9), q1 = x1 - n1;
     return Math.max(1, (q1 < 1 / 3 - 1e-9 ? n1 : q1 <= 0.5 + 1e-9 ? n1 + 2 : n1 + 1) + o) / 20;
   }
   if (HWEB3) {
@@ -134,7 +141,7 @@ function interval20(baseSec, aspd, minF, mode) {
   return Math.max(minF || 3, Math.round(baseSec * 20 / s)) / 20;
 }
 
-function aya3(aspd) { const x = 1000 / Math.max(20, Math.min(600, Math.round(100 + aspd))), n = Math.floor(x + 1e-9); return x - n < 1 / 3 - 1e-9 ? n + 1 : n + 2; }
+function aya3(aspd) { const x = 1000 / Math.max(20, Math.min(600, 100 + aspd)), n = Math.floor(x + 1e-9); return x - n < 1 / 3 - 1e-9 ? n + 1 : n + 2; }
 const MIN_CYCLE = 2.2;
 function cycle120(nDPS, sDPS, initSP, costSP, dur, regen, refund, extra, overlap, minCyc) {
   const r = regen > 0 ? regen : 1;

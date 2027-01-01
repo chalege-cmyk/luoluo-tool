@@ -1200,7 +1200,7 @@ function cycleOf(op, r) {
       if (r.dead > 0 && T > 0) cyc -= (r.normalDPS - (r.deadDPS || 0)) * Math.min(r.dead, nd) / T;
     }
   }
-  cycleOf.last = r.wd ? { ...r.wd } : r.win ? { T: r.win.T, t0: r.win.t0, win: 1 } : { T, t0: costNow > 0 ? Math.max(0, costNow - (r.initSP || 0) - (op.gen ? 0 : _X.isp || 0)) / rg : 0, dur: r.dur || 0 };
+  cycleOf.last = r.wd ? { ...r.wd } : r.win ? { T: r.win.T, t0: r.win.t0, win: 1 } : { T, need, t0: costNow > 0 ? Math.max(0, costNow - (r.initSP || 0) - (op.gen ? 0 : _X.isp || 0)) / rg : 0, dur: r.dur || 0 };
   return { cyc, swP, costMul };
 }
 
